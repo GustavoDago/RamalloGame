@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partido de Ramallo — Simulador Regional de Intendencia y Sinergias</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- BARRA SUPERIOR DE INTENDENCIA (HUD) -->
+  <header class="top-hud">
+    <div class="brand-block">
+      <div class="shield-badge">R</div>
+      <div>
+        <h1>Intendencia de Ramallo</h1>
+        <p class="subtitle-hud">Simulador Regional Isométrico · 5 Localidades · 5 Parajes · Sinergias</p>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span class="kpi-label">Período y Clima</span>
+        <strong id="hud-date">Mes 1 / 2026</strong>
+        <small id="hud-weather">☀️ Verano · Despejado</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Tesorería Municipal</span>
+        <strong id="hud-treasury">$2.450 M</strong>
+        <small id="hud-debt">Deuda flotante: $0 M</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Balance Mensual</span>
+        <strong id="hud-balance">+$110 M/mes</strong>
+        <small id="hud-ternium-share">Ternium: 28% rec. propia</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Población / Empleo</span>
+        <strong id="hud-pop">40.155 hab.</strong>
+        <small id="hud-emp">19.200 empleos</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Planta Municipal</span>
+        <strong id="hud-staff">940 cargos</strong>
+        <small id="hud-staff-ratio">23,4 c/1.000 hab.</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Satisfacción Vecinal</span>
+        <strong id="hud-satisfaction">74%</strong>
+        <small id="hud-roads">Red vial rural: 67%</small>
+      </div>
+      <div class="kpi-card intervention-kpi">
+        <div class="intervention-header">
+          <span class="kpi-label">Riesgo de Intervención</span>
+          <strong id="hud-risk-val">14%</strong>
+        </div>
+        <div class="risk-bar-bg">
+          <div id="hud-risk-bar" class="risk-bar-fill" style="width: 14%;"></div>
+        </div>
+        <small id="hud-risk-status">Gobernabilidad estable</small>
+      </div>
+    </div>
+
+    <div class="time-controls">
+      <button id="btn-open-dossier" class="btn-alert-dossier hidden" title="Abrir expediente municipal pendiente">
+        📂 Expediente (1)
+      </button>
+      <button id="btn-step-month" class="btn-primary" title="Avanzar 1 mes de gestión">
+        ▶ +1 Mes
+      </button>
+      <button id="btn-auto-play" class="btn-secondary" title="Activar/Pausar avance automático">
+        ⏱ Auto: Pausa
+      </button>
+      <button id="btn-reset" class="btn-ghost" title="Reiniciar partida">
+        ↺ Reiniciar
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="workspace-grid">
+    <!-- LIENZO ISOMÉTRICO DEL PARTIDO DE RAMALLO -->
+    <section class="map-viewport">
+      <div class="canvas-stage">
+        <!-- Barra rápida de nodos (Localidades, Parajes y Vecinos) -->
+        <div class="map-top-bar">
+          <div class="node-pills-group">
+            <span class="group-tag">Localidades:</span>
+            <div id="pills-localidades" class="pills-row"></div>
+            <button id="btn-toggle-extra-nodes" class="node-pill" title="Mostrar u ocultar Parajes y Partidos Vecinos">Parajes / Vecinos ▾</button>
+          </div>
+          <div id="extra-node-rows" class="extra-node-rows hidden">
+            <div class="node-pills-group">
+              <span class="group-tag">Parajes:</span>
+              <div id="pills-parajes" class="pills-row"></div>
+            </div>
+            <div class="node-pills-group">
+              <span class="group-tag">Vecinos:</span>
+              <div id="pills-vecinos" class="pills-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="iso-canvas"></canvas>
+
+        <!-- Controles de cámara y capas sobre el mapa -->
+        <div class="map-overlay-controls">
+          <div class="overlay-buttons">
+            <button class="btn-chip active" data-overlay="territorio">Mapa Territorial</button>
+            <button class="btn-chip" data-overlay="sinergias">Flujos de Sinergias</button>
+            <button class="btn-chip" data-overlay="vial_ambiental">Corredores y Humedales</button>
+            <button id="btn-traffic-mode" class="btn-chip active" title="Cambiar visualización de vehículos y flujos móviles">🚛 Tránsito: Etiquetas</button>
+            <button id="btn-weather-fx" class="btn-chip active" title="Activar/Desactivar efectos climáticos visuales">🌦️ Clima: ON</button>
+            <button id="btn-label-mode" class="btn-chip active" title="Alternar visibilidad de etiquetas sobre el mapa">🏷️ Etiquetas: Compactas</button>
+          </div>
+          <div class="zoom-buttons">
+            <button id="btn-zoom-in" title="Acercar">+</button>
+            <button id="btn-zoom-out" title="Alejar">−</button>
+            <button id="btn-zoom-reset" title="Centrar cámara">Centrar</button>
+            <button id="btn-toggle-dock" title="Ocultar o mostrar el panel lateral">◧ Ocultar Panel</button>
+          </div>
+        </div>
+
+        <!-- Tooltip de celda -->
+        <div id="map-tooltip" class="map-tooltip">
+          Pasá el cursor o hacé clic sobre cualquier localidad, paraje, ruta, vía o planta industrial.
+        </div>
+
+        <!-- Leyenda del Mapa -->
+        <div class="map-legend">
+          <span><i class="dot" style="background:#fbbf24"></i> Autopista RN 9 / RP 51</span>
+          <span><i class="dot" style="background:#cbd5e1"></i> FC Mitre</span>
+          <span><i class="dot" style="background:#fb923c"></i> FC Belgrano (Pérez Millán)</span>
+          <span><i class="dot" style="background:#38bdf8"></i> Arroyo Ramallo / Las Hermanas</span>
+          <span><i class="dot" style="background:#facc15"></i> Límite Recto El Paraíso–Gob. Castro</span>
+          <span><i class="dot" style="background:#22d3ee"></i> Sinergia Activa</span>
+        </div>
+      </div>
+
+      <!-- Barra inferior fija de Construcción y Zonificación Directa -->
+      <div id="build-toolbar" class="build-toolbar"></div>
+    </section>
+
+    <!-- PANEL DERECHO DE GESTIÓN MUNICIPAL -->
+    <aside class="management-dock">
+      <nav class="dock-tabs">
+        <button class="dock-tab active" data-tab="tab-inspector">Territorio</button>
+        <button class="dock-tab" data-tab="tab-budget">Presupuesto</button>
+        <button class="dock-tab" data-tab="tab-council">HCD / Política</button>
+        <button class="dock-tab" data-tab="tab-synergies">Sinergias (8)</button>
+        <button class="dock-tab" data-tab="tab-neighbors">Vecinos</button>
+      </nav>
+
+      <!-- PESTAÑA 1: INSPECTOR DE LOCALIDAD / PARAJE / VECINO -->
+      <div id="tab-inspector" class="tab-panel active">
+        <div id="inspector-content"></div>
+      </div>
+
+      <!-- PESTAÑA 2: PRESUPUESTO MUNICIPAL, TASAS Y DOTACIÓN DE PERSONAL -->
+      <div id="tab-budget" class="tab-panel">
+        <div id="budget-content"></div>
+      </div>
+
+      <!-- PESTAÑA 3: CONCEJO DELIBERANTE (HCD) Y EXPEDIENTES -->
+      <div id="tab-council" class="tab-panel">
+        <div id="council-content"></div>
+      </div>
+
+      <!-- PESTAÑA 4: MATRIZ DE SINERGIAS INDUSTRIALES E IT -->
+      <div id="tab-synergies" class="tab-panel">
+        <div id="synergies-content"></div>
+      </div>
+
+      <!-- PESTAÑA 5: PARTIDOS VECINOS Y BITÁCORA DE EVENTOS -->
+      <div id="tab-neighbors" class="tab-panel">
+        <div id="neighbors-content"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL DE CASTIGO: DECRETO DE INTERVENCIÓN DEL MUNICIPIO -->
+  <div id="intervention-modal" class="modal-backdrop hidden">
+    <div class="modal-card intervention-card">
+      <div class="modal-badge-danger">DECRETO PROVINCIAL Y DEL H. CONCEJO DELIBERANTE</div>
+      <h2>Municipio de Ramallo Intervenido</h2>
+      <p class="modal-lead">
+        El Honorable Tribunal de Cuentas y la Legislatura dispusieron la destitución del Ejecutivo Municipal y el envío de un Interventor ante el colapso de los indicadores de sustentabilidad.
+      </p>
+      <div id="intervention-details" class="intervention-details-box"></div>
+      <div class="modal-actions">
+        <button id="btn-modal-restart" class="btn-primary">Iniciar Nueva Gestión Municipal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Expediente Político-Territorial -->
+  <div id="dossier-modal" class="modal-backdrop hidden">
+    <div class="modal-card dossier-card">
+      <div id="dossier-badge" class="modal-badge-dossier">EXPEDIENTE</div>
+      <h2 id="dossier-title">Título del Expediente</h2>
+      <div id="dossier-actors" class="dossier-actors"></div>
+      <p id="dossier-summary" class="modal-lead"></p>
+      <div id="dossier-options" class="dossier-options-list"></div>
+      <div class="modal-actions">
+        <button id="btn-dossier-defer" class="btn-secondary">Posponer para revisar el mapa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <script src="./dist/app.js"></script>
+</body>
+</html>

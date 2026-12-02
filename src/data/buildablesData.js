@@ -1,0 +1,142 @@
+// Catálogo de herramientas de construcción, zonificación e infraestructura sobre la grilla 56x56
+
+export const BUILD_TOOLS = [
+  {
+    id: 'inspect',
+    name: 'Inspeccionar',
+    icon: '🔍',
+    category: 'general',
+    cost: 0,
+    monthlyMaintenance: 0,
+    description: 'Consultar localidad, paraje, ruta o edificio'
+  },
+  {
+    id: 'zone_residencial',
+    name: 'Loteo Residencial',
+    icon: '🏘️',
+    category: 'zonificacion',
+    cost: 110,
+    monthlyMaintenance: 4,
+    population: 180,
+    jobs: 0,
+    revenueType: 'tsu',
+    baseRevenue: 14,
+    allowedTerrains: ['pampa', 'barranca'],
+    description: 'Barrio urbano/suburbano. +25% rendimiento junto a caminos; -3 satisfacción si linda con industria pesada.'
+  },
+  {
+    id: 'zone_comercial',
+    name: 'Corredor Comercial',
+    icon: '🏪',
+    category: 'zonificacion',
+    cost: 160,
+    monthlyMaintenance: 6,
+    population: 0,
+    jobs: 55,
+    revenueType: 'comercial',
+    baseRevenue: 22,
+    allowedTerrains: ['pampa', 'barranca', 'urban'],
+    description: 'Locales y servicios SIATSEH. +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+  },
+  {
+    id: 'zone_industrial',
+    name: 'Parcela Industrial PyME',
+    icon: '🏭',
+    category: 'zonificacion',
+    cost: 260,
+    monthlyMaintenance: 8,
+    population: 0,
+    jobs: 95,
+    revenueType: 'industrial',
+    baseRevenue: 34,
+    allowedTerrains: ['pampa', 'barranca', 'wetland'],
+    description: 'Nave industrial/logística. +30% cerca de COMIRSA/Ternium/Bunge/ArreBeef. Evitar humedal El Tonelero y viviendas.'
+  },
+  {
+    id: 'infra_camino_escoria',
+    name: 'Camino Consolidado',
+    icon: '🛣️',
+    category: 'infraestructura',
+    cost: 45,
+    monthlyMaintenance: 1,
+    population: 0,
+    jobs: 4,
+    revenueType: 'rural',
+    baseRevenue: 3,
+    roadBoost: 2,
+    allowedTerrains: ['pampa', 'barranca', 'urban', 'industrial', 'wetland', 'creek'],
+    description: 'Pavimento/entoscado municipal (-25% costo con Sinergia de Escoria). Cruza arroyos como puente (2× costo).'
+  },
+  {
+    id: 'infra_desvio_ferro',
+    name: 'Desvío Ferroviario',
+    icon: '🚆',
+    category: 'infraestructura',
+    cost: 90,
+    monthlyMaintenance: 2,
+    population: 0,
+    jobs: 8,
+    revenueType: 'industrial',
+    baseRevenue: 12,
+    allowedTerrains: ['pampa', 'barranca', 'industrial', 'port'],
+    description: 'Ramal industrial de carga conectado a Mitre/Belgrano. Potencia industrias y reduce tránsito pesado.'
+  },
+  {
+    id: 'infra_muelle_logistico',
+    name: 'Muelle / Transferencia',
+    icon: '⚓',
+    category: 'infraestructura',
+    cost: 420,
+    monthlyMaintenance: 14,
+    population: 0,
+    jobs: 85,
+    revenueType: 'portuario',
+    baseRevenue: 48,
+    requiresRiverAdjacency: true,
+    allowedTerrains: ['barranca', 'pampa', 'wetland'],
+    description: 'Terminal fluvial menor sobre la costa del Paraná (requiere celda lindera al río). Evitar humedal El Tonelero.'
+  },
+  {
+    id: 'srv_caps_escuela',
+    name: 'CAPS / Escuela Rural',
+    icon: '🏥',
+    category: 'servicios',
+    cost: 240,
+    monthlyMaintenance: 12,
+    population: 0,
+    jobs: 25,
+    satisfactionDelta: 4,
+    interventionRiskDelta: -3,
+    revenueType: null,
+    baseRevenue: 0,
+    allowedTerrains: ['pampa', 'barranca', 'urban'],
+    description: 'Atención primaria de salud o aula rural. Descomprime el Hospital Gomendio y mejora gobernabilidad.'
+  },
+  {
+    id: 'srv_reserva_parque',
+    name: 'Parque / Cortina Forestal',
+    icon: '🌳',
+    category: 'servicios',
+    cost: 95,
+    monthlyMaintenance: 3,
+    population: 0,
+    jobs: 6,
+    satisfactionDelta: 3,
+    interventionRiskDelta: -2,
+    revenueType: null,
+    baseRevenue: 0,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban'],
+    description: 'Área verde y cortina arbórea. Mitiga la polución industrial adyacente y protege barrancas/humedales.'
+  },
+  {
+    id: 'tool_demolish',
+    name: 'Demoler Parcela',
+    icon: '🚜',
+    category: 'general',
+    cost: 20,
+    monthlyMaintenance: 0,
+    description: 'Demuele construcciones/caminos propios del jugador (reembolso 30%). Protege edificios históricos y rutas troncales.'
+  }
+];
+
+export const BUILD_TOOL_MAP = Object.fromEntries(BUILD_TOOLS.map((t) => [t.id, t]));

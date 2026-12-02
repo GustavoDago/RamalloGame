@@ -1,0 +1,11 @@
+{
+  "name": "ramallo-intendencia-sim",
+  "version": "1.0.0",
+  "description": "Simulador Regional Isométrico del Partido de Ramallo: Gestión Municipal, Sinergias Productivas y Relaciones Regionales",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node build.js && node server.js",
+    "test": "node --test tests/simulation.test.js"
+  }
+}

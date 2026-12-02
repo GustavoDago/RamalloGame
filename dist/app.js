@@ -1,0 +1,6398 @@
+// Bundle autogenerado para ejecución directa en navegador (file:// o http://)
+(function () {
+
+// --- src/data/mapData.js ---
+// Datos geográficos, localidades, parajes, corredores y partidos vecinos del Partido de Ramallo (Grilla 56x56)
+
+const GRID_SIZE = 56;
+
+const TILE_TYPES = {
+  PAMPA: 'pampa',               // Suelo agrícola Argiudol (Zona Núcleo)
+  BARRANCA: 'barranca',         // Barrancas costeras del Paraná
+  RIVER: 'river',               // Río Paraná (Canal de la Hidrovía)
+  ISLAND: 'island',             // Islas de las Lechiguanas (Entre Ríos)
+  CREEK: 'creek',               // Arroyo Ramallo y Arroyo Las Hermanas
+  WETLAND: 'wetland',           // Humedales y bosque nativo (El Tonelero)
+  URBAN: 'urban',               // Ejido urbano
+  INDUSTRIAL: 'industrial',     // Predio industrial pesado (Ternium, COMIRSA, Bunge, ArreBeef, Fiplasto)
+  PORT: 'port',                 // Terminales portuarias sobre el Paraná
+  NEIGHBOR_LAND: 'neighbor'     // Territorio de partidos vecinos (San Nicolás, San Pedro, Pergamino/Arrecifes)
+};
+
+const LOCALITIES = [
+  {
+    id: 'ramallo',
+    name: 'Ramallo (Cabecera)',
+    kind: 'localidad',
+    subtitle: 'Cabecera Administrativa, Puerto, Industria Forestal y Turismo Ribereño',
+    coords: { x: 22, y: 12 },
+    footprint: [
+      { x: 20, y: 10 }, { x: 21, y: 10 }, { x: 22, y: 10 }, { x: 23, y: 10 }, { x: 24, y: 10 },
+      { x: 20, y: 11 }, { x: 21, y: 11 }, { x: 22, y: 11 }, { x: 23, y: 11 }, { x: 24, y: 11 },
+      { x: 20, y: 12 }, { x: 21, y: 12 }, { x: 22, y: 12 }, { x: 23, y: 12 }, { x: 24, y: 12 },
+      { x: 21, y: 13 }, { x: 22, y: 13 }, { x: 23, y: 13 },
+      { x: 21, y: 14 }, { x: 22, y: 14 }
+    ],
+    population: 16200,
+    employment: 5400,
+    unemploymentRate: 6.8,
+    satisfaction: 74,
+    servicesLevel: 76,
+    roadCondition: 78,
+    color: '#2563eb',
+    corridors: ['Río Paraná (Hidrovía km 325)', 'Km 0 de la Ruta Provincial 51', 'Acceso Este a RN 9'],
+    fixedTraits: [
+      'Cabecera política y administrativa del partido (Palacio Municipal y HCD)',
+      'Sede del Ente Descentralizado Hospital José María Gomendio (390 cargos)',
+      'Complejo Portuario y Agroindustrial Bunge (molienda de soja, aceites y terminal de fertilizantes)',
+      'Planta industrial Fiplasto S.A. (100 ha, tableros de fibra de madera / chapadur)',
+      'Sede de COOSPRAL (distribución eléctrica, fibra óptica y servicios sociales)',
+      'Costanera, playas de arena, Club Náutico y Caleta de Pescadores Artesanales'
+    ],
+    keyActors: ['Bunge Argentina', 'Fiplasto S.A.', 'Hospital J. M. Gomendio', 'COOSPRAL', 'Cooperativa de Pescadores Artesanales'],
+    localWorks: [
+      {
+        id: 'work_hospital_gomendio',
+        name: 'Guardia de Alta Complejidad en Hospital Gomendio',
+        cost: 1400,
+        monthlyMaintenance: 65,
+        description: 'Amplía quirófanos e internación en el Hospital Gomendio, reduciendo derivaciones a San Nicolás y bajando el riesgo de intervención sanitaria.',
+        effects: { satisfaction: 9, servicesLevel: 12, interventionRiskDelta: -8 }
+      },
+      {
+        id: 'work_caleta_costanera',
+        name: 'Dragado de Caleta de Pescadores y Paseo Ribereño',
+        cost: 950,
+        monthlyMaintenance: 35,
+        description: 'Desbloquea el ingreso de agua a la caleta artesanal afectada por sedimentos y potencia la gastronomía y el turismo de escapadas.',
+        effects: { satisfaction: 7, employment: 180, commercialRevenueBonus: 45 }
+      }
+    ]
+  },
+  {
+    id: 'villa_ramallo',
+    name: 'Villa Ramallo',
+    kind: 'localidad',
+    subtitle: 'Motor Comercial, Bancario, Ferroviario (Mitre) y Cooperativo del Partido',
+    coords: { x: 22, y: 22 },
+    footprint: [
+      { x: 20, y: 21 }, { x: 21, y: 21 }, { x: 22, y: 21 }, { x: 23, y: 21 }, { x: 24, y: 21 },
+      { x: 20, y: 22 }, { x: 21, y: 22 }, { x: 22, y: 22 }, { x: 23, y: 22 }, { x: 24, y: 22 },
+      { x: 20, y: 23 }, { x: 21, y: 23 }, { x: 22, y: 23 }, { x: 23, y: 23 }, { x: 24, y: 23 },
+      { x: 21, y: 24 }, { x: 22, y: 24 }, { x: 23, y: 24 }
+    ],
+    population: 13800,
+    employment: 4950,
+    unemploymentRate: 6.2,
+    satisfaction: 76,
+    servicesLevel: 79,
+    roadCondition: 80,
+    color: '#059669',
+    corridors: ['Ferrocarril Gral. Mitre (Estación Ramallo)', 'Ruta Provincial 51', 'Cruce estratégico con Autopista RN 9'],
+    fixedTraits: [
+      'Nuclea la mayor actividad comercial, bancaria y de servicios profesionales al agro',
+      'Estación Ramallo del FC Mitre (1886): parada de trenes de pasajeros Retiro–Rosario–Córdoba–Tucumán',
+      'Casa matriz de la Cooperativa Agrícola de Ramallo Ltda. (ACA) y Centro Primario de AFA S.C.L.',
+      'Talleres metalmecánicos, tornerías, agropartes y Centros de Transportistas de Cargas',
+      'Conectada a Ramallo Pueblo por la Av. Savio / RP 51 y la Línea 500 (San Sebastián)'
+    ],
+    keyActors: ['Cooperativa Agrícola de Ramallo (ACA)', 'Agricultores Federados Argentinos (AFA)', 'Centro de Comercio e Industria', 'Centro de Transportistas'],
+    localWorks: [
+      {
+        id: 'work_playa_camiones_vr',
+        name: 'Playa Logística Multimodal y Desvío de Tránsito Pesado',
+        cost: 1250,
+        monthlyMaintenance: 40,
+        description: 'Ordena la espera de camiones cerealeros entre la RP 51, la RN 9 y los acopios de ACA/AFA sin romper el pavimento urbano.',
+        effects: { satisfaction: 8, roadCondition: 12, truckTaxBonus: 55 }
+      },
+      {
+        id: 'work_centro_comercial_vr',
+        name: 'Digitalización Comercial y Paseo Estación Ramallo',
+        cost: 780,
+        monthlyMaintenance: 25,
+        description: 'Mejora el entorno de la estación ferroviaria y bonifica habilitaciones en el sistema SIATSEH para comercios y pymes.',
+        effects: { satisfaction: 6, employment: 140, commercialRevenueBonus: 60 }
+      }
+    ]
+  },
+  {
+    id: 'villa_gral_savio',
+    name: 'Villa Gral. Savio (Sánchez)',
+    kind: 'localidad',
+    subtitle: 'Corazón Siderúrgico (Ternium) y Parque Industrial COMIRSA',
+    coords: { x: 12, y: 15 },
+    footprint: [
+      { x: 11, y: 12 }, { x: 12, y: 12 }, { x: 13, y: 12 }, { x: 14, y: 12 },
+      { x: 10, y: 13 }, { x: 11, y: 13 }, { x: 12, y: 13 }, { x: 13, y: 13 }, { x: 14, y: 13 },
+      { x: 10, y: 14 }, { x: 11, y: 14 }, { x: 12, y: 14 }, { x: 13, y: 14 }, { x: 14, y: 14 }, { x: 15, y: 14 },
+      { x: 10, y: 15 }, { x: 11, y: 15 }, { x: 12, y: 15 }, { x: 13, y: 15 }, { x: 14, y: 15 }, { x: 15, y: 15 },
+      { x: 11, y: 16 }, { x: 12, y: 16 }, { x: 13, y: 16 }, { x: 14, y: 16 }
+    ],
+    population: 3400,
+    employment: 5800, // Incluye los ~3.500 commuters que cruzan el puente desde San Nicolás
+    commutersFromSanNicolas: 3500,
+    unemploymentRate: 5.5,
+    satisfaction: 68,
+    servicesLevel: 66,
+    roadCondition: 64,
+    color: '#dc2626',
+    corridors: ['Autopista RN 9 (Acceso km 214)', 'Ferrocarril Gral. Mitre (Estación Sánchez)', 'Puente sobre el Arroyo Ramallo (hacia San Nicolás)'],
+    fixedTraits: [
+      'Alberga físicamente la Planta General Savio (Ternium / ex-SOMISA) al sur del Arroyo Ramallo',
+      'Recibe a diario más de 3.500 trabajadores que cruzan el puente desde San Nicolás en chárters y línea 342',
+      'Sede del Parque Industrial COMIRSA (485 ha, cogestionado por Ramallo, San Nicolás y PBA)',
+      'Polo de pymes metalmecánicas, químicas (Prochem Bío) y bases de transporte pesado',
+      'Genera la mayor recaudación por Tasa de Seguridad e Higiene (TSIH) de todo el partido'
+    ],
+    keyActors: ['Ternium Argentina (Grupo Techint)', 'Consorcio COMIRSA', 'UOM Seccional San Nicolás-Ramallo', 'Prochem Bío'],
+    localWorks: [
+      {
+        id: 'work_acceso_sanchez',
+        name: 'Repavimentación Pesada y Arco de Pesaje en Acceso Sánchez',
+        cost: 1500,
+        monthlyMaintenance: 50,
+        description: 'Reconstruye con hormigón de alta resistencia el acceso industrial desde la RN 9 hasta COMIRSA y Ternium.',
+        effects: { satisfaction: 7, roadCondition: 22, truckTaxBonus: 85 }
+      },
+      {
+        id: 'work_subestacion_comirsa',
+        name: 'Ampliación de Red de Agua, Gas y Alta Tensión en COMIRSA',
+        cost: 1650,
+        monthlyMaintenance: 45,
+        description: 'Prepara lotes industriales para nuevas radicaciones metalmecánicas y tecnológicas.',
+        effects: { employment: 250, servicesLevel: 10, industrialRevenueBonus: 90 }
+      }
+    ]
+  },
+  {
+    id: 'perez_millan',
+    name: 'Pérez Millán',
+    kind: 'localidad',
+    subtitle: 'Polo Frigorífico Exportador (ArreBeef), Biogás y Ferrocarril Belgrano',
+    coords: { x: 31, y: 41 },
+    footprint: [
+      { x: 29, y: 40 }, { x: 30, y: 40 }, { x: 31, y: 40 }, { x: 32, y: 40 }, { x: 33, y: 40 },
+      { x: 29, y: 41 }, { x: 30, y: 41 }, { x: 31, y: 41 }, { x: 32, y: 41 }, { x: 33, y: 41 },
+      { x: 29, y: 42 }, { x: 30, y: 42 }, { x: 31, y: 42 }, { x: 32, y: 42 }, { x: 33, y: 42 },
+      { x: 30, y: 43 }, { x: 31, y: 43 }, { x: 32, y: 43 }
+    ],
+    population: 5400,
+    employment: 2350,
+    unemploymentRate: 6.4,
+    satisfaction: 71,
+    servicesLevel: 69,
+    roadCondition: 67,
+    color: '#d97706',
+    corridors: ['Ferrocarril Gral. Belgrano (Ramal CC - Trocha angosta)', 'Conexión vial a Ruta Provincial 51 y RN 9', 'Camino interdistrital a San Pedro / La Violeta'],
+    fixedTraits: [
+      'Nacida en 1908 junto a la estación del Ferrocarril Central Córdoba (hoy Belgrano Cargas)',
+      'Asentada en el amplio lóbulo sur del partido, con mayor superficie agrícola-ganadera circundante que el ala oeste',
+      'Sede de Frigorífico ArreBeef S.A., uno de los mayores exportadores de carne vacuna del país',
+      'Planta pionera ArreBeef Energía: megabiodigestor (5.000 m³) que inyecta 1,5 MW renovables a la red nacional',
+      'Fuerte integración comunitaria, laboral y cooperativa con La Violeta (Pergamino) y Santa Lucía (San Pedro)'
+    ],
+    keyActors: ['Frigorífico ArreBeef', 'ArreBeef Energía', 'Sindicato de Trabajadores de la Carne', 'Cooperativa de Servicios de Pérez Millán'],
+    localWorks: [
+      {
+        id: 'work_saneamiento_pm',
+        name: 'Red Cloacal y Planta Potabilizadora en Pérez Millán',
+        cost: 1100,
+        monthlyMaintenance: 35,
+        description: 'Refuerza la infraestructura sanitaria junto a la cooperativa local para acompañar el crecimiento poblacional.',
+        effects: { satisfaction: 11, servicesLevel: 15, interventionRiskDelta: -4 }
+      },
+      {
+        id: 'work_enlace_la_violeta_rp51',
+        name: 'Consolidación del Corredor Vial Pérez Millán – RP 51 – La Violeta',
+        cost: 1200,
+        monthlyMaintenance: 40,
+        description: 'Asegura el tránsito de camiones jaula y térmicos del frigorífico en días de lluvia intensa.',
+        effects: { satisfaction: 7, roadCondition: 18, employment: 110 }
+      }
+    ]
+  },
+  {
+    id: 'el_paraiso',
+    name: 'El Paraíso',
+    kind: 'localidad',
+    subtitle: 'Pueblo Histórico Ferroviario, Estancias y Turismo Rural',
+    coords: { x: 38, y: 27 },
+    footprint: [
+      { x: 37, y: 26 }, { x: 38, y: 26 }, { x: 39, y: 26 }, { x: 40, y: 26 },
+      { x: 37, y: 27 }, { x: 38, y: 27 }, { x: 39, y: 27 }, { x: 40, y: 27 },
+      { x: 37, y: 28 }, { x: 38, y: 28 }, { x: 39, y: 28 }, { x: 40, y: 28 },
+      { x: 38, y: 29 }, { x: 39, y: 29 }
+    ],
+    population: 650,
+    employment: 290,
+    unemploymentRate: 5.0,
+    satisfaction: 81,
+    servicesLevel: 72,
+    roadCondition: 70,
+    color: '#7c3aed',
+    corridors: ['Ferrocarril Gral. Mitre (Estación El Paraíso)', 'Acceso desde Autopista RN 9 (km 196)', 'Cercanía al límite recto con Gobernador Castro (San Pedro)'],
+    fixedTraits: [
+      'Fundado en torno a la histórica estación del Ferrocarril Mitre y estancias tradicionales',
+      'Planta de silos y sucursal de la Cooperativa Agrícola de Ramallo Ltda. (ACA)',
+      'Escuelas rurales de referencia (EP Nº 7, Nº 12 y Nº 21) y almacenes de época',
+      'Atractivo creciente para turismo rural, cicloturismo, gastronomía criolla y posadas de campo'
+    ],
+    keyActors: ['Sucursal Cooperativa Agrícola (ACA)', 'Emprendedores de Turismo Rural', 'Delegación Municipal El Paraíso'],
+    localWorks: [
+      {
+        id: 'work_circuito_turismo_rural',
+        name: 'Circuito Histórico-Gastronómico y Señalética de El Paraíso',
+        cost: 620,
+        monthlyMaintenance: 20,
+        description: 'Pone en valor la estación ferroviaria, los almacenes de campo y el acceso desde el km 196 de la RN 9.',
+        effects: { satisfaction: 9, employment: 75, commercialRevenueBonus: 35 }
+      }
+    ]
+  }
+];
+
+const PARAJES = [
+  {
+    id: 'el_tonelero',
+    name: 'Paso El Tonelero',
+    kind: 'paraje',
+    subtitle: 'Sitio Histórico Nacional (Mansilla), Barrancas y Reserva de Humedales',
+    coords: { x: 16, y: 9 },
+    footprint: [
+      { x: 15, y: 8 }, { x: 16, y: 8 }, { x: 17, y: 8 }, { x: 18, y: 8 },
+      { x: 15, y: 9 }, { x: 16, y: 9 }, { x: 17, y: 9 }, { x: 18, y: 9 },
+      { x: 15, y: 10 }, { x: 16, y: 10 }, { x: 17, y: 10 }, { x: 18, y: 10 }
+    ],
+    population: 95,
+    employment: 45,
+    satisfaction: 78,
+    roadCondition: 60,
+    environmentalHealth: 92,
+    color: '#0d9488',
+    corridors: ['Ribera del Río Paraná', 'Camino costero norte'],
+    fixedTraits: [
+      'Escenario histórico de la Guerra del Paraná (1846) y el combate de 1851 bajo mando de Lucio N. Mansilla',
+      'Último gran relicto de humedales, barrancas y bosque ribereño nativo del partido',
+      'Eje de disputas judiciales y socioambientales entre conservación ecológica y proyectos portuarios/industriales'
+    ],
+    keyActors: ['Organizaciones Ambientalistas', 'Pescadores y Apicultores Ribereños', 'Patrimonio Histórico'],
+    localWorks: [
+      {
+        id: 'work_parque_historico_tonelero',
+        name: 'Reserva Natural y Parque Histórico Soberanía en El Tonelero',
+        cost: 580,
+        monthlyMaintenance: 18,
+        description: 'Blinda legalmente el humedal y las baterías históricas de Mansilla, integrando ecoturismo con Vuelta de Obligado.',
+        effects: { satisfaction: 8, commercialRevenueBonus: 30, interventionRiskDelta: -6 }
+      }
+    ]
+  },
+  {
+    id: 'paraje_zino',
+    name: 'Paraje Zino',
+    kind: 'paraje',
+    subtitle: 'Núcleo Chacarero sobre la RP 51 y Club Centenario (1926)',
+    coords: { x: 26, y: 33 },
+    footprint: [
+      { x: 25, y: 32 }, { x: 26, y: 32 }, { x: 27, y: 32 },
+      { x: 25, y: 33 }, { x: 26, y: 33 }, { x: 27, y: 33 },
+      { x: 25, y: 34 }, { x: 26, y: 34 }, { x: 27, y: 34 }
+    ],
+    population: 180,
+    employment: 110,
+    satisfaction: 75,
+    roadCondition: 72,
+    color: '#65a30d',
+    corridors: ['Ruta Provincial 51 (km 17)', 'Red de caminos rurales hacia Pérez Millán y Arrecifes'],
+    fixedTraits: [
+      'Emplazado a la vera de la Ruta Provincial 51 en pleno corazón agrícola',
+      'Sede del centenario Deportivo Atlétic Club Paraje Zino (fundado en 1926) y su tradicional almacén de campo',
+      'Termómetro del humor de los productores agropecuarios frente al estado vial y las retenciones/tasas'
+    ],
+    keyActors: ['Deportivo Atlétic Club Paraje Zino', 'Productores de Soja, Maíz y Trigo', 'Sociedad Rural / FAA'],
+    localWorks: [
+      {
+        id: 'work_acceso_zino_rp51',
+        name: 'Dársena Segura en RP 51 y Conectividad por Fibra en Paraje Zino',
+        cost: 480,
+        monthlyMaintenance: 15,
+        description: 'Iluminación LED en el cruce de la RP 51 y nodo de internet rural junto a COOSPRAL.',
+        effects: { satisfaction: 8, roadCondition: 10, ruralTaxComplianceBonus: 8 }
+      }
+    ]
+  },
+  {
+    id: 'las_bahamas',
+    name: 'Paraje Las Bahamas',
+    kind: 'paraje',
+    subtitle: 'Nodo Vial sobre Autopista RN 9 (km 190) y Producción Mixta',
+    coords: { x: 42, y: 33 },
+    footprint: [
+      { x: 41, y: 32 }, { x: 42, y: 32 }, { x: 43, y: 32 },
+      { x: 41, y: 33 }, { x: 42, y: 33 }, { x: 43, y: 33 },
+      { x: 41, y: 34 }, { x: 42, y: 34 }, { x: 43, y: 34 }
+    ],
+    population: 140,
+    employment: 85,
+    satisfaction: 73,
+    roadCondition: 74,
+    color: '#ca8a04',
+    corridors: ['Autopista Buenos Aires – Rosario (RN 9 km 190-191)', 'Caminos vecinales del sudeste'],
+    fixedTraits: [
+      'Situado sobre el corredor de la Ruta Nacional 9 cerca del ingreso sur al partido',
+      'Tradición de paradores ruteros, base operativa de mantenimiento vial rural y establecimientos ganaderos/agrícolas'
+    ],
+    keyActors: ['Productores Agroganaderos', 'Base Vial Municipal', 'Patrulla Rural'],
+    localWorks: [
+      {
+        id: 'work_base_vial_bahamas',
+        name: 'Centro Operativo de Maquinaria Vial y Patrulla Rural en Las Bahamas',
+        cost: 520,
+        monthlyMaintenance: 20,
+        description: 'Equipa con motoniveladoras la base sur para mantener los caminos de los cuarteles XII y XIII.',
+        effects: { roadCondition: 14, ruralTaxComplianceBonus: 10, satisfaction: 5 }
+      }
+    ]
+  },
+  {
+    id: 'costa_brava',
+    name: 'Paraje Costa Brava',
+    kind: 'paraje',
+    subtitle: 'Cuenca del Arroyo Las Hermanas y Histórico Puente de Fierro',
+    coords: { x: 32, y: 18 },
+    footprint: [
+      { x: 31, y: 17 }, { x: 32, y: 17 }, { x: 33, y: 17 },
+      { x: 31, y: 18 }, { x: 32, y: 18 }, { x: 33, y: 18 },
+      { x: 31, y: 19 }, { x: 32, y: 19 }, { x: 33, y: 19 }
+    ],
+    population: 160,
+    employment: 90,
+    satisfaction: 72,
+    roadCondition: 65,
+    color: '#0284c7',
+    corridors: ['Curso del Arroyo Las Hermanas', 'Caminos rurales del noreste hacia el Paraná'],
+    fixedTraits: [
+      'Surcado por el arroyo Las Hermanas (que nace y desemboca dentro del partido) y el histórico Puente de Fierro',
+      'Cuenta con escuela rural y padrón electoral propio en los comicios municipales',
+      'Suelos de altísima aptitud agrícola combinados con ganadería en las márgenes del arroyo'
+    ],
+    keyActors: ['Comunidad Educativa Rural Costa Brava', 'Productores de la Cuenca Las Hermanas'],
+    localWorks: [
+      {
+        id: 'work_puente_las_hermanas',
+        name: 'Refuerzo de Alcantarillas y Defensas en el Arroyo Las Hermanas',
+        cost: 550,
+        monthlyMaintenance: 18,
+        description: 'Evita el aislamiento de escuelas rurales y campos de Costa Brava durante crecidas del arroyo.',
+        effects: { roadCondition: 15, satisfaction: 7, ruralTaxComplianceBonus: 7 }
+      }
+    ]
+  },
+  {
+    id: 'paraje_mutti',
+    name: 'Paraje Mutti',
+    kind: 'paraje',
+    subtitle: 'Corazón de Cuarteles Rurales y Escuela Nº 15 "Mariano S. Mutti"',
+    coords: { x: 16, y: 31 },
+    footprint: [
+      { x: 15, y: 30 }, { x: 16, y: 30 }, { x: 17, y: 30 },
+      { x: 15, y: 31 }, { x: 16, y: 31 }, { x: 17, y: 31 },
+      { x: 15, y: 32 }, { x: 16, y: 32 }, { x: 17, y: 32 }
+    ],
+    population: 130,
+    employment: 80,
+    satisfaction: 70,
+    roadCondition: 62,
+    color: '#4f46e5',
+    corridors: ['Red de caminos de tierra de cuarteles del ala oeste', 'Conexión rural hacia RP 51 y Paraje Zino'],
+    fixedTraits: [
+      'Articulado alrededor de la centenaria Escuela Primaria Rural Nº 15 "Mariano Santos Mutti"',
+      'Emplazado en el sector occidental más estrecho del partido, lindero al límite con Pergamino',
+      'Zona de producción extensiva pura (soja, maíz, trigo y silobolsas) que tributa la Tasa de Red Vial'
+    ],
+    keyActors: ['Cooperadora Escuela Nº 15', 'Chacareros y Contratistas Rurales'],
+    localWorks: [
+      {
+        id: 'work_entoscado_mutti',
+        name: 'Plan de Entoscado y Abovedado de Caminos de la Producción (Mutti)',
+        cost: 680,
+        monthlyMaintenance: 22,
+        description: 'Utiliza tosca y escoria siderúrgica para garantizar transitabilidad permanente a camiones y transporte escolar.',
+        effects: { roadCondition: 20, ruralTaxComplianceBonus: 14, satisfaction: 6 }
+      }
+    ]
+  }
+];
+
+const NEIGHBORS = [
+  {
+    id: 'san_nicolas',
+    name: 'Partido de San Nicolás',
+    direction: 'Norte (al otro lado del Arroyo Ramallo)',
+    coords: { x: 5, y: 12 },
+    role: 'Simbiosis Industrial, Judicial, Educativa (UTN) y Sanitaria',
+    summary: 'Separado de Ramallo por el Arroyo Ramallo. Aporta 3.500 trabajadores diarios que cruzan el puente hacia la planta de Ternium en suelo ramallense, cogestiona el Parque COMIRSA, aloja la UTN Regional y recibe derivaciones médicas complejas.',
+    metrics: {
+      dailyCommutersToRamallo: 3500,
+      comirsaCooperation: 82,
+      hospitalReferralsLoad: 24,
+      utnTalentSupply: 78
+    }
+  },
+  {
+    id: 'pergamino_arrecifes',
+    name: 'Pergamino (La Violeta) y Arrecifes',
+    direction: 'Oeste y Sudoeste (Corredor RP 51)',
+    coords: { x: 18, y: 46 },
+    role: 'Hinterland Agrícola, INTA y Comunidad Integrada con Pérez Millán',
+    summary: 'La localidad pergaminense de La Violeta funciona como una sola comunidad con Pérez Millán (empleo en ArreBeef y cooperativas). Por la RP 51 bajan miles de camiones de cereal desde Arrecifes y Pergamino hacia el Puerto de Ramallo.',
+    metrics: {
+      grainTrucksPerMonth: 14500,
+      laVioletaIntegration: 88,
+      intaTechTransfer: 80
+    }
+  },
+  {
+    id: 'san_pedro',
+    name: 'Partido de San Pedro',
+    direction: 'Sudeste (Línea recta El Paraíso – Gobernador Castro)',
+    coords: { x: 48, y: 29 },
+    role: 'Corredor Histórico del Paraná, Frutihorticultura y Frontera Rural',
+    summary: 'El límite sur es la línea geodésica entre El Paraíso (Ramallo) y Gobernador Castro (San Pedro). Comparten el corredor histórico de la Soberanía (Vuelta de Obligado y El Tonelero), caminos vecinales como La Buena Moza y el eje turístico de barrancas.',
+    metrics: {
+      tourismSynergy: 75,
+      ruralBorderCooperation: 79,
+      agroExchange: 72
+    }
+  },
+  {
+    id: 'entre_rios',
+    name: 'Entre Ríos (Islas de las Lechiguanas)',
+    direction: 'Noreste (Cruzando el Canal del Río Paraná)',
+    coords: { x: 28, y: 2 },
+    role: 'Ganadería de Islas, Apicultura Fluvial y Riesgo de Incendios en Humedales',
+    summary: 'Frente a la costa de Ramallo se extienden las islas entrerrianas del Dpto. Gualeguay. Productores ramallenses cruzan hacienda en barcazas jaula para pastoreo insular y llevan colmenas, pero en épocas de sequía las quemas generan humo sobre Ramallo y la RN 9.',
+    metrics: {
+      islandCattleHeads: 18500,
+      smokeRisk: 18,
+      riverLevelMeters: 3.1
+    }
+  },
+  {
+    id: 'hidrovia_mundo',
+    name: 'Hidrovía Paraná-Paraguay y Mercado Global',
+    direction: 'Corredor Fluvial de Ultramar (Km 322–332)',
+    coords: { x: 40, y: 8 },
+    role: 'Precios de Commodities (Soja, Carne, Acero) y Calado de Buques Panamax',
+    summary: 'Conecta los muelles de Bunge y el frigorífico ArreBeef con China, la Unión Europea (Cuota Hilton y reglamento EUDR libre de deforestación), EE. UU. y Brasil.',
+    metrics: {
+      soyPriceUSD: 410,
+      beefExportIndex: 100,
+      steelDemandIndex: 100,
+      panamaxShipsPerMonth: 26
+    }
+  }
+];
+
+// Polilíneas exactas sobre la grilla 56x56 para el tránsito de vehículos, trenes y buques
+const FLOW_ROUTES = [
+  {
+    id: 'flow_panamax_bunge',
+    kind: 'ship',
+    label: 'Buque Panamax (Bunge)',
+    speed: 0.0014,
+    startT: 0.1,
+    waypoints: [
+      { x: 10, y: 4.5 },
+      { x: 22, y: 7.5 },
+      { x: 38, y: 11.5 },
+      { x: 52, y: 15.0 }
+    ]
+  },
+  {
+    id: 'flow_ship_fert',
+    kind: 'ship',
+    label: 'Buque Fertilizantes',
+    speed: 0.0012,
+    startT: 0.62,
+    waypoints: [
+      { x: 52, y: 14.0 },
+      { x: 38, y: 10.5 },
+      { x: 22, y: 7.0 },
+      { x: 12, y: 4.5 }
+    ]
+  },
+  {
+    id: 'flow_barge_islands',
+    kind: 'barge',
+    label: 'Barcaza Hacienda',
+    speed: 0.0022,
+    startT: 0.25,
+    waypoints: [
+      { x: 22, y: 10 },
+      { x: 25, y: 6 },
+      { x: 28, y: 2 }
+    ]
+  },
+  {
+    id: 'flow_commuters_ternium',
+    kind: 'bus',
+    label: 'Operarios Ternium (Línea 342)',
+    speed: 0.0035,
+    startT: 0.18,
+    waypoints: [
+      { x: 5, y: 12 },
+      { x: 7, y: 14 },
+      { x: 12, y: 14 },
+      { x: 12, y: 12 }
+    ]
+  },
+  {
+    id: 'flow_train_mitre',
+    kind: 'train_mitre',
+    label: 'Tren FC Mitre',
+    speed: 0.0018,
+    startT: 0.35,
+    waypoints: [
+      { x: 48, y: 32 },
+      { x: 38, y: 28 },
+      { x: 22, y: 21 },
+      { x: 12, y: 16 },
+      { x: 5, y: 13 }
+    ]
+  },
+  {
+    id: 'flow_train_belgrano',
+    kind: 'train_belgrano',
+    label: 'FC Belgrano Cargas',
+    speed: 0.0019,
+    startT: 0.48,
+    waypoints: [
+      { x: 40, y: 44 },
+      { x: 31, y: 41 },
+      { x: 20, y: 37 }
+    ]
+  },
+  {
+    id: 'flow_truck_rp51',
+    kind: 'truck_grain',
+    label: 'Cereal RP 51',
+    speed: 0.0024,
+    startT: 0.12,
+    waypoints: [
+      { x: 25, y: 48 },
+      { x: 25, y: 37 },
+      { x: 26, y: 33 },
+      { x: 24, y: 28 },
+      { x: 22, y: 24 },
+      { x: 22, y: 10 }
+    ]
+  },
+  {
+    id: 'flow_truck_arrebeef',
+    kind: 'truck_beef',
+    label: 'Frigorífico ArreBeef',
+    speed: 0.0032,
+    startT: 0.55,
+    waypoints: [
+      { x: 31, y: 41 },
+      { x: 25, y: 41 },
+      { x: 26, y: 33 },
+      { x: 24, y: 27 }
+    ]
+  },
+  {
+    id: 'flow_truck_rn9',
+    kind: 'truck_rn9',
+    label: 'Logística RN 9',
+    speed: 0.0026,
+    startT: 0.72,
+    waypoints: [
+      { x: 50, y: 36 },
+      { x: 42, y: 32 },
+      { x: 38, y: 30 },
+      { x: 22, y: 23 },
+      { x: 12, y: 19 },
+      { x: 4, y: 15 }
+    ]
+  }
+];
+
+// Construye la grilla 56x56 con la topología y morfología real del Partido de Ramallo
+function buildInitialGrid() {
+  const grid = [];
+
+  for (let y = 0; y < GRID_SIZE; y++) {
+    const row = [];
+    for (let x = 0; x < GRID_SIZE; x++) {
+      let type = TILE_TYPES.PAMPA;
+      let elevation = 1;
+      let label = null;
+      let road = null;
+      let rail = null;
+      let creek = null;
+      let borderLine = false;
+
+      // 1. Noreste: Islas de las Lechiguanas (Entre Ríos) y Río Paraná (Hidrovía)
+      const riverCenterY = Math.round(2.2 + x * 0.25);
+      if (y < riverCenterY - 1) {
+        type = TILE_TYPES.ISLAND;
+        elevation = 0.5;
+      } else if (y >= riverCenterY - 1 && y <= riverCenterY + 1) {
+        type = TILE_TYPES.RIVER;
+        elevation = 0;
+      } else if (y === riverCenterY + 2) {
+        type = TILE_TYPES.BARRANCA;
+        elevation = 2;
+      }
+
+      // 2. Arroyo Ramallo (Límite Noroeste con el Partido de San Nicolás)
+      // Desemboca en el Paraná en (x=10, y=7) y baja hasta (x=5, y=30)
+      const arroyoRamalloX = Math.round(10 - (y - 7) * 0.22);
+      if (y > riverCenterY + 1 && y <= 30) {
+        if (x === arroyoRamalloX) {
+          type = TILE_TYPES.CREEK;
+          creek = 'Arroyo Ramallo (Límite con San Nicolás)';
+          elevation = 0.6;
+        } else if (x < arroyoRamalloX) {
+          type = TILE_TYPES.NEIGHBOR_LAND;
+        }
+      }
+
+      // 3. Morfología real de los límites sur/oeste/sudeste (Pérez Millán tiene mucha más superficie que Mutti)
+      if (y > riverCenterY + 1) {
+        if (x < 22) {
+          // Ala Oeste (Zona Paraje Mutti - Límite con Pergamino): cierra temprano entre y=30 y y=37
+          const westBorderY = Math.round(30 + Math.max(0, x - 6) * 0.42);
+          if (y > westBorderY) {
+            type = TILE_TYPES.NEIGHBOR_LAND;
+          }
+          if (y === westBorderY && x >= 6) {
+            borderLine = 'Límite Oeste con Pergamino (Zona Mutti)';
+          }
+        } else {
+          // Lóbulo Sur/Sudeste (Zona Pérez Millán) y Límite Recto con San Pedro (El Paraíso - Gobernador Castro)
+          const southEastBorderX = Math.round(47 - Math.max(0, y - 18) * 0.25);
+          const southPocketY =
+            x <= 41
+              ? Math.round(46 + Math.sin(((x - 22) / 20) * Math.PI) * 4)
+              : 45;
+
+          if (y >= 18 && x > southEastBorderX) {
+            type = TILE_TYPES.NEIGHBOR_LAND;
+          } else if (y > southPocketY) {
+            type = TILE_TYPES.NEIGHBOR_LAND;
+          }
+
+          if (y >= 18 && x === southEastBorderX && y <= southPocketY) {
+            borderLine = 'Límite Recto El Paraíso – Gob. Castro (San Pedro)';
+          } else if (y === southPocketY && x >= 22 && x <= southEastBorderX) {
+            borderLine = 'Límite Sur Lóbulo Pérez Millán (Arrecifes / San Pedro)';
+          } else if (x === 22 && y >= 37 && y <= 46) {
+            borderLine = 'Escalón Sudoeste hacia Lóbulo Pérez Millán';
+          }
+        }
+      }
+
+      // 4. Arroyo Las Hermanas (discurre por dentro del partido pasando por Costa Brava hacia el Paraná)
+      if (
+        (x === 32 && y >= 13 && y <= 20) ||
+        (x === 30 && y >= 20 && y <= 26) ||
+        (x === 28 && y >= 26 && y <= 30)
+      ) {
+        if (type !== TILE_TYPES.RIVER && type !== TILE_TYPES.ISLAND) {
+          creek = 'Arroyo Las Hermanas';
+        }
+      }
+
+      // 5. Humedal y Bosque Nativo en Paso El Tonelero (x=15..18, y=8..10)
+      if (x >= 15 && x <= 18 && y >= 8 && y <= 10 && type !== TILE_TYPES.RIVER && type !== TILE_TYPES.ISLAND) {
+        type = TILE_TYPES.WETLAND;
+        elevation = 1.8;
+      }
+
+      // 6. Traza de la Autopista Ruta Nacional 9 (cruza de SE a NO)
+      const rn9Y = Math.round(16 + (x - 6) * 0.45);
+      if (y === rn9Y && x >= 2 && x <= 53) {
+        road = 'RN 9 (Autopista Bs. As. - Rosario)';
+      }
+
+      // 7. Traza de la Ruta Provincial 51 (Km 0 en Ramallo Costa -> Villa Ramallo -> Paraje Zino -> Arrecifes)
+      if (
+        (x === 22 && y >= 10 && y <= 27) ||
+        (x === 23 && y === 27) ||
+        (x === 24 && y >= 27 && y <= 31) ||
+        (x === 25 && y === 31) ||
+        (x === 26 && y >= 31 && y <= 37) ||
+        (x === 25 && y >= 37 && y <= 49)
+      ) {
+        road = road ? `${road} + RP 51` : 'Ruta Provincial 51';
+      }
+
+      // Acceso industrial a Villa Gral. Savio / Ternium / Puente Arroyo Ramallo (San Nicolás)
+      if ((y === 14 && x >= 7 && x <= 12) || (x === 12 && y >= 14 && y <= 19)) {
+        road = road ? `${road} + Acceso Sánchez / Puente Arroyo Ramallo` : 'Acceso Sánchez / Puente Siderúrgico';
+      }
+
+      // Conexión vial a Paraje Mutti (hacia el oeste) y Acceso a Pérez Millán (hacia el este) desde RP 51
+      if (y === 31 && x >= 12 && x <= 26) {
+        road = road ? `${road} + Camino a Paraje Mutti` : 'Camino rural a Paraje Mutti (Cuarteles Oeste)';
+      }
+      if (y === 41 && x >= 25 && x <= 35) {
+        road = road ? `${road} + Acceso Pérez Millán` : 'Acceso a Pérez Millán (desde RP 51)';
+      }
+
+      // 8. Ferrocarril General Mitre (Trocha ancha: San Nicolás -> Sánchez [12,16] -> Villa Ramallo [22,21] -> El Paraíso [38,28] -> San Pedro)
+      const mitreY = Math.round(13.5 + (x - 6) * 0.45);
+      if (y === mitreY && x >= 2 && x <= 53) {
+        rail = 'Ferrocarril Gral. Mitre (Retiro - Rosario)';
+      }
+
+      // 9. Ferrocarril General Belgrano (Ramal CC - Trocha angosta: cruza el sur por Pérez Millán [31,41])
+      const belgranoY = Math.round(41 + (x - 31) * 0.35);
+      if (y === belgranoY && x >= 18 && x <= 42) {
+        rail = rail ? `${rail} + FC Belgrano` : 'Ferrocarril Gral. Belgrano (Ramal CC)';
+      }
+
+      row.push({
+        x,
+        y,
+        type,
+        elevation,
+        road,
+        rail,
+        creek,
+        borderLine,
+        nodeId: null,
+        nodeKind: null,
+        building: null,
+        synergyId: null,
+        label
+      });
+    }
+    grid.push(row);
+  }
+
+  // Marcar localidades y sus edificios emblemáticos
+  for (const loc of LOCALITIES) {
+    for (const cell of loc.footprint) {
+      if (grid[cell.y] && grid[cell.y][cell.x]) {
+        grid[cell.y][cell.x].type = TILE_TYPES.URBAN;
+        grid[cell.y][cell.x].nodeId = loc.id;
+        grid[cell.y][cell.x].nodeKind = 'localidad';
+      }
+    }
+    const center = grid[loc.coords.y][loc.coords.x];
+    center.label = loc.name;
+  }
+
+  // Polos industriales y portuarios específicos en la grilla 56x56
+  // 1. Planta General Savio (Ternium) al sur del Arroyo Ramallo + COMIRSA
+  grid[12][12].type = TILE_TYPES.INDUSTRIAL;
+  grid[12][12].building = 'Planta Gral. Savio (Ternium)';
+  grid[12][12].nodeId = 'villa_gral_savio';
+
+  grid[14][14].type = TILE_TYPES.INDUSTRIAL;
+  grid[14][14].building = 'Parque Industrial COMIRSA';
+  grid[14][14].nodeId = 'villa_gral_savio';
+
+  // 2. Puerto Bunge, Planta Fiplasto y Hospital Gomendio en Ramallo
+  grid[10][22].type = TILE_TYPES.PORT;
+  grid[10][22].building = 'Complejo Portuario Bunge';
+  grid[10][22].nodeId = 'ramallo';
+
+  grid[10][24].type = TILE_TYPES.INDUSTRIAL;
+  grid[10][24].building = 'Planta Fiplasto (Chapadur)';
+  grid[10][24].nodeId = 'ramallo';
+
+  grid[12][22].building = 'Hospital J. M. Gomendio';
+
+  // 3. Cooperativas (ACA / AFA) y Estación Ramallo en Villa Ramallo
+  grid[22][22].building = 'Estación Ramallo (FC Mitre)';
+  grid[24][22].type = TILE_TYPES.INDUSTRIAL;
+  grid[24][22].building = 'Acopio Cooperativa Agrícola (ACA) y AFA';
+
+  // 4. Frigorífico ArreBeef y Estación Belgrano en Pérez Millán
+  grid[41][29].type = TILE_TYPES.INDUSTRIAL;
+  grid[41][29].building = 'Frigorífico ArreBeef + Planta Biogás 1,5 MW';
+  grid[41][29].nodeId = 'perez_millan';
+  grid[41][31].building = 'Estación Pérez Millán (FC Belgrano)';
+
+  // 5. Estación El Paraíso
+  grid[27][38].building = 'Estación El Paraíso (FC Mitre)';
+
+  // Marcar Parajes
+  for (const paraje of PARAJES) {
+    for (const cell of paraje.footprint) {
+      if (grid[cell.y] && grid[cell.y][cell.x]) {
+        grid[cell.y][cell.x].nodeId = paraje.id;
+        grid[cell.y][cell.x].nodeKind = 'paraje';
+      }
+    }
+    const center = grid[paraje.coords.y][paraje.coords.x];
+    center.label = paraje.name;
+    center.building = paraje.name;
+  }
+
+  // Marcar Nodos Vecinos
+  for (const nb of NEIGHBORS) {
+    if (grid[nb.coords.y] && grid[nb.coords.y][nb.coords.x]) {
+      const cell = grid[nb.coords.y][nb.coords.x];
+      cell.nodeId = nb.id;
+      cell.nodeKind = 'vecino';
+      cell.label = nb.name;
+      cell.building = nb.name;
+    }
+  }
+
+  return grid;
+}
+
+
+// --- src/data/synergiesData.js ---
+// Catálogo de empresas ancla del Partido de Ramallo y proyectos de Sinergia Productiva / IT
+
+const ANCHOR_COMPANIES = [
+  {
+    id: 'ternium',
+    name: 'Ternium Argentina (Planta Gral. Savio)',
+    localityId: 'villa_gral_savio',
+    sector: 'Siderurgia Integrada',
+    employees: 3500,
+    outputs: ['Bobinas de acero laminado en caliente y frío', 'Chapa galvanizada y prepintada'],
+    byproducts: ['Escoria de alto horno y acería', 'Sulfato de amonio (coquería)', 'Gases siderúrgicos y calor residual'],
+    baseMonthlyTSIH: 725 // $725 millones/mes (Acuerdo 2026-2027 indexado por IPC)
+  },
+  {
+    id: 'bunge',
+    name: 'Complejo Portuario e Industrial Bunge',
+    localityId: 'ramallo',
+    sector: 'Crushing de Oleaginosas, Fertilizantes y Puerto',
+    employees: 680,
+    outputs: ['Aceite crudo de soja', 'Harina proteica de soja (Hi-Pro)', 'Fertilizantes nitrogenados y fosfatados'],
+    byproducts: ['Cascarilla de soja', 'Lecitina de soja', 'Gomas de desgomado'],
+    baseMonthlyTSIH: 210
+  },
+  {
+    id: 'arrebeef',
+    name: 'Frigorífico ArreBeef + ArreBeef Energía',
+    localityId: 'perez_millan',
+    sector: 'Industria Cárnica de Exportación y Bioenergía',
+    employees: 1050,
+    outputs: ['Cortes vacunos (Cuota Hilton, China, Kosher)', 'Energía eléctrica renovable por biogás (1,5 MW)'],
+    byproducts: ['Sebo vacuno industrial', 'Harina de carne y hueso', 'Menudencias, sangre y glándulas', 'Digerido orgánico (Biol/Biosol del biodigestor)'],
+    baseMonthlyTSIH: 155
+  },
+  {
+    id: 'fiplasto',
+    name: 'Fiplasto S.A.',
+    localityId: 'ramallo',
+    sector: 'Foresto-Industria (Tableros de Fibra)',
+    employees: 340,
+    outputs: ['Tableros de fibra de alta densidad (Hardboard / Chapadur)', 'Placas melamínicas y muebles'],
+    byproducts: ['Biomasa forestal, aserrín y lignina'],
+    baseMonthlyTSIH: 85
+  },
+  {
+    id: 'cooperativas_agro',
+    name: 'Cooperativa Agrícola de Ramallo (ACA) y AFA S.C.L.',
+    localityId: 'villa_ramallo',
+    sector: 'Acopio Cooperativo, Insumos y Servicios al Productor',
+    employees: 420,
+    outputs: ['Maíz, Soja, Trigo, Cebada y Arveja acondicionados', 'Logística granaria cooperativa'],
+    byproducts: ['Grano partido y subproductos de limpieza de cereal'],
+    baseMonthlyTSIH: 95
+  }
+];
+
+const SYNERGY_PROJECTS = [
+  {
+    id: 'syn_escoria_premoldeados',
+    name: 'Planta de Premoldeados y Pavimento de Escoria Siderúrgica',
+    category: 'Economía Circular / Construcción',
+    targetLocalityId: 'villa_gral_savio',
+    gridCoords: { x: 15, y: 15 },
+    fromCoords: { x: 12, y: 12 }, // Ternium
+    toCoords: { x: 22, y: 22 }, // Villa Ramallo / Red Vial
+    inputs: [
+      { source: 'Ternium (Planta Savio)', item: 'Escoria granulada de alto horno y acería' },
+      { source: 'Canteras y Areneras de Ramallo', item: 'Arena fluvial del Paraná y tosca' }
+    ],
+    newProduct: 'Adoquines intertrabados, bloques de hormigón siderúrgico, tubos de alcantarilla y estabilizado vial',
+    investmentCost: 1350, // En millones de pesos ($M)
+    monthlyTSIHBonus: 68,
+    jobsCreated: 145,
+    roadMaintenanceSavingPct: 25,
+    description: 'Transforma miles de toneladas de escoria de Ternium en pavimento articulado y alcantarillas dentro de COMIRSA, reduciendo un 25% el costo municipal de bacheo y caminos rurales.'
+  },
+  {
+    id: 'syn_silos_steel_framing',
+    name: 'Polo Metalmecánico de Silos, Acoplados y Vivienda Modular',
+    category: 'Sidero-Metalmecánica y Madera',
+    targetLocalityId: 'villa_ramallo',
+    gridCoords: { x: 20, y: 22 },
+    fromCoords: { x: 12, y: 12 }, // Ternium
+    toCoords: { x: 20, y: 22 }, // Villa Ramallo
+    inputs: [
+      { source: 'Ternium (Planta Savio)', item: 'Bobinas de chapa galvanizada y prepintada fraccionadas' },
+      { source: 'Fiplasto S.A.', item: 'Tableros de fibra de madera (Hardboard) y placas revestidas' }
+    ],
+    newProduct: 'Silos aéreos, acoplados tolva, perfiles de Steel Framing y módulos habitacionales termoacústicos',
+    investmentCost: 1600,
+    monthlyTSIHBonus: 92,
+    jobsCreated: 220,
+    description: 'Consorcio entre COMIRSA y talleres de Villa Ramallo para fraccionar bobinas de Ternium en origen y combinarlas con paneles de Fiplasto sin pagar flete de ida y vuelta a Buenos Aires.'
+  },
+  {
+    id: 'syn_balanceado_proteina',
+    name: 'Complejo Cooperativo de Alimentos Balanceados y Feedlot Integrado',
+    category: 'Cadena Agro-Proteica',
+    targetLocalityId: 'perez_millan',
+    gridCoords: { x: 33, y: 41 },
+    fromCoords: { x: 22, y: 24 }, // Acopio ACA/AFA y Bunge
+    toCoords: { x: 29, y: 41 },   // ArreBeef
+    inputs: [
+      { source: 'Cooperativa Agrícola (ACA) y AFA', item: 'Maíz acondicionado y grano partido local' },
+      { source: 'Complejo Bunge Ramallo', item: 'Harina proteica de soja (Hi-Pro) y cascarilla pelleteada' },
+      { source: 'Frigorífico ArreBeef', item: 'Harina de carne/hueso y núcleos minerales' }
+    ],
+    newProduct: 'Alimento balanceado terminado y novillos pesados de exportación faenados en Pérez Millán',
+    investmentCost: 1750,
+    monthlyTSIHBonus: 105,
+    jobsCreated: 240,
+    description: 'Cierra el ciclo en 30 km: convierte el maíz de las cooperativas y el expeller de soja de Bunge en carne vacuna y porcina procesada en ArreBeef.'
+  },
+  {
+    id: 'syn_biodiesel_oleoquimica',
+    name: 'Planta de Biodiésel Local y Oleoquímica de Coadyuvantes',
+    category: 'Bioenergía y Química',
+    targetLocalityId: 'villa_gral_savio',
+    gridCoords: { x: 11, y: 15 },
+    fromCoords: { x: 22, y: 10 }, // Bunge
+    toCoords: { x: 11, y: 15 },    // COMIRSA
+    inputs: [
+      { source: 'Complejo Bunge Ramallo', item: 'Aceite crudo de soja y lecitina' },
+      { source: 'Frigorífico ArreBeef', item: 'Sebo vacuno industrial de rendering' },
+      { source: 'Químicas de COMIRSA (Prochem Bío)', item: 'Metanol y formulación química' }
+    ],
+    newProduct: 'Biodiésel B100 para flotas de transportistas de Ramallo, glicerina refinada y coadyuvantes agrícolas de aceite metilado',
+    investmentCost: 1900,
+    monthlyTSIHBonus: 118,
+    jobsCreated: 175,
+    description: 'Aprovecha la grasa animal de Pérez Millán y el aceite vegetal del puerto de Ramallo para producir biocombustible y fitosanitarios en el parque COMIRSA.'
+  },
+  {
+    id: 'syn_petfood_opoterapia',
+    name: 'Planta de Pet Food Premium de Exportación y Colágeno Bovino',
+    category: 'Alimentos de Alto Valor y Biotecnología',
+    targetLocalityId: 'perez_millan',
+    gridCoords: { x: 32, y: 42 },
+    fromCoords: { x: 29, y: 41 }, // ArreBeef
+    toCoords: { x: 22, y: 10 },   // Puerto Ramallo
+    inputs: [
+      { source: 'Frigorífico ArreBeef', item: 'Menudencias frescas, hígado, recortes, plasma, cartílagos y sebo' },
+      { source: 'Productores de Ramallo y El Paraíso', item: 'Arveja, arroz partido, maíz, trigo y harina de soja' }
+    ],
+    newProduct: 'Alimento extrusado super-premium para mascotas, snacks deshidratados y colágeno hidrolizado farmacéutico',
+    investmentCost: 1550,
+    monthlyTSIHBonus: 98,
+    jobsCreated: 195,
+    description: 'Ramallo produce el 100% de los ingredientes de la fórmula de Pet Food: multiplica por cinco el valor por tonelada de los subproductos del frigorífico.'
+  },
+  {
+    id: 'syn_biofertilizantes',
+    name: 'Fábrica de Fertilizantes Órgano-Minerales Peletizados',
+    category: 'Economía Circular / Bioinsumos',
+    targetLocalityId: 'paraje_zino',
+    gridCoords: { x: 27, y: 33 },
+    fromCoords: { x: 29, y: 41 }, // Biodigestor ArreBeef Energía
+    toCoords: { x: 26, y: 33 },  // Paraje Zino / Campos
+    inputs: [
+      { source: 'ArreBeef Energía (Biodigestor)', item: 'Digerido orgánico estabilizado (Biol y Biosol)' },
+      { source: 'Ternium + Terminal Bunge', item: 'Sulfato de amonio de coquería y roca fosfórica' }
+    ],
+    newProduct: 'Biofertilizante granulado que regenera la materia orgánica de los Argiudoles de Ramallo',
+    investmentCost: 1100,
+    monthlyTSIHBonus: 58,
+    jobsCreated: 95,
+    description: 'Une el efluente biodigerido en Pérez Millán con el sulfato de amonio de Ternium y fósforo de Bunge para abastecer a los chacareros de Paraje Zino, Mutti y El Paraíso.'
+  },
+  {
+    id: 'syn_datacenter_500kv',
+    name: 'Campus Data Center Regional & Nube Soberana (Nodo 500 kV)',
+    category: 'Infraestructura IT / Hyperscale Edge',
+    targetLocalityId: 'villa_gral_savio',
+    gridCoords: { x: 13, y: 14 },
+    fromCoords: { x: 12, y: 12 },
+    toCoords: { x: 22, y: 12 },
+    inputs: [
+      { source: 'Anillo Eléctrico 500 kV + COOSPRAL + ArreBeef Energía', item: 'Energía firme redundante y fibra óptica oscura sobre RN 9 (2,5 ms a CABA)' },
+      { source: 'Ternium + PyMEs de COMIRSA', item: 'Estructuras modulares de acero, racks y cerramientos térmicos' }
+    ],
+    newProduct: 'Servicios de Cloud Regional, Disaster Recovery bancario/agroexportador y cómputo de IA entre Buenos Aires y Rosario',
+    investmentCost: 2600,
+    monthlyTSIHBonus: 175,
+    jobsCreated: 190,
+    description: 'Replica el modelo de los Data Centers del Midwest (Iowa): aprovecha el nodo eléctrico de 500 kV, la fibra troncal de la RN 9 y la ingeniería de la UTN San Nicolás.'
+  },
+  {
+    id: 'syn_cluster_indtech_logtech',
+    name: 'Polo IndTech, Smart Port & Trazabilidad Agroexportadora',
+    category: 'Cluster de Software Industrial (OT/IT y AgTech)',
+    targetLocalityId: 'ramallo',
+    gridCoords: { x: 24, y: 12 },
+    fromCoords: { x: 5, y: 12 },  // UTN San Nicolás
+    toCoords: { x: 22, y: 10 },   // Puerto Bunge / Empresas
+    inputs: [
+      { source: 'UTN Reg. San Nicolás + INTA Pergamino', item: 'Ingenieros en sistemas, electrónica y agronomía de precisión' },
+      { source: 'Ternium, Bunge, ArreBeef y Fiplasto (Clientes Ancla)', item: 'Demanda de visión artificial, mantenimiento predictivo IoT y turnos de camiones' }
+    ],
+    newProduct: 'Plataforma de Slot-Booking portuario, certificación digital libre de deforestación (UE-EUDR) y automatización industrial',
+    investmentCost: 1450,
+    monthlyTSIHBonus: 112,
+    jobsCreated: 260,
+    description: 'Inspirado en Duisburgo (Alemania) y el Food Valley neerlandés: convierte a las grandes fábricas y cooperativas de Ramallo en clientes ancla de empresas de tecnología locales.'
+  }
+];
+
+
+// --- src/data/buildablesData.js ---
+// Catálogo de herramientas de construcción, zonificación e infraestructura sobre la grilla 56x56
+
+const BUILD_TOOLS = [
+  {
+    id: 'inspect',
+    name: 'Inspeccionar',
+    icon: '🔍',
+    category: 'general',
+    cost: 0,
+    monthlyMaintenance: 0,
+    description: 'Consultar localidad, paraje, ruta o edificio'
+  },
+  {
+    id: 'zone_residencial',
+    name: 'Loteo Residencial',
+    icon: '🏘️',
+    category: 'zonificacion',
+    cost: 110,
+    monthlyMaintenance: 4,
+    population: 180,
+    jobs: 0,
+    revenueType: 'tsu',
+    baseRevenue: 14,
+    allowedTerrains: ['pampa', 'barranca'],
+    description: 'Barrio urbano/suburbano. +25% rendimiento junto a caminos; -3 satisfacción si linda con industria pesada.'
+  },
+  {
+    id: 'zone_comercial',
+    name: 'Corredor Comercial',
+    icon: '🏪',
+    category: 'zonificacion',
+    cost: 160,
+    monthlyMaintenance: 6,
+    population: 0,
+    jobs: 55,
+    revenueType: 'comercial',
+    baseRevenue: 22,
+    allowedTerrains: ['pampa', 'barranca', 'urban'],
+    description: 'Locales y servicios SIATSEH. +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+  },
+  {
+    id: 'zone_industrial',
+    name: 'Parcela Industrial PyME',
+    icon: '🏭',
+    category: 'zonificacion',
+    cost: 260,
+    monthlyMaintenance: 8,
+    population: 0,
+    jobs: 95,
+    revenueType: 'industrial',
+    baseRevenue: 34,
+    allowedTerrains: ['pampa', 'barranca', 'wetland'],
+    description: 'Nave industrial/logística. +30% cerca de COMIRSA/Ternium/Bunge/ArreBeef. Evitar humedal El Tonelero y viviendas.'
+  },
+  {
+    id: 'infra_camino_escoria',
+    name: 'Camino Consolidado',
+    icon: '🛣️',
+    category: 'infraestructura',
+    cost: 45,
+    monthlyMaintenance: 1,
+    population: 0,
+    jobs: 4,
+    revenueType: 'rural',
+    baseRevenue: 3,
+    roadBoost: 2,
+    allowedTerrains: ['pampa', 'barranca', 'urban', 'industrial', 'wetland', 'creek'],
+    description: 'Pavimento/entoscado municipal (-25% costo con Sinergia de Escoria). Cruza arroyos como puente (2× costo).'
+  },
+  {
+    id: 'infra_desvio_ferro',
+    name: 'Desvío Ferroviario',
+    icon: '🚆',
+    category: 'infraestructura',
+    cost: 90,
+    monthlyMaintenance: 2,
+    population: 0,
+    jobs: 8,
+    revenueType: 'industrial',
+    baseRevenue: 12,
+    allowedTerrains: ['pampa', 'barranca', 'industrial', 'port'],
+    description: 'Ramal industrial de carga conectado a Mitre/Belgrano. Potencia industrias y reduce tránsito pesado.'
+  },
+  {
+    id: 'infra_muelle_logistico',
+    name: 'Muelle / Transferencia',
+    icon: '⚓',
+    category: 'infraestructura',
+    cost: 420,
+    monthlyMaintenance: 14,
+    population: 0,
+    jobs: 85,
+    revenueType: 'portuario',
+    baseRevenue: 48,
+    requiresRiverAdjacency: true,
+    allowedTerrains: ['barranca', 'pampa', 'wetland'],
+    description: 'Terminal fluvial menor sobre la costa del Paraná (requiere celda lindera al río). Evitar humedal El Tonelero.'
+  },
+  {
+    id: 'srv_caps_escuela',
+    name: 'CAPS / Escuela Rural',
+    icon: '🏥',
+    category: 'servicios',
+    cost: 240,
+    monthlyMaintenance: 12,
+    population: 0,
+    jobs: 25,
+    satisfactionDelta: 4,
+    interventionRiskDelta: -3,
+    revenueType: null,
+    baseRevenue: 0,
+    allowedTerrains: ['pampa', 'barranca', 'urban'],
+    description: 'Atención primaria de salud o aula rural. Descomprime el Hospital Gomendio y mejora gobernabilidad.'
+  },
+  {
+    id: 'srv_reserva_parque',
+    name: 'Parque / Cortina Forestal',
+    icon: '🌳',
+    category: 'servicios',
+    cost: 95,
+    monthlyMaintenance: 3,
+    population: 0,
+    jobs: 6,
+    satisfactionDelta: 3,
+    interventionRiskDelta: -2,
+    revenueType: null,
+    baseRevenue: 0,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban'],
+    description: 'Área verde y cortina arbórea. Mitiga la polución industrial adyacente y protege barrancas/humedales.'
+  },
+  {
+    id: 'tool_demolish',
+    name: 'Demoler Parcela',
+    icon: '🚜',
+    category: 'general',
+    cost: 20,
+    monthlyMaintenance: 0,
+    description: 'Demuele construcciones/caminos propios del jugador (reembolso 30%). Protege edificios históricos y rutas troncales.'
+  }
+];
+
+const BUILD_TOOL_MAP = Object.fromEntries(BUILD_TOOLS.map((t) => [t.id, t]));
+
+
+// --- src/data/dossiersData.js ---
+// Datos institucionales del Honorable Concejo Deliberante (16 bancas), Ordenanzas y Expedientes Interactivos de Ramallo
+
+const HCD_INITIAL_BLOCS = [
+  {
+    id: 'oficialismo',
+    name: 'Bloque Oficialista',
+    seats: 7,
+    color: '#3b82f6',
+    support: 80,
+    focus: 'Estabilidad fiscal, obra pública y empleo local'
+  },
+  {
+    id: 'vecinalismo',
+    name: 'Vecinalismo del Interior',
+    seats: 3,
+    color: '#22c55e',
+    support: 60,
+    focus: 'Pérez Millán, El Paraíso y caminos de los parajes'
+  },
+  {
+    id: 'oposicion_productiva',
+    name: 'Juntos / Hechos',
+    seats: 4,
+    color: '#f59e0b',
+    support: 44,
+    focus: 'Alivio tributario, comercio SIATSEH, campo y COMIRSA'
+  },
+  {
+    id: 'gremial_ambiental',
+    name: 'Bloque Gremial y Ambiental',
+    seats: 2,
+    color: '#ec4899',
+    support: 56,
+    focus: 'Hospital Gomendio, paritarias y humedal El Tonelero'
+  }
+];
+
+const HCD_ORDINANCES = [
+  {
+    id: 'ord_rendicion_aval',
+    name: 'Aval Institucional a la Rendición de Cuentas',
+    cost: 0,
+    focusBlocId: 'oficialismo',
+    repeatableYearly: true,
+    description:
+      'Ratifica en sesión especial las cuentas municipales y el cierre presupuestario ante el Honorable Tribunal de Cuentas. Renovable una vez por año calendario.',
+    effects: {
+      riskDelta: -10,
+      rejectRiskDelta: 5,
+      blocSupportDeltas: { oficialismo: 4 }
+    }
+  },
+  {
+    id: 'ord_promocion_comirsa',
+    name: 'Ordenanza de Promoción Industrial y Polo IT COMIRSA',
+    cost: 220,
+    focusBlocId: 'oposicion_productiva',
+    repeatableYearly: false,
+    description:
+      'Estabilidad tributaria de 5 años y exención de habilitaciones para PyMEs metalmecánicas, tecnológicas y proveedoras de Ternium en Villa Gral. Savio.',
+    effects: {
+      riskDelta: -3,
+      employmentNodeId: 'villa_gral_savio',
+      employmentDelta: 140,
+      blocSupportDeltas: { oposicion_productiva: 12, oficialismo: 3 }
+    }
+  },
+  {
+    id: 'ord_consorcio_vial',
+    name: 'Consorcio Caminero Rural (Mutti, Zino, Costa Brava, Las Bahamas)',
+    cost: 350,
+    focusBlocId: 'vecinalismo',
+    repeatableYearly: false,
+    description:
+      'Crea un ente mixto con productores de la RP 51 y cuarteles rurales para abovedado, alcantarillas y entoscado permanente.',
+    effects: {
+      riskDelta: -4,
+      allParajesRoadDelta: 10,
+      blocSupportDeltas: { vecinalismo: 15, oposicion_productiva: 5 }
+    }
+  },
+  {
+    id: 'ord_reserva_tonelero',
+    name: 'Ordenanza de Protección Integral Paso El Tonelero y Caleta',
+    cost: 260,
+    focusBlocId: 'gremial_ambiental',
+    repeatableYearly: false,
+    description:
+      'Declara área protegida al humedal histórico de Mansilla y consolida la caleta de pescadores artesanales de Ramallo.',
+    effects: {
+      riskDelta: -7,
+      toneleroStatus: 'protegido',
+      nodeSatisfactionDeltas: { ramallo: 6, el_tonelero: 6 },
+      blocSupportDeltas: { gremial_ambiental: 16 }
+    }
+  }
+];
+
+const DOSSIER_CATALOG = [
+  {
+    id: 'exp_ternium_renovacion',
+    triggerMonth: 3,
+    category: 'Fiscal / Gran Industria',
+    title: 'Renegociación de Tasa Seguridad e Higiene con Ternium',
+    actors: 'Ternium Planta Gral. Savio · HCD · UOM San Nicolás-Ramallo',
+    summary:
+      'Representantes de la acería solicitan revisar el esquema de liquidación de la TSIH ante la volatilidad del mercado siderúrgico. Su aporte sostiene cerca de un cuarto de los recursos propios.',
+    options: [
+      {
+        id: 'opt_acuerdo_inversion',
+        label: 'Sostener Acuerdo Indexado + Mesa de Proveedores COMIRSA',
+        summary: 'Mantiene los $725M/mes indexados, evita cautelares y suma empleo local.',
+        effects: {
+          treasuryDelta: -90,
+          riskDelta: -4,
+          policyChanges: { industrialTaxRegime: 'acuerdo' },
+          nodeEffects: { villa_gral_savio: { employmentDelta: 65, satisfactionDelta: 4 } },
+          blocSupportDeltas: { oficialismo: 6, oposicion_productiva: 6 }
+        }
+      },
+      {
+        id: 'opt_promocion_escoria',
+        label: 'Conceder Alivio Tributario (-15%) a cambio de Escoria Gratis',
+        summary: 'Reduce levemente la presión fiscal, mejora la relación con la industria y abarata caminos.',
+        effects: {
+          treasuryDelta: 140,
+          riskDelta: -2,
+          policyChanges: { industrialTaxRegime: 'promocion' },
+          nodeEffects: { paraje_mutti: { roadDelta: 6 }, paraje_zino: { roadDelta: 6 } },
+          blocSupportDeltas: { oposicion_productiva: 12, vecinalismo: 5, gremial_ambiental: -4 }
+        }
+      },
+      {
+        id: 'opt_presion_alicuota',
+        label: 'Exigir Declaración sobre Facturación Bruta (+45% TSIH)',
+        summary: 'Intenta capturar mayor renta siderúrgica unilateralmente; alto riesgo de medida cautelar federal.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: 10,
+          policyChanges: { industrialTaxRegime: 'presion_fiscal' },
+          blocSupportDeltas: { gremial_ambiental: 8, oposicion_productiva: -14, oficialismo: -5 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_paritaria_salud',
+    triggerMonth: 6,
+    category: 'Gremial y Salud Pública',
+    title: 'Paritaria Tensa y Guardias Críticas en Hospital Gomendio',
+    actors: 'STMR · ATE · SOEM · CICOP · Hospital José María Gomendio',
+    summary:
+      'Los cuatro sindicatos municipales reclaman recomposición del módulo salarial e insumos de guardia para evitar derivaciones masivas hacia San Nicolás.',
+    options: [
+      {
+        id: 'opt_paritaria_plena',
+        label: 'Aprobar Paritaria + Refuerzo de Guardias ($280M)',
+        summary: 'Desactiva medidas de fuerza, mejora la atención sanitaria y fortalece al bloque gremial.',
+        effects: {
+          treasuryDelta: -280,
+          riskDelta: -5,
+          unionMoodDelta: 18,
+          strikeActive: false,
+          nodeEffects: { ramallo: { servicesDelta: 6, satisfactionDelta: 5 } },
+          blocSupportDeltas: { gremial_ambiental: 12, oficialismo: 4, oposicion_productiva: -5 }
+        }
+      },
+      {
+        id: 'opt_bono_escalonado',
+        label: 'Acordar Suma Fija No Remunerativa ($120M) y Diálogo Abierto',
+        summary: 'Contiene parcialmente el conflicto con bajo costo fiscal, aunque sin resolver los básicos.',
+        effects: {
+          treasuryDelta: -120,
+          riskDelta: 0,
+          unionMoodDelta: 6,
+          blocSupportDeltas: { oficialismo: 3, gremial_ambiental: 2 }
+        }
+      },
+      {
+        id: 'opt_techo_salarial',
+        label: 'Cerrar Paritaria por Decreto sin Aumento Adicional',
+        summary: 'Cuida la tesorería inmediata pero dispara conflictividad gremial y satura derivaciones.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: 9,
+          unionMoodDelta: -22,
+          neighborEffects: { san_nicolas: { hospitalReferralsLoadDelta: 14 } },
+          blocSupportDeltas: { gremial_ambiental: -15, oposicion_productiva: 5, oficialismo: -6 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_quemas_bajante',
+    triggerMonth: 8,
+    category: 'Ambiental y Fluvial',
+    title: 'Humo de Islas de las Lechiguanas y Reclamo de Pescadores',
+    actors: 'Pescadores Artesanales · Entre Ríos · Prefectura · Defensa Civil',
+    summary:
+      'Las quemas en las islas entrerrianas cubren de humo la costa y la RN 9, mientras la bajante y las areneras dificultan el ingreso a la caleta del puerto.',
+    options: [
+      {
+        id: 'opt_emergencia_caleta',
+        label: 'Asistencia a Caleta Artesanal y Alerta Vial en RN 9 ($160M)',
+        summary: 'Draga el acceso pesquero, coordina vigías en la autopista y protege la costa.',
+        effects: {
+          treasuryDelta: -160,
+          riskDelta: -4,
+          nodeEffects: {
+            ramallo: { satisfactionDelta: 5, employmentDelta: 35 },
+            el_tonelero: { satisfactionDelta: 6 }
+          },
+          neighborEffects: { entre_rios: { smokeRiskDelta: -18 } },
+          blocSupportDeltas: { gremial_ambiental: 10, oficialismo: 4 }
+        }
+      },
+      {
+        id: 'opt_priorizar_areneras',
+        label: 'Priorizar Extracción de Áridos y Despacho Portuario',
+        summary: 'Recauda tasas de extracción costera pero agrava el malestar de pescadores y ambientalistas.',
+        effects: {
+          treasuryDelta: 150,
+          riskDelta: 5,
+          nodeEffects: {
+            ramallo: { satisfactionDelta: -4 },
+            el_tonelero: { satisfactionDelta: -7 }
+          },
+          blocSupportDeltas: { gremial_ambiental: -12, oposicion_productiva: 6 }
+        }
+      },
+      {
+        id: 'opt_comite_interprovincial',
+        label: 'Convocar Comité Fluvial con Entre Ríos y San Pedro ($70M)',
+        summary: 'Enfoque institucional moderado que comparte costos de patrullaje ribereño.',
+        effects: {
+          treasuryDelta: -70,
+          riskDelta: -2,
+          neighborEffects: {
+            entre_rios: { smokeRiskDelta: -10 },
+            san_pedro: { tourismSynergyDelta: 5 }
+          },
+          blocSupportDeltas: { vecinalismo: 4, gremial_ambiental: 4 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_arrebeef_china',
+    triggerMonth: 10,
+    category: 'Agroindustria y Empleo',
+    title: 'Caída de Exportaciones Vacunas a China Impacta en ArreBeef',
+    actors: 'Frigorífico ArreBeef · Sindicato de la Carne · Pérez Millán · La Violeta',
+    summary:
+      'El ajuste de precios y cupos en el mercado asiático reduce los turnos de faena en Pérez Millán y pone en riesgo cientos de empleos en la zona sur.',
+    options: [
+      {
+        id: 'opt_fondo_reconversion',
+        label: 'Exención Temporal TSIH + Impulso a Pet Food / Cuota Hilton ($190M)',
+        summary: 'Sostiene los planteles en Pérez Millán y acelera diversificación de alto valor.',
+        effects: {
+          treasuryDelta: -190,
+          riskDelta: -4,
+          nodeEffects: { perez_millan: { employmentDelta: 90, satisfactionDelta: 6 } },
+          blocSupportDeltas: { vecinalismo: 12, gremial_ambiental: 5 }
+        }
+      },
+      {
+        id: 'opt_mediacion_laboral',
+        label: 'Mesa de Sostenimiento con Provincia y La Violeta ($80M)',
+        summary: 'Activa programas de asistencia compartida manteniendo parte de la actividad.',
+        effects: {
+          treasuryDelta: -80,
+          riskDelta: 0,
+          nodeEffects: { perez_millan: { satisfactionDelta: 2 } },
+          blocSupportDeltas: { vecinalismo: 5, oficialismo: 3 }
+        }
+      },
+      {
+        id: 'opt_cobro_estricto_pm',
+        label: 'Mantener Cobro Tributario Estricto sin Subsidios',
+        summary: 'Preserva caja municipal en el corto plazo pero golpea el empleo y el ánimo en Pérez Millán.',
+        effects: {
+          treasuryDelta: 60,
+          riskDelta: 7,
+          nodeEffects: { perez_millan: { employmentDelta: -120, satisfactionDelta: -8 } },
+          blocSupportDeltas: { vecinalismo: -14, gremial_ambiental: -8 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_rebelion_red_vial',
+    triggerMonth: 13,
+    category: 'Ruralidad y Caminos',
+    title: 'Asamblea de Sociedad Rural y FAA en Paraje Zino por Red Vial',
+    actors: 'Sociedad Rural de Ramallo · FAA · Club Paraje Zino · Mutti · Costa Brava',
+    summary:
+      'Productores de los cuarteles interiores denuncian roturas tras las lluvias en caminos hacia la RP 51 y amenazan con retener la Tasa de Red Vial.',
+    options: [
+      {
+        id: 'opt_plan_entoscado',
+        label: 'Lanzar Plan de Motoniveladoras y Entoscado de Emergencia ($240M)',
+        summary: 'Eleva el presupuesto vial rural, repara Mutti, Zino y Costa Brava y normaliza la cobrabilidad.',
+        effects: {
+          treasuryDelta: -240,
+          riskDelta: -4,
+          policyChanges: { ruralRoadBudget: 380, ruralRoadTaxMultiplier: 1.0 },
+          nodeEffects: {
+            paraje_mutti: { roadDelta: 12, satisfactionDelta: 7 },
+            paraje_zino: { roadDelta: 10, satisfactionDelta: 7 },
+            costa_brava: { roadDelta: 10, satisfactionDelta: 6 }
+          },
+          blocSupportDeltas: { vecinalismo: 11, oposicion_productiva: 9 }
+        }
+      },
+      {
+        id: 'opt_rebaja_tasa_vial',
+        label: 'Bajar Alícuota de Red Vial al 85% sin Gasto Extra',
+        summary: 'Desactiva la protesta tributaria reduciendo recaudación rural futura.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: -1,
+          policyChanges: { ruralRoadTaxMultiplier: 0.85 },
+          blocSupportDeltas: { oposicion_productiva: 8, vecinalismo: 3, oficialismo: -4 }
+        }
+      },
+      {
+        id: 'opt_intimacion_fiscal',
+        label: 'Intimar Pagos de Red Vial por Vía de Apremio',
+        summary: 'Endurece la recaudación pero quiebra la relación con el interior rural y el Vecinalismo.',
+        effects: {
+          treasuryDelta: 90,
+          riskDelta: 8,
+          nodeEffects: {
+            paraje_mutti: { satisfactionDelta: -8 },
+            paraje_zino: { satisfactionDelta: -9 }
+          },
+          blocSupportDeltas: { vecinalismo: -12, oposicion_productiva: -10 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_tonelero_puerto',
+    triggerMonth: 16,
+    category: 'Patrimonio vs. Inversión',
+    title: 'Inversor Portuario Solicita Loteo sobre Barrancas de El Tonelero',
+    actors: 'Operadores Privados · Suprema Corte PBA · Ambientalistas · Turismo',
+    summary:
+      'Un consorcio ofrece una fuerte inversión inicial para instalar dársenas privadas sobre el humedal histórico de Paso El Tonelero.',
+    options: [
+      {
+        id: 'opt_rechazar_tonelero',
+        label: 'Rechazar Loteo y Redirigir Inversión hacia Ramallo / COMIRSA ($90M)',
+        summary: 'Protege el sitio histórico de Mansilla y el bosque nativo evitando amparos judiciales.',
+        effects: {
+          treasuryDelta: -90,
+          riskDelta: -5,
+          policyChanges: { toneleroStatus: 'protegido' },
+          nodeEffects: {
+            el_tonelero: { satisfactionDelta: 7 },
+            el_paraiso: { satisfactionDelta: 4 }
+          },
+          blocSupportDeltas: { gremial_ambiental: 14, oficialismo: 3 }
+        }
+      },
+      {
+        id: 'opt_auditoria_ambiental',
+        label: 'Exigir Estudio de Impacto y Ceder Zona Periférica Fuera del Humedal',
+        summary: 'Busca un punto intermedio con bajo aporte económico y mínimo impacto ambiental.',
+        effects: {
+          treasuryDelta: 120,
+          riskDelta: 1,
+          nodeEffects: { ramallo: { employmentDelta: 55 } },
+          blocSupportDeltas: { oposicion_productiva: 5, gremial_ambiental: -3 }
+        }
+      },
+      {
+        id: 'opt_habilitar_desmonte',
+        label: 'Aprobar Loteo Portuario Directo en El Tonelero (+$520M)',
+        summary: 'Inyección rápida en tesorería, pero dispara amparos judiciales y alto riesgo de Intervención.',
+        effects: {
+          treasuryDelta: 520,
+          riskDelta: 16,
+          policyChanges: { toneleroStatus: 'loteo_portuario_forzado' },
+          nodeEffects: { el_tonelero: { satisfactionDelta: -15 } },
+          blocSupportDeltas: { gremial_ambiental: -18, oposicion_productiva: 7 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_commuters_sannicolas',
+    triggerMonth: 19,
+    category: 'Relación Interdistrital',
+    title: 'Convenio Integral con San Nicolás por Puente, UTN y Derivaciones',
+    actors: 'Municipalidad de San Nicolás · UTN Reg. SN · Hospital San Felipe · COMIRSA',
+    summary:
+      'San Nicolás propone actualizar el convenio de cogestión de COMIRSA, becas tecnológicas en la UTN y compensación por el tráfico diario en el puente del Arroyo Ramallo.',
+    options: [
+      {
+        id: 'opt_alianza_estrategica',
+        label: 'Firmar Convenio UTN + COMIRSA + Acceso Sánchez ($170M)',
+        summary: 'Potencia el talento técnico para Polo IT y mejora el vínculo con San Nicolás.',
+        effects: {
+          treasuryDelta: -170,
+          riskDelta: -4,
+          nodeEffects: { villa_gral_savio: { employmentDelta: 110, roadDelta: 8, satisfactionDelta: 5 } },
+          neighborEffects: { san_nicolas: { comirsaCooperationDelta: 8, utnTalentSupplyDelta: 10 } },
+          blocSupportDeltas: { oficialismo: 6, oposicion_productiva: 7 }
+        }
+      },
+      {
+        id: 'opt_peaje_puente',
+        label: 'Imponer Tasa Extra al Tránsito Pesado en Acceso Sánchez',
+        summary: 'Aumenta ingresos viales pero genera fricción logística con transportistas y San Nicolás.',
+        effects: {
+          treasuryDelta: 130,
+          riskDelta: 3,
+          policyChanges: { truckDimensionTaxMultiplier: 1.25 },
+          neighborEffects: { san_nicolas: { comirsaCooperationDelta: -8 } },
+          blocSupportDeltas: { oposicion_productiva: -7, oficialismo: 3 }
+        }
+      },
+      {
+        id: 'opt_prorroga_simple',
+        label: 'Prorrogar Convenio Actual sin Nuevas Partidas',
+        summary: 'Mantiene el statu quo sin comprometer caja ni sumar mejoras.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: 0,
+          blocSupportDeltas: { oficialismo: 2 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_cosecha_playa',
+    triggerMonth: 22,
+    category: 'Logística y Puertos',
+    title: 'Colapso de Camiones Cerealeros en RP 51 y Acceso a Puerto Bunge',
+    actors: 'Bunge Argentina · ACA / AFA · Centros de Transportistas · Vecinos de Ramallo',
+    summary:
+      'Más de 16.000 camiones mensuales desde Arrecifes, Pergamino y la RP 51 saturan las banquinas y el acceso urbano hacia las terminales portuarias.',
+    options: [
+      {
+        id: 'opt_turnos_digitales',
+        label: 'Ordenar Turnos Digitales (Slot-Booking) + Playas Auxiliares ($210M)',
+        summary: 'Descongestiona Villa Ramallo y Ramallo Pueblo y optimiza el flujo de granos.',
+        effects: {
+          treasuryDelta: -210,
+          riskDelta: -5,
+          nodeEffects: {
+            ramallo: { roadDelta: 10, satisfactionDelta: 6 },
+            villa_ramallo: { roadDelta: 10, satisfactionDelta: 6 }
+          },
+          blocSupportDeltas: { oposicion_productiva: 8, vecinalismo: 6, oficialismo: 5 }
+        }
+      },
+      {
+        id: 'opt_tasa_congestion',
+        label: 'Aplicar Multas y Tasa de Estadia en Banquinas (+$180M)',
+        summary: 'Recauda sobre el transporte pesado pero genera bloqueos parciales de transportistas.',
+        effects: {
+          treasuryDelta: 180,
+          riskDelta: 4,
+          policyChanges: { truckDimensionTaxMultiplier: 1.3 },
+          nodeEffects: { villa_ramallo: { satisfactionDelta: -4 } },
+          blocSupportDeltas: { oposicion_productiva: -6, gremial_ambiental: 3 }
+        }
+      },
+      {
+        id: 'opt_desvio_provisorio',
+        label: 'Habilitar Desvíos Rurales por Costa Brava y El Paraíso ($60M)',
+        summary: 'Saca los camiones de la planta urbana a costa de mayor desgaste en caminos vecinales.',
+        effects: {
+          treasuryDelta: -60,
+          riskDelta: 1,
+          nodeEffects: {
+            ramallo: { satisfactionDelta: 4 },
+            costa_brava: { roadDelta: -7, satisfactionDelta: -4 }
+          },
+          blocSupportDeltas: { vecinalismo: -5, oficialismo: 3 }
+        }
+      }
+    ]
+  }
+];
+
+
+// --- src/core/simulation.js ---
+
+
+
+
+const WEATHER_STATES = {
+  soleado: {
+    id: 'soleado',
+    name: 'Despejado',
+    icon: '☀️',
+    roadPenalty: 0,
+    portFactor: 1.0,
+    commercialFactor: 1.0,
+    satisfactionDelta: 0
+  },
+  cosecha_optima: {
+    id: 'cosecha_optima',
+    name: 'Cosecha Óptima',
+    icon: '🌾',
+    roadPenalty: 0,
+    portFactor: 1.08,
+    commercialFactor: 1.06,
+    satisfactionDelta: 1
+  },
+  lluvia_sudestada: {
+    id: 'lluvia_sudestada',
+    name: 'Lluvia / Sudestada',
+    icon: '🌧️',
+    roadPenalty: -4,
+    portFactor: 0.96,
+    commercialFactor: 0.97,
+    satisfactionDelta: -1
+  },
+  bajante_parana: {
+    id: 'bajante_parana',
+    name: 'Bajante del Paraná',
+    icon: '⚠️',
+    roadPenalty: 0,
+    portFactor: 0.88,
+    commercialFactor: 0.98,
+    satisfactionDelta: -1
+  },
+  humo_islas: {
+    id: 'humo_islas',
+    name: 'Humo de Islas (Entre Ríos)',
+    icon: '🌫️',
+    roadPenalty: 0,
+    portFactor: 0.95,
+    commercialFactor: 0.94,
+    satisfactionDelta: -3
+  }
+};
+
+class RamalloSimulation {
+  constructor() {
+    this.reset();
+  }
+
+  reset() {
+    this.month = 1;
+    this.year = 2026;
+    this.isIntervened = false;
+    this.interventionReason = null;
+    this.interventionReport = null;
+
+    // Tesorería y riesgo de intervención (en Millones de Pesos $M)
+    this.treasury = 2450; // Reserva inicial en caja ($2.450M)
+    this.floatingDebt = 0; // Deuda flotante con proveedores
+    this.interventionRisk = 14; // 0 a 100% (100% = Intervención Provincial/HCD)
+    this.consecutiveDeficitMonths = 0;
+
+    // Clonar datos de mapa y nodos
+    this.grid = buildInitialGrid();
+    this.localities = structuredClone(LOCALITIES);
+    this.parajes = structuredClone(PARAJES);
+    this.neighbors = structuredClone(NEIGHBORS);
+    this.anchorCompanies = structuredClone(ANCHOR_COMPANIES);
+    this.synergyProjects = structuredClone(SYNERGY_PROJECTS).map((proj) => ({
+      ...proj,
+      active: false,
+      unlockedMonth: null
+    }));
+
+    // Dotación de personal municipal (según Presupuesto 2026 de Ramallo)
+    this.staff = {
+      adminCentral: 442,
+      hospitalGomendio: 390,
+      concejoDeliberante: 30,
+      temporarios: 78,
+      salarioPromedioMensualM: 2.85, // Costo salarial + cargas + guardias médicas por cargo en $M/mes
+      unionMood: 74, // Humor de STMR, ATE, SOEM y CICOP (0-100)
+      strikeActive: false
+    };
+
+    // Políticas fiscales e impositivas del Ejecutivo Municipal
+    this.policies = {
+      // 'acuerdo' ($725M/mes fijo indexado con Ternium), 'promocion' (-15% tasa, incentiva sinergias), 'presion_fiscal' (+45% tasa, riesgo de cautelar judicial)
+      industrialTaxRegime: 'acuerdo',
+      terniumLawsuitActive: false, // Si Ternium presenta medida cautelar en la Justicia Federal
+      commercialTaxMultiplier: 1.0, // 0.8 a 1.3 (SIATSEH)
+      tsuMultiplier: 1.0, // 0.8 a 1.3 (Tasa Servicios Urbanos Vecinos)
+      ruralRoadTaxMultiplier: 1.0, // 0.8 a 1.3 (Tasa Red Vial Campo)
+      truckDimensionTaxMultiplier: 1.0, // 0.7 a 1.4 (Tasa Pesos y Dimensiones a camiones)
+      urbanMaintenanceBudget: 490, // $M/mes para barrido, luminarias COOSPRAL, Línea 500
+      ruralRoadBudget: 320, // $M/mes para motoniveladoras y entoscado en cuarteles
+      hospitalSuppliesBudget: 360, // $M/mes en insumos del Hospital Gomendio (además de sueldos)
+      toneleroStatus: 'protegido' // 'protegido' | 'reserva_activa' | 'loteo_portuario_forzado'
+    };
+
+    this.completedWorks = new Set();
+    this.playerStructures = [];
+    this.nextStructureId = 1;
+    this.monthsElapsed = 1;
+    this.council = {
+      totalSeats: 16,
+      majorityNeeded: 9,
+      blocs: structuredClone(HCD_INITIAL_BLOCS),
+      passedOrdinances: [],
+      lastElectionMonth: 1,
+      nextElectionMonthsLeft: 23,
+      lastAuditPassed: true
+    };
+    this.activeDossier = null;
+    this.resolvedDossiers = [];
+    this.triggeredDossierIds = new Set();
+    this.lastCouncilVote = null;
+    this.weather = { ...WEATHER_STATES.soleado, season: this.getSeason(this.month) };
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.history = [
+      {
+        month: this.month,
+        year: this.year,
+        treasury: this.treasury,
+        floatingDebt: this.floatingDebt,
+        monthlyBalance: this.lastBudgetBreakdown.monthlyBalance,
+        revenue: this.lastBudgetBreakdown.revenues.total,
+        expenses: this.lastBudgetBreakdown.expenses.total,
+        satisfaction: this.averageSatisfaction,
+        interventionRisk: this.interventionRisk,
+        weatherId: this.weather.id
+      }
+    ];
+    this.eventLog = [
+      {
+        month: 1,
+        year: 2026,
+        type: 'info',
+        title: 'Inicio de Gestión Municipal 2026',
+        text: 'El Concejo Deliberante convalidó el acuerdo con Ternium ($725M/mes indexados) y el Presupuesto 2026 con 940 cargos. Administrá las 5 localidades y 5 parajes sin caer en causal de Intervención.'
+      }
+    ];
+  }
+
+  get totalStaffCount() {
+    return (
+      this.staff.adminCentral +
+      this.staff.hospitalGomendio +
+      this.staff.concejoDeliberante +
+      this.staff.temporarios
+    );
+  }
+
+  get totalPopulation() {
+    const locPop = this.localities.reduce((acc, l) => acc + l.population, 0);
+    const parPop = this.parajes.reduce((acc, p) => acc + p.population, 0);
+    return locPop + parPop;
+  }
+
+  get totalEmployment() {
+    const locEmp = this.localities.reduce((acc, l) => acc + l.employment, 0);
+    const parEmp = this.parajes.reduce((acc, p) => acc + p.employment, 0);
+    return locEmp + parEmp;
+  }
+
+  get staffPerThousandInhabitants() {
+    return Number(((this.totalStaffCount / this.totalPopulation) * 1000).toFixed(2));
+  }
+
+  get averageSatisfaction() {
+    const totalPop = this.totalPopulation;
+    let weighted = 0;
+    for (const l of this.localities) weighted += l.satisfaction * l.population;
+    for (const p of this.parajes) weighted += p.satisfaction * p.population;
+    return Math.round(weighted / totalPop);
+  }
+
+  get averageRuralRoadCondition() {
+    const sum = this.parajes.reduce((acc, p) => acc + p.roadCondition, 0);
+    return Math.round(sum / this.parajes.length);
+  }
+
+  getNodeById(id) {
+    return (
+      this.localities.find((l) => l.id === id) ||
+      this.parajes.find((p) => p.id === id) ||
+      this.neighbors.find((n) => n.id === id) ||
+      null
+    );
+  }
+
+  calculateMonthlyBudget() {
+    // 1. INGRESOS MENSUALES ($M)
+    // A. Tasa Seguridad e Higiene (TSIH) - Grandes Contribuyentes
+    let terniumRevenue = 725;
+    let otherBigIndustryRevenue = 595; // Bunge ($210M) + ArreBeef ($155M) + Fiplasto ($85M) + COMIRSA/ACA ($145M)
+
+    // Ajuste por mercado internacional (Hidrovía / Mundo)
+    const worldNode = this.neighbors.find((n) => n.id === 'hidrovia_mundo');
+    const beefFactor = worldNode.metrics.beefExportIndex / 100;
+    const soyFactor = worldNode.metrics.soyPriceUSD / 410;
+    otherBigIndustryRevenue = Math.round(
+      210 * soyFactor + 155 * beefFactor + 85 + 145
+    );
+
+    if (this.policies.industrialTaxRegime === 'promocion') {
+      terniumRevenue = Math.round(terniumRevenue * 0.88);
+      otherBigIndustryRevenue = Math.round(otherBigIndustryRevenue * 0.85);
+    } else if (this.policies.industrialTaxRegime === 'presion_fiscal') {
+      if (this.policies.terniumLawsuitActive) {
+        // Cautelar federal activa: Ternium deposita solo una parte en cuenta judicial
+        terniumRevenue = 260;
+        otherBigIndustryRevenue = Math.round(otherBigIndustryRevenue * 0.78);
+      } else {
+        terniumRevenue = Math.round(terniumRevenue * 1.42);
+        otherBigIndustryRevenue = Math.round(otherBigIndustryRevenue * 1.28);
+      }
+    }
+
+    // Ingresos y mantenimiento de construcciones directas del jugador en la grilla
+    const escoriaSynergy = this.synergyProjects.find(
+      (s) => s.id === 'syn_escoria_premoldeados' && s.active
+    );
+    let playerIndRev = 0;
+    let playerComRev = 0;
+    let playerTsuRev = 0;
+    let playerRuralRev = 0;
+    let playerTruckRev = 0;
+    let playerWorksMaint = 0;
+
+    for (const st of this.playerStructures) {
+      if (st.revenueType === 'industrial') {
+        playerIndRev += st.monthlyRevenue;
+      } else if (st.revenueType === 'comercial') {
+        playerComRev += st.monthlyRevenue;
+      } else if (st.revenueType === 'tsu') {
+        playerTsuRev += st.monthlyRevenue;
+      } else if (st.revenueType === 'rural') {
+        playerRuralRev += st.monthlyRevenue;
+      } else if (st.revenueType === 'portuario') {
+        const half = Math.round(st.monthlyRevenue * 0.5);
+        playerIndRev += half;
+        playerTruckRev += st.monthlyRevenue - half;
+      }
+      if (st.toolId === 'infra_camino_escoria' && escoriaSynergy) {
+        playerWorksMaint += st.monthlyMaintenance * 0.75;
+      } else {
+        playerWorksMaint += st.monthlyMaintenance;
+      }
+    }
+
+    // Bonus TSIH por proyectos de Sinergia activos y obras en COMIRSA
+    const synergyTSIHBonus = this.synergyProjects
+      .filter((s) => s.active)
+      .reduce((acc, s) => acc + s.monthlyTSIHBonus, 0);
+
+    const workIndustrialBonus = this.completedWorks.has('work_subestacion_comirsa') ? 90 : 0;
+
+    const totalIndustrialTSIH =
+      terniumRevenue +
+      otherBigIndustryRevenue +
+      synergyTSIHBonus +
+      workIndustrialBonus +
+      playerIndRev;
+
+    // B. TSIH Comercial y PyMEs (SIATSEH - Villa Ramallo y Ramallo)
+    const vr = this.localities.find((l) => l.id === 'villa_ramallo');
+    const ram = this.localities.find((l) => l.id === 'ramallo');
+    const commercialActivityFactor = (vr.satisfaction + ram.satisfaction) / 150;
+    const commercialWorkBonus =
+      (this.completedWorks.has('work_caleta_costanera') ? 45 : 0) +
+      (this.completedWorks.has('work_centro_comercial_vr') ? 60 : 0) +
+      (this.completedWorks.has('work_circuito_turismo_rural') ? 35 : 0) +
+      (this.completedWorks.has('work_parque_historico_tonelero') ? 30 : 0);
+
+    const commercialWeatherFactor = this.weather ? this.weather.commercialFactor : 1.0;
+    const commercialTSIH = Math.round(
+      (380 * commercialActivityFactor + commercialWorkBonus + playerComRev) *
+        this.policies.commercialTaxMultiplier *
+        commercialWeatherFactor
+    );
+
+    // C. Tasa de Servicios Urbanos (TSU - Vecinos)
+    // En municipios bonaerenses la cobrabilidad depende de la satisfacción con el servicio
+    const avgSat = this.averageSatisfaction;
+    const tsuCompliance = Math.max(0.35, Math.min(0.88, avgSat / 105));
+    const vecinosTSU = Math.round(
+      (430 * tsuCompliance + playerTsuRev) * this.policies.tsuMultiplier
+    );
+
+    // D. Tasa de Red Vial (Campo / Productores Rurales)
+    const ruralRoadCond = this.averageRuralRoadCondition;
+    let ruralCompliance = Math.max(0.3, Math.min(0.95, ruralRoadCond / 82));
+    if (this.policies.ruralRoadTaxMultiplier > 1.15 && ruralRoadCond < 65) {
+      // Rebelión fiscal del campo si suben la tasa y los caminos están rotos
+      ruralCompliance *= 0.55;
+    }
+    const campoRedVial = Math.round(
+      (395 * ruralCompliance + playerRuralRev) * this.policies.ruralRoadTaxMultiplier
+    );
+
+    // E. Tasa de Tránsito Pesado (Pesos y Dimensiones)
+    const truckWorkBonus =
+      (this.completedWorks.has('work_playa_camiones_vr') ? 55 : 0) +
+      (this.completedWorks.has('work_acceso_sanchez') ? 85 : 0);
+    const portWeatherFactor = this.weather ? this.weather.portFactor : 1.0;
+    const transitoPesado = Math.round(
+      (255 * soyFactor + truckWorkBonus + playerTruckRev) *
+        this.policies.truckDimensionTaxMultiplier *
+        portWeatherFactor
+    );
+
+    // F. Coparticipación Provincial (CUD ~0,22533%)
+    const coparticipacion = 1390;
+
+    const totalRevenue =
+      totalIndustrialTSIH +
+      commercialTSIH +
+      vecinosTSU +
+      campoRedVial +
+      transitoPesado +
+      coparticipacion;
+
+    // 2. EGRESOS MENSUALES ($M)
+    const wageAdmin = Math.round(
+      (this.staff.adminCentral + this.staff.concejoDeliberante + this.staff.temporarios) *
+        this.staff.salarioPromedioMensualM
+    );
+    const wageHospital = Math.round(
+      this.staff.hospitalGomendio * this.staff.salarioPromedioMensualM
+    );
+    const totalWages = wageAdmin + wageHospital;
+
+    // Ahorro en mantenimiento vial si está activa la Planta de Premoldeados de Escoria Siderúrgica
+    const roadSavingFactor = escoriaSynergy
+      ? 1 - escoriaSynergy.roadMaintenanceSavingPct / 100
+      : 1.0;
+    const effectiveRuralRoadExpense = Math.round(
+      this.policies.ruralRoadBudget * roadSavingFactor
+    );
+
+    // Mantenimiento de obras locales ejecutadas y construcciones del jugador
+    let worksMaintenance = Math.round(playerWorksMaint);
+    for (const loc of [...this.localities, ...this.parajes]) {
+      for (const w of loc.localWorks || []) {
+        if (this.completedWorks.has(w.id)) {
+          worksMaintenance += w.monthlyMaintenance;
+        }
+      }
+    }
+
+    const debtService = Math.round(this.floatingDebt * 0.04); // Intereses por mora con proveedores
+
+    const totalExpenses =
+      totalWages +
+      this.policies.hospitalSuppliesBudget +
+      this.policies.urbanMaintenanceBudget +
+      effectiveRuralRoadExpense +
+      worksMaintenance +
+      debtService;
+
+    const monthlyBalance = totalRevenue - totalExpenses;
+
+    return {
+      revenues: {
+        terniumTSIH: terniumRevenue,
+        otherIndustrialTSIH:
+          otherBigIndustryRevenue + synergyTSIHBonus + workIndustrialBonus + playerIndRev,
+        totalIndustrialTSIH,
+        commercialTSIH,
+        vecinosTSU,
+        campoRedVial,
+        transitoPesado,
+        coparticipacion,
+        total: totalRevenue
+      },
+      expenses: {
+        wageAdmin,
+        wageHospital,
+        totalWages,
+        hospitalSupplies: this.policies.hospitalSuppliesBudget,
+        urbanMaintenance: this.policies.urbanMaintenanceBudget,
+        ruralRoadMaintenance: effectiveRuralRoadExpense,
+        worksMaintenance,
+        debtService,
+        total: totalExpenses
+      },
+      shares: {
+        industrialPct: Math.round((totalIndustrialTSIH / totalRevenue) * 100),
+        terniumPctOfOwnResources: Math.round(
+          (terniumRevenue / (totalRevenue - coparticipacion)) * 100
+        ),
+        commercialPct: Math.round((commercialTSIH / totalRevenue) * 100),
+        vecinosAndCampoPct: Math.round(
+          ((vecinosTSU + campoRedVial + transitoPesado) / totalRevenue) * 100
+        ),
+        coparticipacionPct: Math.round((coparticipacion / totalRevenue) * 100),
+        wageShareOfExpensesPct: Math.round((totalWages / totalExpenses) * 100),
+        hospitalShareOfExpensesPct: Math.round(
+          ((wageHospital + this.policies.hospitalSuppliesBudget) / totalExpenses) * 100
+        )
+      },
+      playerBuiltCount: this.playerStructures.length,
+      monthlyBalance
+    };
+  }
+
+  getSeason(month) {
+    if (month === 12 || month === 1 || month === 2) return 'Verano';
+    if (month >= 3 && month <= 5) return 'Otoño';
+    if (month >= 6 && month <= 8) return 'Invierno';
+    return 'Primavera';
+  }
+
+  updateWeather() {
+    const season = this.getSeason(this.month);
+    let stateKey = 'soleado';
+    if (this.month === 3 || this.month === 4 || this.month === 11) {
+      stateKey = 'cosecha_optima';
+    } else if (this.month === 5 || this.month === 10) {
+      stateKey = 'lluvia_sudestada';
+    } else if (this.month === 7) {
+      stateKey = 'bajante_parana';
+    } else if (this.month === 8) {
+      stateKey = 'humo_islas';
+    }
+    this.weather = { ...WEATHER_STATES[stateKey], season };
+  }
+
+  // Avanza un mes la simulación regional
+  stepMonth() {
+    if (this.isIntervened) return this.lastBudgetBreakdown;
+
+    this.month += 1;
+    if (this.month > 12) {
+      this.month = 1;
+      this.year += 1;
+    }
+    this.monthsElapsed += 1;
+
+    this.updateWeather();
+
+    // 1. Evaluar riesgo de litigio judicial si se aplica presión fiscal excesiva sobre Grandes Contribuyentes
+    if (
+      this.policies.industrialTaxRegime === 'presion_fiscal' &&
+      !this.policies.terniumLawsuitActive
+    ) {
+      // Alta probabilidad de que Ternium recurra a la Justicia Federal como en el conflicto real 2024-2025
+      if (this.month % 2 === 0 || this.consecutiveDeficitMonths >= 0) {
+        this.policies.terniumLawsuitActive = true;
+        this.interventionRisk = Math.min(100, this.interventionRisk + 12);
+        this.logEvent(
+          'warning',
+          'Medida Cautelar de Ternium en la Justicia Federal',
+          'Ante la suba unilateral de la Tasa de Seguridad e Higiene, Ternium obtuvo una cautelar federal y deposita pagos parciales en cuenta judicial. La recaudación industrial cayó abruptamente.'
+        );
+      }
+    } else if (this.policies.industrialTaxRegime !== 'presion_fiscal') {
+      if (this.policies.terniumLawsuitActive) {
+        this.policies.terniumLawsuitActive = false;
+        this.logEvent(
+          'success',
+          'Paz Fiscal Restablecida con Grandes Contribuyentes',
+          'Se desistieron los apremios y cautelares cruzadas. Ternium retoma el desembolso regular mensual.'
+        );
+      }
+    }
+
+    // 2. Calcular presupuesto del mes y actualizar Tesorería y Deuda Flotante
+    const budget = this.calculateMonthlyBudget();
+    this.lastBudgetBreakdown = budget;
+    this.treasury += budget.monthlyBalance;
+
+    if (this.treasury < 0) {
+      this.floatingDebt += Math.abs(this.treasury);
+      this.treasury = 0;
+      this.consecutiveDeficitMonths += 1;
+    } else {
+      this.consecutiveDeficitMonths = Math.max(0, this.consecutiveDeficitMonths - 1);
+      if (this.floatingDebt > 0 && this.treasury > 300) {
+        const paydown = Math.min(this.floatingDebt, Math.round(this.treasury * 0.4));
+        this.floatingDebt -= paydown;
+        this.treasury -= paydown;
+      }
+    }
+
+    // 3. Dinámica de Servicios Urbanos, Salud (Hospital Gomendio) y Caminos Rurales
+    const staffRatioFactor = this.staff.adminCentral / 442;
+    const hospitalStaffFactor = this.staff.hospitalGomendio / 390;
+    const urbanBudgetFactor = this.policies.urbanMaintenanceBudget / 490;
+    const ruralBudgetFactor = this.policies.ruralRoadBudget / 320;
+    const hospitalSuppliesFactor = this.policies.hospitalSuppliesBudget / 360;
+
+    // Si hay huelga municipal activa, los servicios caen
+    const strikePenalty = this.staff.strikeActive ? -10 : 0;
+
+    for (const loc of this.localities) {
+      const targetServices = Math.min(
+        98,
+        Math.max(
+          25,
+          Math.round(52 * urbanBudgetFactor + 24 * staffRatioFactor + strikePenalty)
+        )
+      );
+      loc.servicesLevel = Math.round(loc.servicesLevel * 0.65 + targetServices * 0.35);
+
+      const taxBurdenPenalty =
+        (this.policies.tsuMultiplier - 1) * 18 +
+        (this.policies.commercialTaxMultiplier - 1) * 12;
+
+      const healthFactor = Math.min(
+        1.2,
+        (hospitalStaffFactor + hospitalSuppliesFactor) / 2
+      );
+
+      const targetSatisfaction = Math.min(
+        96,
+        Math.max(
+          15,
+          Math.round(
+            loc.servicesLevel * 0.55 +
+              healthFactor * 28 +
+              16 -
+              taxBurdenPenalty +
+              strikePenalty +
+              this.weather.satisfactionDelta
+          )
+        )
+      );
+      loc.satisfaction = Math.round(loc.satisfaction * 0.7 + targetSatisfaction * 0.3);
+
+      // Crecimiento vegetativo y migratorio leve según empleo y satisfacción
+      if (loc.satisfaction > 72) {
+        loc.population += Math.round(loc.population * 0.0015);
+      }
+    }
+
+    // Estado de los caminos rurales en Parajes
+    const hasEscoriaSynergy = this.synergyProjects.some(
+      (s) => s.id === 'syn_escoria_premoldeados' && s.active
+    );
+    for (const par of this.parajes) {
+      let weatherRoadPenalty = this.weather.roadPenalty;
+      if (weatherRoadPenalty < 0) {
+        const hasNearbyPlayerRoad = this.getCellsInRadius(par.coords.x, par.coords.y, 3).some(
+          (c) => c.playerRoad
+        );
+        if (hasEscoriaSynergy || hasNearbyPlayerRoad) {
+          weatherRoadPenalty = -1;
+        }
+      }
+
+      const targetRoad = Math.min(
+        96,
+        Math.max(20, Math.round(68 * ruralBudgetFactor) + weatherRoadPenalty)
+      );
+      par.roadCondition = Math.round(par.roadCondition * 0.72 + targetRoad * 0.28);
+
+      const ruralTaxPenalty = (this.policies.ruralRoadTaxMultiplier - 1) * 22;
+      par.satisfaction = Math.min(
+        95,
+        Math.max(
+          20,
+          Math.round(par.roadCondition * 0.75 + 22 - ruralTaxPenalty + this.weather.satisfactionDelta)
+        )
+      );
+    }
+
+    // 4. Dinámica con Partidos Vecinos
+    this.updateNeighborsDynamics(hospitalStaffFactor, hospitalSuppliesFactor);
+
+    // 5. Evaluar humor gremial municipal (STMR, ATE, SOEM, CICOP)
+    if (this.staff.unionMood < 42 && !this.staff.strikeActive) {
+      this.staff.strikeActive = true;
+      this.logEvent(
+        'danger',
+        'Paro por Tiempo Indeterminado de Sindicatos Municipales (STMR / ATE / CICOP)',
+        'El atraso salarial o los recortes de planta dispararon medidas de fuerza en el corralón y guardias mínimas en el Hospital Gomendio.'
+      );
+    } else if (this.staff.unionMood >= 52 && this.staff.strikeActive) {
+      this.staff.strikeActive = false;
+      this.logEvent(
+        'success',
+        'Levantamiento del Paro Municipal',
+        'Tras el acuerdo en la mesa paritaria, se normalizan la recolección y la atención en el Hospital Gomendio.'
+      );
+    }
+
+    // 6. Eventos dinámicos regionales del Sandbox
+    this.triggerPeriodicRegionalEvents();
+
+    // 7. Dinámica del Concejo Deliberante (HCD), Rendición de Cuentas y Elecciones
+    this.updateCouncilSupport();
+    this.council.nextElectionMonthsLeft = 24 - (this.monthsElapsed % 24 || 24);
+
+    if (this.month === 12) {
+      const auditProj = this.getCouncilVoteProjection('ord_rendicion_aval');
+      this.council.lastAuditPassed = auditProj.willPass;
+      if (auditProj.willPass) {
+        this.interventionRisk = Math.max(0, Math.round(this.interventionRisk - 6));
+        this.logEvent(
+          'success',
+          `Rendición de Cuentas ${this.year} Aprobada en el HCD (${auditProj.votesFor}/16)`,
+          'El Concejo Deliberante respaldó la ejecución anual de cuentas (-6% riesgo de intervención).'
+        );
+      } else {
+        this.interventionRisk = Math.min(100, Math.round(this.interventionRisk + 10));
+        this.logEvent(
+          'danger',
+          `Rendición de Cuentas ${this.year} Rechazada en el HCD (${auditProj.votesFor}/16)`,
+          'Falta de mayoría en el Concejo para aprobar las cuentas anuales (+10% riesgo de intervención).'
+        );
+      }
+    }
+
+    if (this.monthsElapsed % 24 === 0) {
+      this.runCouncilElections();
+    }
+
+    // 8. Calcular el Riesgo de Intervención (0 a 100%)
+    this.updateInterventionRisk(budget, hospitalStaffFactor, hospitalSuppliesFactor);
+
+    // 9. Disparar Expediente interactivo si corresponde por mes de gestión
+    this.checkAndTriggerDossier();
+
+    this.history.push({
+      month: this.month,
+      year: this.year,
+      treasury: this.treasury,
+      floatingDebt: this.floatingDebt,
+      monthlyBalance: budget.monthlyBalance,
+      revenue: budget.revenues.total,
+      expenses: budget.expenses.total,
+      satisfaction: this.averageSatisfaction,
+      interventionRisk: this.interventionRisk,
+      weatherId: this.weather.id
+    });
+
+    return budget;
+  }
+
+  updateNeighborsDynamics(hospitalStaffFactor, hospitalSuppliesFactor) {
+    const sn = this.neighbors.find((n) => n.id === 'san_nicolas');
+    const perg = this.neighbors.find((n) => n.id === 'pergamino_arrecifes');
+    const er = this.neighbors.find((n) => n.id === 'entre_rios');
+
+    // Si el Hospital Gomendio se deteriora, suben las derivaciones hacia el Hospital San Felipe de San Nicolás
+    const healthScore = (hospitalStaffFactor + hospitalSuppliesFactor) / 2;
+    sn.metrics.hospitalReferralsLoad = Math.max(
+      10,
+      Math.min(85, Math.round((1.35 - healthScore) * 65))
+    );
+
+    // El flujo de camiones desde Pergamino y Arrecifes por la RP 51 depende del estado vial y de la tasa al camión
+    const truckPenalty = (this.policies.truckDimensionTaxMultiplier - 1) * 3500;
+    perg.metrics.grainTrucksPerMonth = Math.max(
+      8000,
+      Math.round(14500 - truckPenalty + (this.averageRuralRoadCondition - 65) * 60)
+    );
+
+    // Ciclo estacional del río Paraná e islas entrerrianas
+    const seasonalDelta = Math.sin((this.month / 12) * Math.PI * 2) * 0.45;
+    if (this.weather && this.weather.id === 'bajante_parana') {
+      er.metrics.riverLevelMeters = 1.45;
+      er.metrics.smokeRisk = 28;
+    } else if (this.weather && this.weather.id === 'humo_islas') {
+      er.metrics.riverLevelMeters = 1.85;
+      er.metrics.smokeRisk = 68;
+    } else {
+      er.metrics.riverLevelMeters = Number(
+        Math.max(1.2, Math.min(4.8, 3.0 + seasonalDelta)).toFixed(2)
+      );
+      er.metrics.smokeRisk = 18;
+    }
+  }
+
+  triggerPeriodicRegionalEvents() {
+    // Eventos contextuales basados en la realidad económica y ambiental de Ramallo
+    if (this.month === 4 && this.year === 2026) {
+      const world = this.neighbors.find((n) => n.id === 'hidrovia_mundo');
+      world.metrics.soyPriceUSD = 438;
+      this.logEvent(
+        'info',
+        'Pico de Cosecha Gruesa en la Zona Núcleo',
+        'Ingresan más de 15.000 camiones por la RP 51 y la RN 9 hacia la terminal Bunge y acopios de ACA/AFA. Sube la recaudación comercial y de tránsito pesado.'
+      );
+    } else if (this.month === 8 && this.year === 2026) {
+      const er = this.neighbors.find((n) => n.id === 'entre_rios');
+      er.metrics.smokeRisk = Math.max(er.metrics.smokeRisk, 68);
+      this.logEvent(
+        'warning',
+        'Bajante Estacional y Quemas en las Islas de las Lechiguanas',
+        'El humo desde Entre Ríos reduce la visibilidad en la Autopista RN 9 y los sedimentos complican la caleta de pescadores artesanales de Ramallo.'
+      );
+    }
+  }
+
+  updateInterventionRisk(budget, hospitalStaffFactor, hospitalSuppliesFactor) {
+    let delta = -2; // Si la gestión está ordenada, el riesgo baja gradualmente
+
+    // 1. Desequilibrio financiero y Deuda Flotante (Observaciones del Tribunal de Cuentas)
+    if (this.floatingDebt > 1500) delta += 10;
+    if (this.floatingDebt > 3500) delta += 16;
+    if (this.consecutiveDeficitMonths >= 2) delta += 8;
+    if (budget.monthlyBalance < -600) delta += 9;
+
+    // 2. Crisis en el Hospital José María Gomendio
+    if (hospitalStaffFactor < 0.78 || hospitalSuppliesFactor < 0.7) {
+      delta += 12;
+    }
+
+    // 3. Huelga municipal prolongada o malestar vecinal extremo
+    if (this.staff.strikeActive) delta += 11;
+    if (this.averageSatisfaction < 48) delta += 12;
+    if (this.averageRuralRoadCondition < 42) delta += 7;
+
+    // 4. Conflicto judicial con Ternium + crisis de caja
+    if (this.policies.terniumLawsuitActive && budget.monthlyBalance < 0) {
+      delta += 9;
+    }
+
+    // 5. Conflicto ambiental en El Tonelero
+    if (this.policies.toneleroStatus === 'loteo_portuario_forzado') {
+      delta += 14;
+    }
+
+    this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + delta));
+
+    if (this.interventionRisk >= 100) {
+      this.triggerIntervention(budget);
+    }
+  }
+
+  triggerIntervention(budget) {
+    this.isIntervened = true;
+    const causes = [];
+
+    if (this.floatingDebt > 1500 || this.consecutiveDeficitMonths >= 2) {
+      causes.push(
+        `Cesación de pagos y deuda flotante acumulada por $${this.floatingDebt}M con proveedores y contratistas.`
+      );
+    }
+    if (this.staff.strikeActive) {
+      causes.push(
+        'Paralización de servicios comunales por conflicto gremial con STMR, ATE, SOEM y CICOP.'
+      );
+    }
+    if (this.staff.hospitalGomendio < 310 || this.policies.hospitalSuppliesBudget < 250) {
+      causes.push(
+        'Desfinanciamiento crítico del Ente Descentralizado Hospital José María Gomendio y colapso de derivaciones hacia San Nicolás.'
+      );
+    }
+    if (this.policies.terniumLawsuitActive) {
+      causes.push(
+        'Judicialización de la Tasa de Seguridad e Higiene con grandes contribuyentes sin plan de contingencia fiscal.'
+      );
+    }
+    if (this.policies.toneleroStatus === 'loteo_portuario_forzado') {
+      causes.push(
+        'Fallo de la Suprema Corte bonaerense por daño ambiental en los humedales e incumbencias históricas del Paso El Tonelero.'
+      );
+    }
+    if (causes.length === 0) {
+      causes.push(
+        'Pérdida generalizada de gobernabilidad, deterioro de la red vial y rechazo de la Rendición de Cuentas en el Concejo Deliberante.'
+      );
+    }
+
+    this.interventionReason = causes[0];
+    this.interventionReport = {
+      period: `Mes ${this.month} / Año ${this.year}`,
+      causes,
+      finalTreasury: this.treasury,
+      finalDebt: this.floatingDebt,
+      finalSatisfaction: this.averageSatisfaction,
+      staffCount: this.totalStaffCount,
+      activeSynergiesCount: this.synergyProjects.filter((s) => s.active).length,
+      lastBalance: budget.monthlyBalance
+    };
+
+    this.logEvent(
+      'danger',
+      'DECRETO DE INTERVENCIÓN MUNICIPAL',
+      `El Honorable Tribunal de Cuentas y la Provincia dispusieron la Intervención del Municipio de Ramallo. Causa principal: ${this.interventionReason}`
+    );
+  }
+
+  // Helpers espaciales para construcción directa en la grilla 56x56
+  getNeighbors4(x, y) {
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1]
+    ];
+    const res = [];
+    for (const [dx, dy] of dirs) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
+        res.push(this.grid[ny][nx]);
+      }
+    }
+    return res;
+  }
+
+  getCellsInRadius(x, y, radius) {
+    const res = [];
+    const minX = Math.max(0, x - radius);
+    const maxX = Math.min(GRID_SIZE - 1, x + radius);
+    const minY = Math.max(0, y - radius);
+    const maxY = Math.min(GRID_SIZE - 1, y + radius);
+    for (let cy = minY; cy <= maxY; cy++) {
+      for (let cx = minX; cx <= maxX; cx++) {
+        if (cx === x && cy === y) continue;
+        res.push(this.grid[cy][cx]);
+      }
+    }
+    return res;
+  }
+
+  findNearestRamalloNode(x, y) {
+    const candidates = [...this.localities, ...this.parajes];
+    let best = candidates[0];
+    let bestDist = Infinity;
+    for (const node of candidates) {
+      const d = Math.hypot(x - node.coords.x, y - node.coords.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = node;
+      }
+    }
+    return best;
+  }
+
+  isProtectedCoreCell(cell) {
+    const isCenter = [...this.localities, ...this.parajes, ...this.neighbors].some(
+      (n) => n.coords.x === cell.x && n.coords.y === cell.y
+    );
+    if (isCenter) return true;
+    return Boolean(cell.building && !cell.playerBuilt && !cell.synergyId);
+  }
+
+  canBuildAt(toolId, x, y, synergyId = null) {
+    const baseInvalid = (reason) => ({
+      valid: false,
+      reason,
+      effectiveCost: 0,
+      bonuses: [],
+      warnings: [],
+      nearestNode: null,
+      estimatedRevenue: 0,
+      satisfactionDelta: 0,
+      interventionRiskDelta: 0,
+      isBridge: false
+    });
+
+    if (this.isIntervened) {
+      return baseInvalid('El municipio está intervenido.');
+    }
+    if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) {
+      return baseInvalid('Coordenadas fuera de los límites del mapa.');
+    }
+
+    const cell = this.grid[y][x];
+    const nearestNode = this.findNearestRamalloNode(x, y);
+
+    if (toolId === 'inspect') {
+      return {
+        valid: true,
+        reason: '',
+        effectiveCost: 0,
+        bonuses: [],
+        warnings: [],
+        nearestNode,
+        estimatedRevenue: 0,
+        satisfactionDelta: 0,
+        interventionRiskDelta: 0,
+        isBridge: false
+      };
+    }
+
+    if (toolId === 'tool_demolish') {
+      if (!cell.playerBuilt && !cell.playerRoad && !cell.playerRail) {
+        return baseInvalid('Solo podés demoler obras o caminos construidos durante tu gestión.');
+      }
+      return {
+        valid: true,
+        reason: '',
+        effectiveCost: 20,
+        bonuses: ['Reembolso del 30% del costo de construcción'],
+        warnings: [],
+        nearestNode,
+        estimatedRevenue: 0,
+        satisfactionDelta: 0,
+        interventionRiskDelta: 0,
+        isBridge: false
+      };
+    }
+
+    if (toolId === 'place_synergy') {
+      const project = this.synergyProjects.find((s) => s.id === synergyId);
+      if (!project) return baseInvalid('Proyecto de sinergia inexistente.');
+      if (project.active) return baseInvalid('Este proyecto de sinergia ya está en funcionamiento.');
+
+      if (
+        cell.type === TILE_TYPES.NEIGHBOR_LAND ||
+        cell.type === TILE_TYPES.ISLAND ||
+        cell.type === TILE_TYPES.RIVER ||
+        cell.type === TILE_TYPES.CREEK
+      ) {
+        return baseInvalid('Solo podés ubicar plantas de sinergia en tierra firme dentro del Partido de Ramallo.');
+      }
+      if (this.isProtectedCoreCell(cell) || cell.playerBuilt || cell.synergyId || cell.road || cell.rail) {
+        return baseInvalid('Parcela ocupada por edificio, traza vial o ferroviaria.');
+      }
+
+      const discount = this.policies.industrialTaxRegime === 'promocion' ? 0.85 : 1.0;
+      const effectiveCost = Math.round(project.investmentCost * discount);
+      const warnings = [];
+      let interventionRiskDelta = -5;
+
+      if (cell.type === TILE_TYPES.WETLAND) {
+        interventionRiskDelta = 12;
+        warnings.push('⚠️ Invade humedal El Tonelero (+12% Riesgo de Intervención)');
+      }
+
+      return {
+        valid: true,
+        reason: '',
+        effectiveCost,
+        bonuses: [`+${project.jobsCreated} empleos en ${nearestNode.name}`],
+        warnings,
+        nearestNode,
+        estimatedRevenue: project.monthlyTSIHBonus,
+        satisfactionDelta: 5,
+        interventionRiskDelta,
+        isBridge: false
+      };
+    }
+
+    const tool = BUILD_TOOL_MAP[toolId];
+    if (!tool) return baseInvalid('Herramienta de construcción desconocida.');
+
+    if (cell.type === TILE_TYPES.NEIGHBOR_LAND) {
+      return baseInvalid('Fuera de jurisdicción: pertenece a un partido vecino.');
+    }
+    if (cell.type === TILE_TYPES.ISLAND) {
+      return baseInvalid('Las Islas de las Lechiguanas pertenecen a Entre Ríos.');
+    }
+    if (cell.type === TILE_TYPES.RIVER) {
+      return baseInvalid('No se puede construir sobre el canal navegable del Río Paraná.');
+    }
+    if (!tool.allowedTerrains || !tool.allowedTerrains.includes(cell.type)) {
+      return baseInvalid(`Terreno "${cell.type}" no apto para ${tool.name}.`);
+    }
+
+    const bonuses = [];
+    const warnings = [];
+    let effectiveCost = tool.cost;
+    let isBridge = false;
+
+    if (toolId === 'infra_camino_escoria') {
+      if (cell.road) return baseInvalid('Ya existe una traza vial en esta parcela.');
+      if (cell.building || cell.playerBuilt || cell.synergyId) {
+        return baseInvalid('Hay una edificación ocupando esta parcela.');
+      }
+      isBridge = cell.type === TILE_TYPES.CREEK;
+      const hasEscoria = this.synergyProjects.some(
+        (s) => s.id === 'syn_escoria_premoldeados' && s.active
+      );
+      effectiveCost = Math.round(tool.cost * (isBridge ? 2 : 1) * (hasEscoria ? 0.75 : 1));
+      if (isBridge) bonuses.push('Puente municipal sobre arroyo (2× costo)');
+      if (hasEscoria) bonuses.push('Descuento -25% por Planta de Escoria Siderúrgica');
+    } else if (toolId === 'infra_desvio_ferro') {
+      if (cell.rail) return baseInvalid('Ya existe una vía férrea en esta parcela.');
+      if (cell.building && !cell.playerBuilt) {
+        return baseInvalid('Hay un edificio base ocupando esta parcela.');
+      }
+    } else {
+      if (this.isProtectedCoreCell(cell) || cell.playerBuilt || cell.synergyId) {
+        return baseInvalid('La parcela ya contiene un edificio o equipamiento.');
+      }
+      if (cell.road || cell.rail) {
+        return baseInvalid('No podés construir edificios sobre una traza vial o ferroviaria.');
+      }
+      if (tool.requiresRiverAdjacency) {
+        const adj4 = this.getNeighbors4(x, y);
+        const touchesRiver = adj4.some((n) => n.type === TILE_TYPES.RIVER);
+        if (!touchesRiver) {
+          return baseInvalid('Requiere ubicarse en la costa lindera al Río Paraná.');
+        }
+      }
+    }
+
+    // Cálculo de adyacencia (bonificaciones y conflictos territoriales)
+    const adj1 = this.getCellsInRadius(x, y, 1);
+    const adj2 = this.getCellsInRadius(x, y, 2);
+    const adj4 = this.getCellsInRadius(x, y, 4);
+
+    const hasRoadOrRailAdj = adj1.some((c) => Boolean(c.road || c.rail));
+    const hasIndustrialNearby = adj2.some((c) => c.type === TILE_TYPES.INDUSTRIAL);
+    const hasResidentialNearby = adj2.some(
+      (c) => c.type === TILE_TYPES.URBAN || c.playerToolId === 'zone_residencial'
+    );
+    const hasParkBuffer = adj2.some((c) => c.playerToolId === 'srv_reserva_parque');
+    const nearAnchorCluster = adj4.some(
+      (c) => c.type === TILE_TYPES.INDUSTRIAL || c.type === TILE_TYPES.PORT
+    );
+
+    let estimatedRevenue = tool.baseRevenue || 0;
+    let satisfactionDelta = tool.satisfactionDelta || 0;
+    let interventionRiskDelta = tool.interventionRiskDelta || 0;
+
+    if (toolId === 'zone_residencial') {
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.25);
+        bonuses.push('Acceso vial/ferroviario cercano (+25% TSU)');
+      }
+      if (hasIndustrialNearby && !hasParkBuffer) {
+        satisfactionDelta -= 3;
+        warnings.push('Fricción urbana: viviendas linderas a industria (-3 satisf.)');
+      }
+      if (cell.type === TILE_TYPES.BARRANCA || hasParkBuffer) {
+        satisfactionDelta += 2;
+        bonuses.push('Entorno costero/verde (+2 satisf.)');
+      }
+    } else if (toolId === 'zone_comercial') {
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.35);
+        bonuses.push('Acceso directo a corredor vial/ferroviario (+35%)');
+      }
+      if (nearestNode && (nearestNode.id === 'villa_ramallo' || nearestNode.id === 'ramallo')) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.15);
+        bonuses.push('Centralidad comercial (+15%)');
+      }
+    } else if (toolId === 'zone_industrial') {
+      if (nearAnchorCluster) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.3);
+        bonuses.push('Sinergia de clúster industrial (+30%)');
+      }
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.15);
+        bonuses.push('Logística vial/ferroviaria (+15%)');
+      }
+      if (hasResidentialNearby && !hasParkBuffer) {
+        satisfactionDelta -= 3;
+        warnings.push('Conflicto por ruido/tránsito junto a viviendas (-3 satisf.)');
+      }
+      if (cell.type === TILE_TYPES.WETLAND) {
+        interventionRiskDelta += 12;
+        warnings.push('⚠️ Daño al humedal Paso El Tonelero (+12% Riesgo de Intervención)');
+      }
+    } else if (toolId === 'infra_muelle_logistico') {
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.2);
+        bonuses.push('Conexión terrestre al muelle (+20%)');
+      }
+      if (cell.type === TILE_TYPES.WETLAND) {
+        interventionRiskDelta += 12;
+        warnings.push('⚠️ Daño al humedal Paso El Tonelero (+12% Riesgo de Intervención)');
+      }
+    } else if (toolId === 'infra_desvio_ferro') {
+      if (nearAnchorCluster) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.25);
+        bonuses.push('Carga ferroviaria junto a polo industrial (+25%)');
+      }
+    } else if (toolId === 'srv_reserva_parque') {
+      if (cell.type === TILE_TYPES.WETLAND) {
+        interventionRiskDelta -= 2;
+        bonuses.push('Protección ambiental en humedal/barranca');
+      }
+    }
+
+    return {
+      valid: true,
+      reason: '',
+      effectiveCost,
+      bonuses,
+      warnings,
+      nearestNode,
+      estimatedRevenue,
+      satisfactionDelta,
+      interventionRiskDelta,
+      isBridge
+    };
+  }
+
+  buildAt(toolId, x, y, synergyId = null) {
+    if (toolId === 'tool_demolish') {
+      return this.demolishAt(x, y);
+    }
+    if (toolId === 'place_synergy') {
+      return this.activateSynergy(synergyId, { x, y });
+    }
+
+    const check = this.canBuildAt(toolId, x, y);
+    if (!check.valid) {
+      return { ok: false, message: check.reason };
+    }
+    if (this.treasury < check.effectiveCost) {
+      return {
+        ok: false,
+        message: `Fondos insuficientes en Tesorería. Necesitás $${check.effectiveCost}M y disponés de $${this.treasury}M.`
+      };
+    }
+
+    const tool = BUILD_TOOL_MAP[toolId];
+    const cell = this.grid[y][x];
+
+    this.treasury -= check.effectiveCost;
+
+    // Respaldar estado original de la celda para permitir demolición limpia
+    cell.originalType ??= cell.type;
+    cell.originalRoad ??= cell.road;
+    cell.originalRail ??= cell.rail;
+    cell.originalBuilding ??= cell.building;
+    cell.originalNodeId ??= cell.nodeId;
+    cell.originalNodeKind ??= cell.nodeKind;
+
+    if (toolId === 'infra_camino_escoria') {
+      cell.road = check.isBridge ? 'Puente Municipal Consolidado' : 'Camino Municipal Consolidado';
+      cell.playerRoad = true;
+    } else if (toolId === 'infra_desvio_ferro') {
+      cell.rail = 'Desvío Ferroviario Industrial';
+      cell.playerRail = true;
+    } else {
+      cell.playerBuilt = true;
+      cell.playerToolId = toolId;
+      cell.building = tool.name;
+      cell.nodeId = cell.nodeId || check.nearestNode.id;
+      cell.nodeKind = cell.nodeKind || check.nearestNode.kind;
+
+      if (toolId === 'zone_residencial') {
+        cell.type = TILE_TYPES.URBAN;
+      } else if (toolId === 'zone_industrial') {
+        cell.type = TILE_TYPES.INDUSTRIAL;
+      } else if (toolId === 'infra_muelle_logistico') {
+        cell.type = TILE_TYPES.PORT;
+      } else if (
+        (toolId === 'zone_comercial' || toolId === 'srv_caps_escuela') &&
+        (cell.type === TILE_TYPES.PAMPA || cell.type === TILE_TYPES.BARRANCA)
+      ) {
+        cell.type = TILE_TYPES.URBAN;
+      }
+    }
+
+    const structure = {
+      id: `str_${this.nextStructureId++}`,
+      toolId,
+      name: tool.name,
+      x,
+      y,
+      nodeId: check.nearestNode.id,
+      cost: check.effectiveCost,
+      monthlyMaintenance: tool.monthlyMaintenance || 0,
+      population: tool.population || 0,
+      jobs: tool.jobs || 0,
+      revenueType: tool.revenueType,
+      monthlyRevenue: check.estimatedRevenue,
+      satisfactionDelta: check.satisfactionDelta,
+      roadBoost: tool.roadBoost || 0
+    };
+    this.playerStructures.push(structure);
+
+    const targetNode = this.getNodeById(structure.nodeId);
+    if (targetNode) {
+      targetNode.population += structure.population;
+      targetNode.employment += structure.jobs;
+      if (structure.satisfactionDelta) {
+        targetNode.satisfaction = Math.max(
+          15,
+          Math.min(98, targetNode.satisfaction + structure.satisfactionDelta)
+        );
+      }
+      if (structure.roadBoost && targetNode.roadCondition !== undefined) {
+        targetNode.roadCondition = Math.min(98, targetNode.roadCondition + structure.roadBoost);
+      }
+    }
+
+    if (check.interventionRiskDelta) {
+      this.interventionRisk = Math.max(
+        0,
+        Math.min(100, this.interventionRisk + check.interventionRiskDelta)
+      );
+    }
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+
+    const extraNotes = [...check.bonuses, ...check.warnings].join(' · ');
+    this.logEvent(
+      check.warnings.length > 0 ? 'warning' : 'info',
+      `${tool.name} en ${check.nearestNode.name} (${x}, ${y})`,
+      `Inversión $${check.effectiveCost}M.${extraNotes ? ` ${extraNotes}.` : ''}`
+    );
+
+    if (this.interventionRisk >= 100 && !this.isIntervened) {
+      this.triggerIntervention(this.lastBudgetBreakdown);
+    }
+
+    return { ok: true, structure, check };
+  }
+
+  demolishAt(x, y) {
+    const check = this.canBuildAt('tool_demolish', x, y);
+    if (!check.valid) {
+      return { ok: false, message: check.reason };
+    }
+
+    const cell = this.grid[y][x];
+    const matching = this.playerStructures.filter((s) => s.x === x && s.y === y);
+    const totalCost = matching.reduce((acc, s) => acc + s.cost, 0);
+    const netRefund = Math.round(totalCost * 0.3) - 20;
+
+    this.treasury = Math.max(0, this.treasury + netRefund);
+
+    for (const st of matching) {
+      const node = this.getNodeById(st.nodeId);
+      if (node) {
+        node.population = Math.max(0, node.population - st.population);
+        node.employment = Math.max(0, node.employment - st.jobs);
+        if (st.satisfactionDelta) {
+          node.satisfaction = Math.max(15, Math.min(98, node.satisfaction - st.satisfactionDelta));
+        }
+        if (st.roadBoost && node.roadCondition !== undefined) {
+          node.roadCondition = Math.max(20, node.roadCondition - st.roadBoost);
+        }
+      }
+    }
+
+    this.playerStructures = this.playerStructures.filter((s) => !(s.x === x && s.y === y));
+
+    if (cell.originalType !== undefined) cell.type = cell.originalType;
+    cell.road = cell.originalRoad ?? null;
+    cell.rail = cell.originalRail ?? null;
+    cell.building = cell.originalBuilding ?? null;
+    cell.nodeId = cell.originalNodeId ?? null;
+    cell.nodeKind = cell.originalNodeKind ?? null;
+
+    delete cell.playerBuilt;
+    delete cell.playerToolId;
+    delete cell.playerRoad;
+    delete cell.playerRail;
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.logEvent(
+      'info',
+      `Parcela Demolida (${x}, ${y})`,
+      `Se retiraron ${matching.length} obra(s) del jugador. Reembolso neto: ${netRefund >= 0 ? `+$${netRefund}M` : `-$${Math.abs(netRefund)}M`}.`
+    );
+
+    return { ok: true, refund: netRefund, removedCount: matching.length };
+  }
+
+  // Activar un proyecto de Sinergia Industrial / IT en el Partido (en sede sugerida o en celda elegida)
+  activateSynergy(synergyId, customCoords = null) {
+    if (this.isIntervened) {
+      return { ok: false, message: 'El municipio está intervenido.' };
+    }
+
+    const project = this.synergyProjects.find((s) => s.id === synergyId);
+    if (!project) {
+      return { ok: false, message: 'Proyecto de sinergia inexistente.' };
+    }
+    if (project.active) {
+      return { ok: false, message: 'Este proyecto de sinergia ya está en funcionamiento.' };
+    }
+
+    let check = null;
+    if (customCoords) {
+      check = this.canBuildAt('place_synergy', customCoords.x, customCoords.y, synergyId);
+      if (!check.valid) {
+        return { ok: false, message: check.reason };
+      }
+    }
+
+    // Si el régimen industrial es de promoción, las empresas cofinancian un 15% adicional
+    const discount = this.policies.industrialTaxRegime === 'promocion' ? 0.85 : 1.0;
+    const effectiveCost = Math.round(project.investmentCost * discount);
+
+    if (this.treasury < effectiveCost) {
+      return {
+        ok: false,
+        message: `Fondos insuficientes en Tesorería. Necesitás $${effectiveCost}M y disponés de $${this.treasury}M.`
+      };
+    }
+
+    this.treasury -= effectiveCost;
+    project.active = true;
+    project.unlockedMonth = `${this.month}/${this.year}`;
+
+    if (customCoords) {
+      project.gridCoords = { x: customCoords.x, y: customCoords.y };
+      project.toCoords = { x: customCoords.x, y: customCoords.y };
+      if (check.nearestNode) {
+        project.targetLocalityId = check.nearestNode.id;
+      }
+    }
+
+    // Actualizar localidad receptora y grilla isométrica
+    const targetNode = this.getNodeById(project.targetLocalityId);
+    if (targetNode) {
+      targetNode.employment += project.jobsCreated;
+      targetNode.satisfaction = Math.min(98, targetNode.satisfaction + 5);
+    }
+
+    const { x, y } = project.gridCoords;
+    if (this.grid[y] && this.grid[y][x]) {
+      const cell = this.grid[y][x];
+      cell.originalType ??= cell.type;
+      cell.originalBuilding ??= cell.building;
+      cell.originalNodeId ??= cell.nodeId;
+      cell.originalNodeKind ??= cell.nodeKind;
+      cell.type = TILE_TYPES.INDUSTRIAL;
+      cell.synergyId = project.id;
+      cell.building = project.name;
+      if (targetNode) {
+        cell.nodeId = cell.nodeId || targetNode.id;
+        cell.nodeKind = cell.nodeKind || targetNode.kind;
+      }
+    }
+
+    const riskDelta = check ? check.interventionRiskDelta : -5;
+    this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + riskDelta));
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+
+    this.logEvent(
+      check && check.warnings.length > 0 ? 'warning' : 'success',
+      `Nueva Sinergia Productiva Activa: ${project.name}`,
+      `Se invirtieron $${effectiveCost}M en (${x}, ${y}). Genera +${project.jobsCreated} empleos directos en ${targetNode ? targetNode.name : 'el partido'} y +$${project.monthlyTSIHBonus}M/mes en recaudación TSIH.${check && check.warnings.length ? ` ${check.warnings.join(' · ')}` : ''}`
+    );
+
+    if (this.interventionRisk >= 100 && !this.isIntervened) {
+      this.triggerIntervention(this.lastBudgetBreakdown);
+    }
+
+    return { ok: true, project, effectiveCost, check };
+  }
+
+  // Ejecutar una Obra Pública Local en una Localidad o Paraje
+  executeLocalWork(nodeId, workId) {
+    if (this.isIntervened) {
+      return { ok: false, message: 'El municipio está intervenido.' };
+    }
+    if (this.completedWorks.has(workId)) {
+      return { ok: false, message: 'Esta obra pública ya fue inaugurada.' };
+    }
+
+    const node = this.getNodeById(nodeId);
+    if (!node || !node.localWorks) {
+      return { ok: false, message: 'Localidad o paraje no válido.' };
+    }
+
+    const work = node.localWorks.find((w) => w.id === workId);
+    if (!work) {
+      return { ok: false, message: 'Obra no encontrada.' };
+    }
+
+    // Si la Planta de Escoria Siderúrgica está activa, las obras viales cuestan un 20% menos
+    const hasEscoria = this.synergyProjects.some(
+      (s) => s.id === 'syn_escoria_premoldeados' && s.active
+    );
+    const effectiveCost = hasEscoria ? Math.round(work.cost * 0.8) : work.cost;
+
+    if (this.treasury < effectiveCost) {
+      return {
+        ok: false,
+        message: `Caja insuficiente ($${this.treasury}M disponibles vs. $${effectiveCost}M requeridos).`
+      };
+    }
+
+    this.treasury -= effectiveCost;
+    this.completedWorks.add(work.id);
+
+    if (work.effects.satisfaction) {
+      node.satisfaction = Math.min(98, node.satisfaction + work.effects.satisfaction);
+    }
+    if (work.effects.servicesLevel && node.servicesLevel !== undefined) {
+      node.servicesLevel = Math.min(98, node.servicesLevel + work.effects.servicesLevel);
+    }
+    if (work.effects.roadCondition && node.roadCondition !== undefined) {
+      node.roadCondition = Math.min(98, node.roadCondition + work.effects.roadCondition);
+    }
+    if (work.effects.employment) {
+      node.employment += work.effects.employment;
+    }
+    if (work.effects.interventionRiskDelta) {
+      this.interventionRisk = Math.max(
+        0,
+        Math.min(100, this.interventionRisk + work.effects.interventionRiskDelta)
+      );
+    }
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+
+    this.logEvent(
+      'success',
+      `Obra Inaugurada en ${node.name}: ${work.name}`,
+      `Inversión de $${effectiveCost}M completada. ${work.description}`
+    );
+
+    return { ok: true, work, effectiveCost };
+  }
+
+  // Gestión de Personal y Paritarias Municipales
+  adjustStaff(action) {
+    if (this.isIntervened) return;
+
+    if (action === 'hire_hospital') {
+      this.staff.hospitalGomendio += 25;
+      this.staff.unionMood = Math.min(100, this.staff.unionMood + 6);
+      this.logEvent(
+        'info',
+        'Incorporación de Profesionales en el Hospital Gomendio',
+        'Se sumaron 25 médicos, enfermeros y técnicos a la planta del ente descentralizado (CICOP).'
+      );
+    } else if (action === 'hire_admin') {
+      this.staff.adminCentral += 25;
+      this.staff.unionMood = Math.min(100, this.staff.unionMood + 4);
+      this.logEvent(
+        'info',
+        'Ampliación de Cuadrillas de Servicios Públicos',
+        'Se sumaron 25 agentes a la planta municipal para reforzar corralón, bacheo y delegaciones.'
+      );
+    } else if (action === 'rationalize_staff') {
+      this.staff.adminCentral = Math.max(300, this.staff.adminCentral - 20);
+      this.staff.temporarios = Math.max(20, this.staff.temporarios - 15);
+      this.staff.unionMood = Math.max(10, this.staff.unionMood - 18);
+      this.logEvent(
+        'warning',
+        'Recorte de Cargos Temporarios y Congelamiento de Vacantes',
+        'Se redujeron 35 cargos para aliviar el gasto corriente. Los sindicatos STMR y ATE se declararon en estado de alerta.'
+      );
+    } else if (action === 'grant_paritaria') {
+      this.staff.salarioPromedioMensualM = Number(
+        (this.staff.salarioPromedioMensualM * 1.1).toFixed(2)
+      );
+      this.staff.unionMood = Math.min(100, this.staff.unionMood + 18);
+      this.staff.strikeActive = false;
+      this.logEvent(
+        'success',
+        'Acuerdo Paritario con STMR, ATE, SOEM y CICOP',
+        'Se otorgó una recomposición del 10% al módulo municipal. Sube el peso de la masa salarial pero se garantiza la paz social.'
+      );
+    }
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+  }
+
+  updatePolicy(key, value) {
+    if (this.isIntervened) return;
+    if (key in this.policies) {
+      this.policies[key] = value;
+
+      if (key === 'toneleroStatus' && value === 'loteo_portuario_forzado') {
+        this.logEvent(
+          'danger',
+          'Conflicto Socioambiental y Judicial en Paso El Tonelero',
+          'Habilitar desmontes en las barrancas y humedales de El Tonelero disparó amparos judiciales y protestas vecinales.'
+        );
+      }
+
+      this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    }
+  }
+
+  getCouncilVoteProjection(ordinanceId = null) {
+    const ord = ordinanceId ? HCD_ORDINANCES.find((o) => o.id === ordinanceId) : null;
+    if (!this.council || !Array.isArray(this.council.blocs)) {
+      return { votesFor: 0, votesAgainst: 16, majorityNeeded: 9, willPass: false, breakdown: [] };
+    }
+
+    let votesFor = 0;
+    let votesAgainst = 0;
+    const breakdown = this.council.blocs.map((bloc) => {
+      const focusBonus = ord && ord.focusBlocId === bloc.id ? 10 : 0;
+      const effectiveSupport = Math.min(100, Math.max(0, Math.round(bloc.support + focusBonus)));
+      const inFavor = effectiveSupport >= 55;
+      if (inFavor) {
+        votesFor += bloc.seats;
+      } else {
+        votesAgainst += bloc.seats;
+      }
+      return {
+        id: bloc.id,
+        name: bloc.name,
+        seats: bloc.seats,
+        color: bloc.color,
+        support: bloc.support,
+        effectiveSupport,
+        inFavor
+      };
+    });
+
+    const majorityNeeded = this.council.majorityNeeded || 9;
+    return {
+      votesFor,
+      votesAgainst,
+      majorityNeeded,
+      willPass: votesFor >= majorityNeeded,
+      breakdown
+    };
+  }
+
+  updateCouncilSupport() {
+    if (!this.council || !Array.isArray(this.council.blocs)) return;
+    const sat = this.averageSatisfaction;
+    const roadAvg = this.averageRuralRoadCondition;
+    const pm = this.getNodeById('perez_millan');
+    const pmSat = pm ? pm.satisfaction : sat;
+
+    let regimeDelta = 0;
+    if (this.policies.industrialTaxRegime === 'promocion') regimeDelta = 12;
+    else if (this.policies.industrialTaxRegime === 'presion_fiscal') regimeDelta = -15;
+    else if (this.policies.industrialTaxRegime === 'acuerdo') regimeDelta = 4;
+
+    for (const bloc of this.council.blocs) {
+      let target = bloc.support;
+      if (bloc.id === 'oficialismo') {
+        const debtPenalty = this.floatingDebt > 1500 ? -15 : 0;
+        const riskPenalty = this.interventionRisk > 65 ? -18 : 0;
+        target = sat * 0.95 + debtPenalty + riskPenalty;
+      } else if (bloc.id === 'vecinalismo') {
+        target = roadAvg * 0.55 + pmSat * 0.45 - 6;
+      } else if (bloc.id === 'oposicion_productiva') {
+        const tsuPenalty = (this.policies.tsuMultiplier - 1.0) * 35;
+        const roadTaxPenalty = (this.policies.ruralRoadTaxMultiplier - 1.0) * 35;
+        target = 50 + regimeDelta - tsuPenalty - roadTaxPenalty;
+      } else if (bloc.id === 'gremial_ambiental') {
+        const strikePenalty = this.staff.strikeActive ? -15 : 0;
+        let envDelta = 0;
+        if (this.policies.toneleroStatus === 'loteo_portuario_forzado') envDelta = -25;
+        else if (this.policies.toneleroStatus === 'protegido' || this.policies.toneleroStatus === 'reserva_activa') envDelta = 8;
+        target = this.staff.unionMood * 0.78 + strikePenalty + envDelta;
+      }
+      bloc.support = Math.round(Math.max(5, Math.min(100, bloc.support * 0.85 + target * 0.15)));
+    }
+  }
+
+  negotiateInCouncil(blocId) {
+    if (this.isIntervened) {
+      return { ok: false, message: 'El municipio se encuentra intervenido.' };
+    }
+    const cost = 180;
+    const bloc = this.council.blocs.find((b) => b.id === blocId);
+    if (!bloc) {
+      return { ok: false, message: 'Bloque del HCD no encontrado.' };
+    }
+    if (this.treasury < cost) {
+      return { ok: false, message: `Tesorería insuficiente: se requieren $${cost} M.` };
+    }
+
+    this.treasury -= cost;
+    bloc.support = Math.min(100, bloc.support + 18);
+    this.logEvent(
+      'info',
+      `Acuerdo en Comisión con ${bloc.name}`,
+      `Se reasignaron $${cost} M a partidas prioritarias del bloque (+18% apoyo en el HCD).`
+    );
+    return { ok: true, bloc, cost };
+  }
+
+  voteOrdinance(ordinanceId) {
+    if (this.isIntervened) {
+      return { ok: false, message: 'El municipio se encuentra intervenido.' };
+    }
+    const ord = HCD_ORDINANCES.find((o) => o.id === ordinanceId);
+    if (!ord) {
+      return { ok: false, message: 'Ordenanza no encontrada.' };
+    }
+
+    const alreadyPassed = ord.repeatableYearly
+      ? this.council.lastRendicionAvalYear === this.year
+      : this.council.passedOrdinances.includes(ord.id);
+    if (alreadyPassed) {
+      return { ok: false, message: 'Esta ordenanza ya cuenta con sanción vigente.' };
+    }
+    if (this.treasury < ord.cost) {
+      return { ok: false, message: `Tesorería insuficiente (costo $${ord.cost} M).` };
+    }
+
+    const projection = this.getCouncilVoteProjection(ord.id);
+    this.lastCouncilVote = {
+      ordinanceId: ord.id,
+      name: ord.name,
+      votesFor: projection.votesFor,
+      votesAgainst: projection.votesAgainst,
+      willPass: projection.willPass,
+      month: this.month,
+      year: this.year
+    };
+
+    const eff = ord.effects || {};
+    if (!projection.willPass) {
+      if (typeof eff.rejectRiskDelta === 'number') {
+        this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + eff.rejectRiskDelta));
+      }
+      const message = `Ordenanza rechazada en el HCD (${projection.votesFor} a ${projection.votesAgainst}, requiere 9).`;
+      this.logEvent('warning', `HCD Rechazó: ${ord.name}`, message);
+      return {
+        ok: false,
+        rejected: true,
+        votesFor: projection.votesFor,
+        votesAgainst: projection.votesAgainst,
+        ordinance: ord,
+        message
+      };
+    }
+
+    this.treasury -= ord.cost;
+    if (ord.repeatableYearly) {
+      this.council.lastRendicionAvalYear = this.year;
+    }
+    if (!this.council.passedOrdinances.includes(ord.id)) {
+      this.council.passedOrdinances.push(ord.id);
+    }
+
+    if (typeof eff.riskDelta === 'number') {
+      this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + eff.riskDelta));
+    }
+    if (eff.employmentNodeId && typeof eff.employmentDelta === 'number') {
+      const node = this.getNodeById(eff.employmentNodeId);
+      if (node && typeof node.employment === 'number') {
+        node.employment = Math.max(0, node.employment + eff.employmentDelta);
+      }
+    }
+    if (typeof eff.allParajesRoadDelta === 'number') {
+      for (const p of this.parajes) {
+        p.roadCondition = Math.max(0, Math.min(100, p.roadCondition + eff.allParajesRoadDelta));
+      }
+    }
+    if (eff.toneleroStatus) {
+      this.policies.toneleroStatus = eff.toneleroStatus;
+    }
+    if (eff.nodeSatisfactionDeltas) {
+      for (const [nodeId, delta] of Object.entries(eff.nodeSatisfactionDeltas)) {
+        const node = this.getNodeById(nodeId);
+        if (node && typeof node.satisfaction === 'number') {
+          node.satisfaction = Math.max(0, Math.min(100, node.satisfaction + delta));
+        }
+      }
+    }
+    if (eff.blocSupportDeltas) {
+      for (const [blocId, delta] of Object.entries(eff.blocSupportDeltas)) {
+        const bloc = this.council.blocs.find((b) => b.id === blocId);
+        if (bloc) {
+          bloc.support = Math.max(5, Math.min(100, bloc.support + delta));
+        }
+      }
+    }
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.logEvent(
+      'success',
+      `HCD Sancionó: ${ord.name}`,
+      `Aprobada por ${projection.votesFor} votos contra ${projection.votesAgainst}. ${ord.description}`
+    );
+    return {
+      ok: true,
+      passed: true,
+      votesFor: projection.votesFor,
+      votesAgainst: projection.votesAgainst,
+      ordinance: ord
+    };
+  }
+
+  runCouncilElections() {
+    const govScore =
+      this.averageSatisfaction * 0.55 +
+      this.averageRuralRoadCondition * 0.2 +
+      (100 - this.interventionRisk) * 0.25;
+
+    const oficialismoSeats = Math.max(4, Math.min(10, Math.round(4 + (govScore - 40) * 0.12)));
+    const rem = 16 - oficialismoSeats;
+    const vecSeats = Math.max(
+      1,
+      Math.min(rem - 2, Math.round(rem * (this.averageRuralRoadCondition < 60 ? 0.42 : 0.30)))
+    );
+    const gremSeats = Math.max(
+      1,
+      Math.min(rem - vecSeats - 1, Math.round(rem * (this.staff.unionMood < 55 ? 0.34 : 0.22)))
+    );
+    const opoSeats = 16 - oficialismoSeats - vecSeats - gremSeats;
+
+    const seatMap = {
+      oficialismo: oficialismoSeats,
+      vecinalismo: vecSeats,
+      oposicion_productiva: opoSeats,
+      gremial_ambiental: gremSeats
+    };
+
+    for (const bloc of this.council.blocs) {
+      if (bloc.id in seatMap) {
+        bloc.seats = seatMap[bloc.id];
+      }
+    }
+    this.council.lastElectionMonth = this.monthsElapsed;
+    this.council.nextElectionMonthsLeft = 24;
+
+    const isExecutive = this.monthsElapsed % 48 === 0;
+    const summary = this.council.blocs.map((b) => `${b.name}: ${b.seats}`).join(' · ');
+    this.logEvent(
+      'success',
+      isExecutive ? 'Elecciones Ejecutivas y del HCD (48 meses)' : 'Elecciones Legislativas del HCD (24 meses)',
+      `Renovación de las 16 bancas del Concejo: ${summary}.`
+    );
+    return seatMap;
+  }
+
+  checkAndTriggerDossier() {
+    if (this.isIntervened || this.activeDossier) return null;
+    const nextDossier = DOSSIER_CATALOG.find(
+      (d) => !this.triggeredDossierIds.has(d.id) && this.monthsElapsed >= d.triggerMonth
+    );
+    if (!nextDossier) return null;
+
+    this.triggeredDossierIds.add(nextDossier.id);
+    this.activeDossier = structuredClone(nextDossier);
+    this.logEvent(
+      'warning',
+      `Expediente en Despacho: ${nextDossier.title}`,
+      `${nextDossier.category} · ${nextDossier.actors}`
+    );
+    return this.activeDossier;
+  }
+
+  resolveDossier(optionId) {
+    if (this.isIntervened) {
+      return { ok: false, message: 'El municipio se encuentra intervenido.' };
+    }
+    if (!this.activeDossier) {
+      return { ok: false, message: 'No hay ningún expediente activo para resolver.' };
+    }
+    const dossier = this.activeDossier;
+    const option = dossier.options.find((o) => o.id === optionId);
+    if (!option) {
+      return { ok: false, message: 'Opción de expediente inválida.' };
+    }
+
+    const eff = option.effects || {};
+    if (typeof eff.treasuryDelta === 'number') {
+      this.treasury += eff.treasuryDelta;
+      if (this.treasury < 0) {
+        this.floatingDebt += Math.abs(this.treasury);
+        this.treasury = 0;
+      }
+    }
+    if (typeof eff.riskDelta === 'number') {
+      this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + eff.riskDelta));
+    }
+    if (typeof eff.unionMoodDelta === 'number') {
+      this.staff.unionMood = Math.max(5, Math.min(100, this.staff.unionMood + eff.unionMoodDelta));
+    }
+    if (typeof eff.strikeActive === 'boolean') {
+      this.staff.strikeActive = eff.strikeActive;
+    }
+    if (eff.policyChanges) {
+      for (const [key, val] of Object.entries(eff.policyChanges)) {
+        if (key in this.policies) {
+          this.policies[key] = val;
+        }
+      }
+    }
+    if (eff.nodeEffects) {
+      for (const [nodeId, nEff] of Object.entries(eff.nodeEffects)) {
+        const node = this.getNodeById(nodeId);
+        if (!node || !nEff) continue;
+        if (typeof nEff.employmentDelta === 'number' && typeof node.employment === 'number') {
+          node.employment = Math.max(0, node.employment + nEff.employmentDelta);
+        }
+        if (typeof nEff.satisfactionDelta === 'number' && typeof node.satisfaction === 'number') {
+          node.satisfaction = Math.max(0, Math.min(100, node.satisfaction + nEff.satisfactionDelta));
+        }
+        if (typeof nEff.roadDelta === 'number' && typeof node.roadCondition === 'number') {
+          node.roadCondition = Math.max(0, Math.min(100, node.roadCondition + nEff.roadDelta));
+        }
+        if (typeof nEff.servicesDelta === 'number' && typeof node.servicesLevel === 'number') {
+          node.servicesLevel = Math.max(0, Math.min(100, node.servicesLevel + nEff.servicesDelta));
+        }
+      }
+    }
+    if (eff.neighborEffects) {
+      for (const [nId, nbEff] of Object.entries(eff.neighborEffects)) {
+        const nb = this.getNodeById(nId);
+        if (!nb || !nb.metrics || !nbEff) continue;
+        for (const [k, delta] of Object.entries(nbEff)) {
+          const metricKey = k.endsWith('Delta') ? k.slice(0, -5) : k;
+          if (typeof delta === 'number' && metricKey in nb.metrics) {
+            nb.metrics[metricKey] = Math.max(0, Math.min(100, nb.metrics[metricKey] + delta));
+          }
+        }
+      }
+    }
+    if (eff.blocSupportDeltas) {
+      for (const [blocId, delta] of Object.entries(eff.blocSupportDeltas)) {
+        const bloc = this.council.blocs.find((b) => b.id === blocId);
+        if (bloc) {
+          bloc.support = Math.max(5, Math.min(100, bloc.support + delta));
+        }
+      }
+    }
+
+    this.resolvedDossiers.unshift({
+      id: dossier.id,
+      title: dossier.title,
+      category: dossier.category,
+      optionId: option.id,
+      optionLabel: option.label,
+      month: this.month,
+      year: this.year
+    });
+    this.activeDossier = null;
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+
+    this.logEvent(
+      'info',
+      `Expediente Resuelto: ${dossier.title}`,
+      `Resolución adoptada: ${option.label}`
+    );
+    return { ok: true, dossier, option };
+  }
+
+  logEvent(type, title, text) {
+    this.eventLog.unshift({
+      month: this.month,
+      year: this.year,
+      type,
+      title,
+      text
+    });
+    if (this.eventLog.length > 40) {
+      this.eventLog.pop();
+    }
+  }
+}
+
+
+// --- src/render/spriteAtlas.js ---
+// Atlas de sprites isométricos procedurales pre-renderizados (64x64 px, ancla base en x=32, y=52)
+
+class SpriteAtlas {
+  constructor() {
+    this.size = 64;
+    this.anchorX = 32;
+    this.anchorY = 52;
+    this.cache = new Map();
+
+    if (typeof document !== 'undefined') {
+      this.buildAll();
+    }
+  }
+
+  createSpriteCanvas(drawFn) {
+    const canvas = document.createElement('canvas');
+    canvas.width = this.size;
+    canvas.height = this.size;
+    const ctx = canvas.getContext('2d');
+    drawFn(ctx, this.anchorX, this.anchorY);
+    return canvas;
+  }
+
+  isoBox(ctx, cx, cy, w, h, topC, leftC, rightC, strokeC = 'rgba(15,23,42,0.45)') {
+    const hw = w / 2;
+    const hh = w / 4;
+
+    // Techo
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - h - hh);
+    ctx.lineTo(cx + hw, cy - h);
+    ctx.lineTo(cx, cy - h + hh);
+    ctx.lineTo(cx - hw, cy - h);
+    ctx.closePath();
+    ctx.fillStyle = topC;
+    ctx.fill();
+    if (strokeC) {
+      ctx.strokeStyle = strokeC;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    // Pared izquierda
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, cy - h);
+    ctx.lineTo(cx, cy - h + hh);
+    ctx.lineTo(cx, cy + hh);
+    ctx.lineTo(cx - hw, cy);
+    ctx.closePath();
+    ctx.fillStyle = leftC;
+    ctx.fill();
+    if (strokeC) ctx.stroke();
+
+    // Pared derecha
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - h + hh);
+    ctx.lineTo(cx + hw, cy - h);
+    ctx.lineTo(cx + hw, cy);
+    ctx.lineTo(cx, cy + hh);
+    ctx.closePath();
+    ctx.fillStyle = rightC;
+    ctx.fill();
+    if (strokeC) ctx.stroke();
+  }
+
+  gabledRoof(ctx, cx, cy, w, baseH, ridgeH, leftSlopeC, rightSlopeC) {
+    const hw = w / 2;
+    const hh = w / 4;
+    // Cumbrera alineada de arriba-izquierda a abajo-derecha
+    const r1x = cx - hw * 0.5;
+    const r1y = cy - baseH - hh * 0.5 - ridgeH;
+    const r2x = cx + hw * 0.5;
+    const r2y = cy - baseH + hh * 0.5 - ridgeH;
+
+    // Faldón izquierdo
+    ctx.beginPath();
+    ctx.moveTo(cx - hw, cy - baseH);
+    ctx.lineTo(cx, cy - baseH + hh);
+    ctx.lineTo(r2x, r2y);
+    ctx.lineTo(r1x, r1y);
+    ctx.closePath();
+    ctx.fillStyle = leftSlopeC;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    // Faldón derecho / hastial frontal
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - baseH + hh);
+    ctx.lineTo(cx + hw, cy - baseH);
+    ctx.lineTo(r2x, r2y);
+    ctx.closePath();
+    ctx.fillStyle = rightSlopeC;
+    ctx.fill();
+    ctx.stroke();
+
+    // Faldón trasero derecho
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - baseH - hh);
+    ctx.lineTo(cx + hw, cy - baseH);
+    ctx.lineTo(r2x, r2y);
+    ctx.lineTo(r1x, r1y);
+    ctx.closePath();
+    ctx.fillStyle = rightSlopeC;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  cylinder(ctx, cx, cy, rx, h, topC, bodyLeftC, bodyRightC) {
+    const ry = rx * 0.52;
+    const grad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+    grad.addColorStop(0, bodyLeftC);
+    grad.addColorStop(0.55, bodyLeftC);
+    grad.addColorStop(1, bodyRightC);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+    ctx.lineTo(cx - rx, cy - h);
+    ctx.lineTo(cx + rx, cy - h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - h, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = topC;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+
+  tree(ctx, cx, cy, crownR = 4.5, trunkH = 4, color = '#16a34a') {
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(cx - 1, cy - trunkH, 2, trunkH + 1);
+    ctx.beginPath();
+    ctx.arc(cx, cy - trunkH - crownR * 0.55, crownR, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx - crownR * 0.25, cy - trunkH - crownR * 0.75, crownR * 0.55, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
+  }
+
+  buildAll() {
+    // 1. Planta General Savio (Ternium): 2 altos hornos oscuros + pasarela + nave roja + 2 chimeneas
+    this.cache.set(
+      'ternium_plant',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx + 6, cy + 2, 22, 11, '#ef4444', '#b91c1c', '#7f1d1d');
+        this.cylinder(ctx, cx - 10, cy - 3, 5.5, 22, '#94a3b8', '#475569', '#1e293b');
+        this.cylinder(ctx, cx - 1, cy - 7, 5.5, 25, '#cbd5e1', '#64748b', '#334155');
+        // Pasarela superior
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 12, cy - 22);
+        ctx.lineTo(cx + 2, cy - 28);
+        ctx.stroke();
+        // Dos chimeneas
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(cx + 9, cy - 33, 3.2, 20);
+        ctx.fillRect(cx + 14, cy - 29, 2.8, 17);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx + 9, cy - 33, 3.2, 3);
+      })
+    );
+
+    // 2. Parque Industrial COMIRSA: 2 naves celeste/acero + torre 500 kV
+    this.cache.set(
+      'comirsa_park',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 7, cy - 1, 18, 10, '#cbd5e1', '#64748b', '#475569');
+        this.gabledRoof(ctx, cx - 7, cy - 1, 18, 10, 4, '#38bdf8', '#0284c7');
+        this.isoBox(ctx, cx + 8, cy + 4, 18, 9, '#cbd5e1', '#94a3b8', '#64748b');
+        this.gabledRoof(ctx, cx + 8, cy + 4, 18, 9, 4, '#60a5fa', '#2563eb');
+        // Torre eléctrica 500 kV
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy - 14);
+        ctx.lineTo(cx - 12, cy - 32);
+        ctx.lineTo(cx - 10, cy - 14);
+        ctx.moveTo(cx - 17, cy - 27);
+        ctx.lineTo(cx - 7, cy - 27);
+        ctx.stroke();
+      })
+    );
+
+    // 3. Complejo Portuario Bunge: 4 silos blancos + pasarela + brazo portuario
+    this.cache.set(
+      'bunge_port',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 2, 28, 4, '#38bdf8', '#0284c7', '#0369a1');
+        const silos = [
+          [cx - 9, cy - 2],
+          [cx - 3, cy - 5],
+          [cx + 3, cy - 2],
+          [cx + 9, cy - 5]
+        ];
+        for (const [sx, sy] of silos) {
+          this.cylinder(ctx, sx, sy, 3.8, 19, '#f8fafc', '#e2e8f0', '#94a3b8');
+        }
+        // Pasarela superior + brazo de embarque
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy - 23);
+        ctx.lineTo(cx + 10, cy - 26);
+        ctx.lineTo(cx + 16, cy - 16);
+        ctx.stroke();
+      })
+    );
+
+    // 4. Planta Fiplasto: nave con techo chapa, estiba de troncos y chimenea blanca
+    this.cache.set(
+      'fiplasto_mill',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 3, cy + 1, 22, 11, '#cbd5e1', '#94a3b8', '#64748b');
+        this.gabledRoof(ctx, cx - 3, cy + 1, 22, 11, 5, '#e2e8f0', '#94a3b8');
+        // Estiba de troncos de eucalipto
+        ctx.fillStyle = '#92400e';
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(cx + 9, cy + 2 - i * 2.5, 9, 2);
+        }
+        // Chimenea blanca
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(cx - 10, cy - 30, 3.5, 19);
+      })
+    );
+
+    // 5. Hospital José María Gomendio: edificio blanco en L con cruz roja
+    this.cache.set(
+      'hospital_gomendio',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 4, cy - 1, 20, 12, '#f8fafc', '#e2e8f0', '#cbd5e1');
+        this.isoBox(ctx, cx + 6, cy + 4, 14, 10, '#ffffff', '#e2e8f0', '#cbd5e1');
+        // Cruz roja en techo
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx - 6, cy - 16, 4.5, 1.8);
+        ctx.fillRect(cx - 4.7, cy - 17.5, 1.8, 4.5);
+        // Franja de ingreso ambulancias
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx + 3, cy + 2, 5, 2);
+      })
+    );
+
+    // 6. Frigorífico ArreBeef + ArreBeef Energía (biodigestor domo verde)
+    this.cache.set(
+      'arrebeef_plant',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 5, cy + 1, 22, 11, '#f8fafc', '#cbd5e1', '#94a3b8');
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(cx - 12, cy - 6, 10, 2);
+        // Domo verde del megabiodigestor
+        ctx.beginPath();
+        ctx.arc(cx + 10, cy + 1, 7.5, Math.PI, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx + 10, cy + 1, 7.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#22c55e';
+        ctx.fill();
+      })
+    );
+
+    // 7. Cooperativa Agrícola (ACA) y AFA: 3 silos cónicos plateados + galpón
+    this.cache.set(
+      'cooperativa_silos',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 6, cy + 3, 18, 9, '#22c55e', '#e2e8f0', '#cbd5e1');
+        const positions = [
+          [cx + 6, cy - 2],
+          [cx + 12, cy + 1],
+          [cx + 1, cy - 5]
+        ];
+        for (const [sx, sy] of positions) {
+          this.cylinder(ctx, sx, sy, 3.6, 15, '#e2e8f0', '#cbd5e1', '#64748b');
+        }
+      })
+    );
+
+    // 8. Estación Ferroviaria clásica (ladrillo + techo teja rojo + andén)
+    this.cache.set(
+      'train_station',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 3, 24, 3, '#cbd5e1', '#94a3b8', '#64748b');
+        this.isoBox(ctx, cx, cy, 18, 9, '#f8fafc', '#b45309', '#92400e');
+        this.gabledRoof(ctx, cx, cy, 19, 9, 4.5, '#dc2626', '#991b1b');
+      })
+    );
+
+    // 9. Paraje Rural / Escuela de Campo
+    this.cache.set(
+      'paraje_rural',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 2, cy + 1, 14, 7, '#f8fafc', '#f1f5f9', '#cbd5e1');
+        this.gabledRoof(ctx, cx - 2, cy + 1, 15, 7, 3.5, '#d97706', '#b45309');
+        this.tree(ctx, cx + 9, cy + 2, 4, 4, '#15803d');
+      })
+    );
+
+    // 10. Planta de Sinergia Industrial / Tecnológica
+    this.cache.set(
+      'synergy_plant',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 22, 12, '#22d3ee', '#0891b2', '#0e7490');
+        // Paneles solares en el techo
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(cx - 5, cy - 15, 10, 4);
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(cx - 5, cy - 15, 10, 4);
+      })
+    );
+
+    // 11. Campus Data Center Regional 500 kV
+    this.cache.set(
+      'synergy_datacenter',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 2, cy + 1, 24, 13, '#f8fafc', '#cbd5e1', '#94a3b8');
+        ctx.fillStyle = '#06b6d4';
+        ctx.fillRect(cx - 10, cy - 7, 8, 2.2);
+        ctx.fillRect(cx - 10, cy - 3, 8, 2.2);
+        // Unidades chiller en techo + torre enlace
+        this.isoBox(ctx, cx - 4, cy - 12, 7, 3, '#22d3ee', '#0284c7', '#0369a1');
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, cy - 10);
+        ctx.lineTo(cx + 8, cy - 26);
+        ctx.stroke();
+      })
+    );
+
+    // 12. Construcciones directas del jugador (Opción A)
+    this.cache.set(
+      'zone_residencial',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 5, cy, 11, 7, '#fef3c7', '#fde68a', '#fcd34d');
+        this.gabledRoof(ctx, cx - 5, cy, 12, 7, 3.5, '#ea580c', '#c2410c');
+        this.isoBox(ctx, cx + 6, cy + 3, 11, 8, '#fffbeb', '#fef3c7', '#fde68a');
+        this.gabledRoof(ctx, cx + 6, cy + 3, 12, 8, 3.5, '#dc2626', '#991b1b');
+        this.tree(ctx, cx - 1, cy + 5, 3, 3, '#22c55e');
+      })
+    );
+
+    this.cache.set(
+      'zone_comercial',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 18, 14, '#7dd3fc', '#0284c7', '#0369a1');
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(cx - 6, cy - 10, 5, 2.2);
+        ctx.fillRect(cx - 6, cy - 6, 5, 2.2);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(cx + 1, cy - 13, 6, 2);
+      })
+    );
+
+    this.cache.set(
+      'zone_industrial',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 1, cy + 1, 20, 11, '#fbbf24', '#d97706', '#92400e');
+        this.gabledRoof(ctx, cx - 1, cy + 1, 20, 11, 3.5, '#94a3b8', '#64748b');
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(cx + 6, cy - 23, 2.8, 12);
+      })
+    );
+
+    this.cache.set(
+      'infra_muelle_logistico',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 2, 24, 5, '#38bdf8', '#0284c7', '#0369a1');
+        // Contenedores
+        this.isoBox(ctx, cx - 5, cy - 2, 8, 5, '#ef4444', '#dc2626', '#991b1b');
+        // Grúa pórtico amarilla
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 3, cy - 2);
+        ctx.lineTo(cx + 3, cy - 20);
+        ctx.lineTo(cx + 14, cy - 16);
+        ctx.stroke();
+      })
+    );
+
+    this.cache.set(
+      'srv_caps_escuela',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 18, 10, '#f8fafc', '#e2e8f0', '#cbd5e1');
+        this.gabledRoof(ctx, cx, cy + 1, 19, 10, 3, '#ef4444', '#b91c1c');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 2, cy - 14, 4, 1.6);
+      })
+    );
+
+    this.cache.set(
+      'srv_reserva_parque',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.tree(ctx, cx - 7, cy, 4.2, 4, '#22c55e');
+        this.tree(ctx, cx + 6, cy + 1, 4.6, 5, '#16a34a');
+        this.tree(ctx, cx, cy + 4, 4.0, 4, '#15803d');
+        this.tree(ctx, cx - 1, cy - 3, 3.8, 4, '#4ade80');
+        this.tree(ctx, cx + 7, cy - 3, 3.6, 3.5, '#166534');
+      })
+    );
+
+    // 13. Manzanas urbanas base (3 variantes)
+    this.cache.set(
+      'urban_0',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 4, cy, 10, 7, '#e2e8f0', '#cbd5e1', '#94a3b8');
+        this.gabledRoof(ctx, cx - 4, cy, 11, 7, 2.8, '#b45309', '#92400e');
+        this.isoBox(ctx, cx + 5, cy + 3, 9, 10, '#cbd5e1', '#94a3b8', '#64748b');
+      })
+    );
+    this.cache.set(
+      'urban_1',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 13, 12, '#f1f5f9', '#94a3b8', '#64748b');
+        this.tree(ctx, cx - 7, cy + 3, 3.2, 3, '#16a34a');
+      })
+    );
+    this.cache.set(
+      'urban_2',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 3, cy + 1, 11, 6, '#fef3c7', '#e2e8f0', '#94a3b8');
+        this.gabledRoof(ctx, cx - 3, cy + 1, 12, 6, 3, '#dc2626', '#991b1b');
+        this.tree(ctx, cx + 6, cy + 2, 3.5, 3, '#22c55e');
+      })
+    );
+  }
+
+  getSprite(key) {
+    if (!key) return null;
+    return this.cache.get(key) || null;
+  }
+
+  resolveCellSpriteKey(cell) {
+    if (cell.synergyId) {
+      return cell.synergyId === 'syn_datacenter_500kv'
+        ? 'synergy_datacenter'
+        : 'synergy_plant';
+    }
+    if (cell.playerBuilt && cell.playerToolId) {
+      return cell.playerToolId;
+    }
+    if (cell.building) {
+      const b = cell.building;
+      if (b.includes('Ternium')) return 'ternium_plant';
+      if (b.includes('COMIRSA')) return 'comirsa_park';
+      if (b.includes('Bunge')) return 'bunge_port';
+      if (b.includes('Fiplasto')) return 'fiplasto_mill';
+      if (b.includes('Hospital')) return 'hospital_gomendio';
+      if (b.includes('ArreBeef')) return 'arrebeef_plant';
+      if (b.includes('Cooperativa')) return 'cooperativa_silos';
+      if (b.includes('Estación')) return 'train_station';
+      if (cell.nodeKind === 'paraje') return 'paraje_rural';
+    }
+    if (cell.nodeKind === 'localidad') {
+      const idx = (cell.x * 3 + cell.y * 5) % 3;
+      return `urban_${idx}`;
+    }
+    return null;
+  }
+}
+
+
+// --- src/render/isometricRenderer.js ---
+
+
+class IsometricRenderer {
+  constructor(canvas, simulation, onSelectNode, onCellAction = null, onCancelTool = null) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.sim = simulation;
+    this.onSelectNode = onSelectNode;
+    this.onCellAction = onCellAction;
+    this.onCancelTool = onCancelTool;
+    this.spriteAtlas = new SpriteAtlas();
+
+    // Dimensiones base de celda isométrica ajustadas para grilla 56x56 (3.136 celdas)
+    this.tileW = 24;
+    this.tileH = 12;
+    this.elevationScale = 6;
+
+    // Cámara (pan y zoom)
+    this.camera = {
+      x: 0,
+      y: 55,
+      zoom: 1.05
+    };
+
+    this.hoveredCell = null;
+    this.selectedNodeId = 'ramallo';
+    this.overlayMode = 'territorio'; // 'territorio' | 'sinergias' | 'vial_ambiental'
+    this.trafficMode = 'etiquetas'; // 'etiquetas' | 'iconos' | 'oculto'
+    this.labelMode = 'compactas'; // 'compactas' | 'hover' | 'ocultas'
+    this.weatherEffectsEnabled = true;
+    this.activeTool = 'inspect';
+    this.pendingSynergyId = null;
+
+    // Flujos animados que siguen polilíneas exactas sobre rutas, vías y río
+    this.particles = this.initFlowParticles();
+    this.initAtmosphereParticles();
+    this.animTime = 0;
+
+    this.isDragging = false;
+    this.dragStart = { x: 0, y: 0 };
+    this.pointerMoved = false;
+
+    this.bindEvents();
+    this.resize();
+  }
+
+  initAtmosphereParticles() {
+    this.rainDrops = Array.from({ length: 75 }, (_, i) => ({
+      x: ((i * 137) % 1000) / 1000,
+      y: ((i * 293) % 1000) / 1000,
+      speed: 0.014 + (i % 5) * 0.003,
+      len: 12 + (i % 4) * 4,
+      alpha: 0.25 + (i % 3) * 0.1
+    }));
+
+    this.smokeBanks = Array.from({ length: 9 }, (_, i) => ({
+      x: ((i * 197) % 1000) / 1000,
+      y: 0.12 + ((i * 173) % 70) / 100,
+      r: 75 + (i % 4) * 28,
+      speed: 0.00045 + (i % 3) * 0.00018,
+      alpha: 0.11 + (i % 3) * 0.03
+    }));
+
+    this.chimneySmoke = Array.from({ length: 18 }, (_, i) => ({
+      phase: (i * 0.17) % 1,
+      speed: 0.006 + (i % 3) * 0.002,
+      slot: i % 3
+    }));
+  }
+
+  setActiveTool(toolId, synergyId = null) {
+    this.activeTool = toolId || 'inspect';
+    this.pendingSynergyId = synergyId;
+    this.canvas.style.cursor = this.activeTool === 'inspect' ? 'grab' : 'crosshair';
+  }
+
+  initFlowParticles() {
+    return FLOW_ROUTES.map((route) => {
+      const segments = [];
+      let totalLength = 0;
+      for (let i = 0; i < route.waypoints.length - 1; i++) {
+        const a = route.waypoints[i];
+        const b = route.waypoints[i + 1];
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        segments.push({ a, b, len, startDist: totalLength });
+        totalLength += len;
+      }
+      return {
+        ...route,
+        t: route.startT || 0,
+        segments,
+        totalLength
+      };
+    });
+  }
+
+  samplePolyline(particle, t) {
+    const targetDist = t * particle.totalLength;
+    for (const seg of particle.segments) {
+      if (targetDist <= seg.startDist + seg.len || seg === particle.segments[particle.segments.length - 1]) {
+        const localT = seg.len > 0 ? Math.max(0, Math.min(1, (targetDist - seg.startDist) / seg.len)) : 0;
+        return {
+          x: seg.a.x + (seg.b.x - seg.a.x) * localT,
+          y: seg.a.y + (seg.b.y - seg.a.y) * localT,
+          dx: seg.b.x - seg.a.x,
+          dy: seg.b.y - seg.a.y
+        };
+      }
+    }
+    const last = particle.waypoints[particle.waypoints.length - 1];
+    return { x: last.x, y: last.y, dx: 1, dy: 0 };
+  }
+
+  bindEvents() {
+    window.addEventListener('resize', () => this.resize());
+    if (typeof ResizeObserver !== 'undefined' && this.canvas.parentElement) {
+      this._resizeObserver = new ResizeObserver(() => {
+        this.resize();
+      });
+      this._resizeObserver.observe(this.canvas.parentElement);
+    }
+
+    this.canvas.addEventListener('mousedown', (e) => {
+      this.isDragging = true;
+      this.pointerMoved = false;
+      this.dragStart = { x: e.clientX - this.camera.x, y: e.clientY - this.camera.y };
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.isDragging = false;
+    });
+
+    this.canvas.addEventListener('mousemove', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (this.isDragging) {
+        const dx = e.clientX - this.dragStart.x - this.camera.x;
+        const dy = e.clientY - this.dragStart.y - this.camera.y;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          this.pointerMoved = true;
+        }
+        this.camera.x = e.clientX - this.dragStart.x;
+        this.camera.y = e.clientY - this.dragStart.y;
+        return;
+      }
+
+      this.hoveredCell = this.screenToGrid(mx, my);
+    });
+
+    this.canvas.addEventListener('click', (e) => {
+      if (this.pointerMoved) return;
+      const rect = this.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const cell = this.screenToGrid(mx, my);
+      if (!cell) return;
+
+      if (this.activeTool !== 'inspect') {
+        if (this.onCellAction) {
+          this.onCellAction(cell, this.activeTool, this.pendingSynergyId);
+        }
+        return;
+      }
+
+      if (cell.nodeId) {
+        this.selectedNodeId = cell.nodeId;
+        if (this.onSelectNode) this.onSelectNode(cell.nodeId, cell);
+      } else {
+        // Buscar el nodo más cercano si hizo clic cerca de una etiqueta
+        const nearest = this.findNearestNode(cell.x, cell.y);
+        if (nearest && nearest.dist <= 4.0) {
+          this.selectedNodeId = nearest.id;
+          if (this.onSelectNode) this.onSelectNode(nearest.id, cell);
+        }
+      }
+    });
+
+    this.canvas.addEventListener('contextmenu', (e) => {
+      if (this.activeTool !== 'inspect') {
+        e.preventDefault();
+        this.setActiveTool('inspect', null);
+        if (this.onCancelTool) this.onCancelTool();
+      }
+    });
+
+    this.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        this.setZoom(this.camera.zoom * factor);
+      },
+      { passive: false }
+    );
+  }
+
+  setZoom(newZoom) {
+    this.camera.zoom = Math.max(0.55, Math.min(2.8, newZoom));
+  }
+
+  centerCamera() {
+    if (!this.canvas.width || !this.canvas.height) return;
+    const mapW = GRID_SIZE * this.tileW;
+    const mapH = GRID_SIZE * this.tileH;
+    const fitZoom = Math.min(
+      (this.canvas.width * 0.94) / mapW,
+      (this.canvas.height * 0.94) / mapH
+    );
+    this.camera.zoom = Math.max(0.55, Math.min(2.8, fitZoom));
+    this.camera.x = this.canvas.width * 0.5;
+    const renderedH = mapH * this.camera.zoom;
+    this.camera.y = Math.max(18, (this.canvas.height - renderedH) * 0.5);
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    this.canvas.width = parent.clientWidth;
+    this.canvas.height = parent.clientHeight;
+    if (this.camera.x === 0) {
+      this.centerCamera();
+    }
+  }
+
+  gridToScreen(gx, gy, elevation = 0) {
+    const tw = this.tileW * this.camera.zoom;
+    const th = this.tileH * this.camera.zoom;
+    const elev = elevation * this.elevationScale * this.camera.zoom;
+
+    const sx = this.camera.x + (gx - gy) * (tw / 2);
+    const sy = this.camera.y + (gx + gy) * (th / 2) - elev;
+    return { x: sx, y: sy };
+  }
+
+  // Inversión algebraica O(1) con búsqueda de radio 3 para 3.136 celdas
+  screenToGrid(sx, sy) {
+    const tw = this.tileW * this.camera.zoom;
+    const th = this.tileH * this.camera.zoom;
+    const dx = (sx - this.camera.x) / (tw / 2);
+    const dy = (sy - this.camera.y - 6 * this.camera.zoom) / (th / 2);
+
+    const approxX = Math.round((dx + dy) / 2);
+    const approxY = Math.round((dy - dx) / 2);
+
+    let bestCell = null;
+    let bestDist = Infinity;
+    const threshold = 16 * this.camera.zoom;
+
+    const minX = Math.max(0, approxX - 3);
+    const maxX = Math.min(GRID_SIZE - 1, approxX + 3);
+    const minY = Math.max(0, approxY - 3);
+    const maxY = Math.min(GRID_SIZE - 1, approxY + 3);
+
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const cell = this.sim.grid[y][x];
+        const pt = this.gridToScreen(x, y, cell.elevation);
+        const dist = Math.hypot(sx - pt.x, sy - (pt.y + 6 * this.camera.zoom));
+        if (dist < threshold && dist < bestDist) {
+          bestDist = dist;
+          bestCell = cell;
+        }
+      }
+    }
+    return bestCell;
+  }
+
+  findNearestNode(gx, gy) {
+    const allNodes = [
+      ...this.sim.localities,
+      ...this.sim.parajes,
+      ...this.sim.neighbors
+    ];
+    let best = null;
+    let bestDist = Infinity;
+    for (const n of allNodes) {
+      const d = Math.hypot(gx - n.coords.x, gy - n.coords.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { id: n.id, dist: d };
+      }
+    }
+    return best;
+  }
+
+  getTilePalette(cell) {
+    if (this.overlayMode === 'vial_ambiental') {
+      if (cell.type === TILE_TYPES.WETLAND) {
+        return { top: '#10b981', left: '#059669', right: '#047857' };
+      }
+      if (cell.road) {
+        return { top: '#f59e0b', left: '#d97706', right: '#b45309' };
+      }
+    }
+
+    switch (cell.type) {
+      case TILE_TYPES.RIVER:
+        return { top: '#1d4ed8', left: '#1e40af', right: '#1e3a8a' };
+      case TILE_TYPES.ISLAND:
+        return { top: '#15803d', left: '#166534', right: '#14532d' };
+      case TILE_TYPES.CREEK:
+        return { top: '#0284c7', left: '#0369a1', right: '#075985' };
+      case TILE_TYPES.WETLAND:
+        return { top: '#0d9488', left: '#0f766e', right: '#115e59' };
+      case TILE_TYPES.BARRANCA:
+        return { top: '#65a30d', left: '#854d0e', right: '#713f12' };
+      case TILE_TYPES.URBAN:
+        return { top: '#64748b', left: '#475569', right: '#334155' };
+      case TILE_TYPES.INDUSTRIAL:
+        return { top: '#dc2626', left: '#991b1b', right: '#7f1d1d' };
+      case TILE_TYPES.PORT:
+        return { top: '#0ea5e9', left: '#0284c7', right: '#0369a1' };
+      case TILE_TYPES.NEIGHBOR_LAND:
+        return { top: '#3f6212', left: '#365314', right: '#1a2e05' };
+      case TILE_TYPES.PAMPA:
+      default: {
+        const season = this.sim.weather ? this.sim.weather.season : 'Verano';
+        const isEven = (cell.x + cell.y) % 2 === 0;
+        if (season === 'Otoño') {
+          return isEven
+            ? { top: '#6b7f1e', left: '#4d5b13', right: '#3f4b0f' }
+            : { top: '#848b24', left: '#4d5b13', right: '#3f4b0f' };
+        }
+        if (season === 'Invierno') {
+          return isEven
+            ? { top: '#3f6820', left: '#2f4d18', right: '#253f12' }
+            : { top: '#497426', left: '#2f4d18', right: '#253f12' };
+        }
+        if (season === 'Primavera') {
+          return isEven
+            ? { top: '#4f8a18', left: '#396610', right: '#2c500b' }
+            : { top: '#5d9e1f', left: '#396610', right: '#2c500b' };
+        }
+        return isEven
+          ? { top: '#4d7c0f', left: '#3f6212', right: '#365314' }
+          : { top: '#5c8f16', left: '#3f6212', right: '#365314' };
+      }
+    }
+  }
+
+  drawIsometricTile(cell) {
+    const ctx = this.ctx;
+    const tw = this.tileW * this.camera.zoom;
+    const th = this.tileH * this.camera.zoom;
+    const depth = (cell.elevation * this.elevationScale + 3) * this.camera.zoom;
+    const center = this.gridToScreen(cell.x, cell.y, cell.elevation);
+
+    const palette = this.getTilePalette(cell);
+
+    const pTop = { x: center.x, y: center.y };
+    const pRight = { x: center.x + tw / 2, y: center.y + th / 2 };
+    const pBottom = { x: center.x, y: center.y + th };
+    const pLeft = { x: center.x - tw / 2, y: center.y + th / 2 };
+
+    // Cara superior del diamante
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pRight.x, pRight.y);
+    ctx.lineTo(pBottom.x, pBottom.y);
+    ctx.lineTo(pLeft.x, pLeft.y);
+    ctx.closePath();
+    ctx.fillStyle = palette.top;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.2)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+
+    // Cara lateral izquierda
+    ctx.beginPath();
+    ctx.moveTo(pLeft.x, pLeft.y);
+    ctx.lineTo(pBottom.x, pBottom.y);
+    ctx.lineTo(pBottom.x, pBottom.y + depth);
+    ctx.lineTo(pLeft.x, pLeft.y + depth);
+    ctx.closePath();
+    ctx.fillStyle = palette.left;
+    ctx.fill();
+
+    // Cara lateral derecha
+    ctx.beginPath();
+    ctx.moveTo(pBottom.x, pBottom.y);
+    ctx.lineTo(pRight.x, pRight.y);
+    ctx.lineTo(pRight.x, pRight.y + depth);
+    ctx.lineTo(pBottom.x, pBottom.y + depth);
+    ctx.closePath();
+    ctx.fillStyle = palette.right;
+    ctx.fill();
+
+    // Brillo animado del Paraná y bancos de arena en bajante
+    if (cell.type === TILE_TYPES.RIVER) {
+      const waveAlpha = 0.08 + 0.09 * Math.sin(this.animTime * 2 + cell.x * 0.7 + cell.y * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x + tw * 0.25, pLeft.y);
+      ctx.lineTo(pRight.x - tw * 0.25, pRight.y);
+      ctx.strokeStyle = `rgba(186, 230, 253, ${waveAlpha.toFixed(2)})`;
+      ctx.lineWidth = 1.2 * this.camera.zoom;
+      ctx.stroke();
+
+      if (
+        this.sim.weather &&
+        this.sim.weather.id === 'bajante_parana' &&
+        (cell.x + cell.y) % 4 === 0
+      ) {
+        ctx.beginPath();
+        ctx.ellipse(
+          center.x,
+          center.y + th * 0.55,
+          tw * 0.16,
+          th * 0.16,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = '#d6b272';
+        ctx.fill();
+      }
+    }
+
+    // Surcos agrícolas sutiles en pampa libre cuando hay zoom
+    if (
+      cell.type === TILE_TYPES.PAMPA &&
+      this.camera.zoom >= 0.85 &&
+      !cell.building &&
+      !cell.playerBuilt &&
+      !cell.road &&
+      !cell.rail &&
+      (cell.x + cell.y) % 3 === 0
+    ) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 0.8 * this.camera.zoom;
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x + tw * 0.28, pLeft.y - th * 0.08);
+      ctx.lineTo(pRight.x - tw * 0.28, pRight.y + th * 0.08);
+      ctx.moveTo(pLeft.x + tw * 0.34, pLeft.y + th * 0.06);
+      ctx.lineTo(pRight.x - tw * 0.22, pRight.y + th * 0.22);
+      ctx.stroke();
+    }
+
+    // Vegetación ribereña en Islas de las Lechiguanas y humedal El Tonelero
+    if (
+      (cell.type === TILE_TYPES.ISLAND || cell.type === TILE_TYPES.WETLAND) &&
+      !cell.building &&
+      !cell.playerBuilt &&
+      (cell.x * 7 + cell.y * 11) % 3 === 0
+    ) {
+      const z = this.camera.zoom;
+      ctx.fillStyle = cell.type === TILE_TYPES.WETLAND ? '#0f766e' : '#166534';
+      ctx.beginPath();
+      ctx.arc(center.x - 2 * z, center.y + th * 0.35, 2.3 * z, 0, Math.PI * 2);
+      ctx.arc(center.x + 2.2 * z, center.y + th * 0.48, 1.9 * z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Arroyo Las Hermanas (interior)
+    if (cell.creek && cell.type !== TILE_TYPES.CREEK) {
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y + th * 0.25);
+      ctx.lineTo(pBottom.x, pBottom.y - th * 0.25);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2 * this.camera.zoom;
+      ctx.stroke();
+    }
+
+    // Límite catastral (Arroyo Ramallo / Pergamino / Recto El Paraíso–Gobernador Castro)
+    if (cell.borderLine) {
+      ctx.save();
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x, pLeft.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6 * this.camera.zoom;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Dibujar Rutas (RN 9, RP 51 y Caminos/Puentes del jugador)
+    if (cell.road) {
+      const isRN9 = cell.road.includes('RN 9');
+      const isPlayerBridge = cell.playerRoad && cell.type === TILE_TYPES.CREEK;
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x + tw * 0.18, pLeft.y - th * 0.12);
+      ctx.lineTo(pRight.x - tw * 0.18, pRight.y + th * 0.12);
+      ctx.strokeStyle = isRN9 ? '#fbbf24' : isPlayerBridge ? '#f59e0b' : '#e2e8f0';
+      ctx.lineWidth = (isRN9 ? 3.2 : isPlayerBridge ? 3.4 : 2.1) * this.camera.zoom;
+      ctx.stroke();
+
+      if (isPlayerBridge) {
+        // Barandas de puente municipal sobre arroyo
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x + tw * 0.18, pLeft.y - th * 0.12 - 2.4 * this.camera.zoom);
+        ctx.lineTo(pRight.x - tw * 0.18, pRight.y + th * 0.12 - 2.4 * this.camera.zoom);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.1 * this.camera.zoom;
+        ctx.stroke();
+      }
+    }
+
+    // Dibujar Vías Férreas (Mitre y Belgrano)
+    if (cell.rail) {
+      const isBelgrano = cell.rail.includes('Belgrano');
+      ctx.save();
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.beginPath();
+      ctx.moveTo(pLeft.x + tw * 0.22, pLeft.y);
+      ctx.lineTo(pRight.x - tw * 0.22, pRight.y);
+      ctx.strokeStyle = isBelgrano ? '#fb923c' : '#cbd5e1';
+      ctx.lineWidth = 1.8 * this.camera.zoom;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Resaltar nodo seleccionado o celda bajo el cursor
+    if (cell.nodeId && cell.nodeId === this.selectedNodeId) {
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    if (
+      this.hoveredCell &&
+      this.hoveredCell.x === cell.x &&
+      this.hoveredCell.y === cell.y
+    ) {
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.fill();
+    }
+
+    // Dibujar edificios 3D isométricos sobre la celda
+    if (cell.playerBuilt || cell.building || cell.type === TILE_TYPES.URBAN) {
+      this.drawBuildingOnCell(cell, center);
+    }
+  }
+
+  drawBuildingOnCell(cell, center) {
+    const ctx = this.ctx;
+    const z = this.camera.zoom;
+    const th = this.tileH * z;
+
+    const spriteKey = this.spriteAtlas.resolveCellSpriteKey(cell);
+    const sprite = this.spriteAtlas.getSprite(spriteKey);
+    if (sprite) {
+      const drawSize = 40 * z;
+      const anchorY = center.y + th * 0.85;
+      const sx = center.x - drawSize / 2;
+      const sy = anchorY - (this.spriteAtlas.anchorY / this.spriteAtlas.size) * drawSize;
+      ctx.drawImage(sprite, sx, sy, drawSize, drawSize);
+      return;
+    }
+
+    // Respaldo geométrico si no hay sprite cargado
+    const bx = center.x;
+    const by = center.y + 4 * z;
+    if (cell.synergyId) {
+      this.drawIsoBox(bx, by, 10 * z, 14 * z, '#06b6d4', '#0891b2', '#0e7490');
+    } else if (cell.type === TILE_TYPES.INDUSTRIAL) {
+      this.drawIsoBox(bx, by, 12 * z, 16 * z, '#f87171', '#dc2626', '#991b1b');
+    } else if (cell.type === TILE_TYPES.PORT) {
+      this.drawIsoBox(bx, by, 10 * z, 15 * z, '#38bdf8', '#0284c7', '#0369a1');
+    } else if (cell.nodeKind === 'localidad') {
+      const h = ((cell.x * 7 + cell.y * 13) % 6) + 6;
+      this.drawIsoBox(bx, by, 9 * z, h * z, '#e2e8f0', '#94a3b8', '#64748b');
+    } else if (cell.nodeKind === 'paraje') {
+      this.drawIsoBox(bx, by, 7 * z, 7 * z, '#fef08a', '#ca8a04', '#a16207');
+    }
+  }
+
+  drawIsoBox(x, y, width, height, topColor, leftColor, rightColor) {
+    const ctx = this.ctx;
+    const hw = width / 2;
+    const hh = width / 4;
+
+    // Techo
+    ctx.beginPath();
+    ctx.moveTo(x, y - height - hh);
+    ctx.lineTo(x + hw, y - height);
+    ctx.lineTo(x, y - height + hh);
+    ctx.lineTo(x - hw, y - height);
+    ctx.closePath();
+    ctx.fillStyle = topColor;
+    ctx.fill();
+
+    // Pared izquierda
+    ctx.beginPath();
+    ctx.moveTo(x - hw, y - height);
+    ctx.lineTo(x, y - height + hh);
+    ctx.lineTo(x, y + hh);
+    ctx.lineTo(x - hw, y);
+    ctx.closePath();
+    ctx.fillStyle = leftColor;
+    ctx.fill();
+
+    // Pared derecha
+    ctx.beginPath();
+    ctx.moveTo(x, y - height + hh);
+    ctx.lineTo(x + hw, y - height);
+    ctx.lineTo(x + hw, y);
+    ctx.lineTo(x, y + hh);
+    ctx.closePath();
+    ctx.fillStyle = rightColor;
+    ctx.fill();
+  }
+
+  drawSynergyArcs() {
+    const ctx = this.ctx;
+    const projectsToShow =
+      this.overlayMode === 'sinergias'
+        ? this.sim.synergyProjects
+        : this.sim.synergyProjects.filter((s) => s.active);
+
+    for (const proj of projectsToShow) {
+      const fromPt = this.gridToScreen(proj.fromCoords.x, proj.fromCoords.y, 1.5);
+      const toPt = this.gridToScreen(proj.toCoords.x, proj.toCoords.y, 1.5);
+      const midX = (fromPt.x + toPt.x) / 2;
+      const midY = Math.min(fromPt.y, toPt.y) - 42 * this.camera.zoom;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(fromPt.x, fromPt.y);
+      ctx.quadraticCurveTo(midX, midY, toPt.x, toPt.y);
+
+      if (proj.active) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.6 * this.camera.zoom;
+        ctx.setLineDash([8, 4]);
+        ctx.lineDashOffset = -this.animTime * 25;
+      } else {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.4 * this.camera.zoom;
+        ctx.setLineDash([4, 4]);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  drawVehicleGlyph(pt, angle, kind, z) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(angle);
+
+    if (kind === 'ship') {
+      // Estela de agua
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.lineWidth = 1.4 * z;
+      ctx.beginPath();
+      ctx.moveTo(-16 * z, -2 * z);
+      ctx.lineTo(-7 * z, 0);
+      ctx.lineTo(-16 * z, 2 * z);
+      ctx.stroke();
+
+      // Casco de buque Panamax con proa puntiaguda
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(9 * z, 0);
+      ctx.lineTo(4 * z, -3.5 * z);
+      ctx.lineTo(-8 * z, -3.5 * z);
+      ctx.lineTo(-8 * z, 3.5 * z);
+      ctx.lineTo(4 * z, 3.5 * z);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-5 * z, -2 * z, 4 * z, 4 * z);
+    } else if (kind === 'barge') {
+      ctx.fillStyle = '#84cc16';
+      ctx.fillRect(-6 * z, -3 * z, 12 * z, 6 * z);
+      ctx.strokeStyle = '#365314';
+      ctx.lineWidth = 1 * z;
+      ctx.strokeRect(-6 * z, -3 * z, 12 * z, 6 * z);
+    } else if (kind.startsWith('train')) {
+      const carColor = kind === 'train_belgrano' ? '#fb923c' : '#38bdf8';
+      // Dos vagones + locomotora
+      ctx.fillStyle = carColor;
+      ctx.fillRect(-13 * z, -2.5 * z, 6 * z, 5 * z);
+      ctx.fillRect(-6 * z, -2.5 * z, 6 * z, 5 * z);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(1 * z, -2.8 * z, 6 * z, 5.6 * z);
+    } else if (kind === 'bus') {
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(-6 * z, -2.6 * z, 12 * z, 5.2 * z);
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(2 * z, -1.8 * z, 3 * z, 3.6 * z);
+    } else {
+      // Camión con acoplado (cereal / ArreBeef / RN9)
+      const trailerColor =
+        kind === 'truck_beef' ? '#e2e8f0' : kind === 'truck_rn9' ? '#f59e0b' : '#fde047';
+      ctx.fillStyle = trailerColor;
+      ctx.fillRect(-8 * z, -2.4 * z, 9 * z, 4.8 * z);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(1.5 * z, -2.2 * z, 4 * z, 4.4 * z);
+    }
+
+    ctx.restore();
+  }
+
+  drawFlowParticles() {
+    if (this.trafficMode === 'oculto') return;
+
+    const ctx = this.ctx;
+    const z = this.camera.zoom;
+
+    for (const p of this.particles) {
+      p.t = (p.t + p.speed) % 1;
+      const sample = this.samplePolyline(p, p.t);
+      const elev = p.kind === 'ship' || p.kind === 'barge' ? 0.1 : 1.2;
+      const pt = this.gridToScreen(sample.x, sample.y, elev);
+      const nextPt = this.gridToScreen(
+        sample.x + sample.dx * 0.05,
+        sample.y + sample.dy * 0.05,
+        elev
+      );
+      const angle = Math.atan2(nextPt.y - pt.y, nextPt.x - pt.x);
+
+      this.drawVehicleGlyph(pt, angle, p.kind, z);
+
+      if (this.trafficMode === 'etiquetas') {
+        const icon =
+          p.kind === 'ship'
+            ? '🚢'
+            : p.kind === 'barge'
+              ? '⛴️'
+              : p.kind.startsWith('train')
+                ? '🚂'
+                : p.kind === 'bus'
+                  ? '🚌'
+                  : '🚛';
+        const tag = `${icon} ${p.label}`;
+        const fontSize = Math.max(9, Math.round(9.5 * z));
+        ctx.save();
+        ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+        const w = ctx.measureText(tag).width + 10 * z;
+        const h = 15 * z;
+        const lx = pt.x - w / 2;
+        const ly = pt.y - 18 * z;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, w, h, 4 * z);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, pt.x, ly + h / 2);
+        ctx.restore();
+      }
+    }
+  }
+
+  drawNodeLabels() {
+    if (this.labelMode === 'ocultas') return;
+
+    const ctx = this.ctx;
+
+    const offsets = {
+      villa_gral_savio: { dx: -82, dy: 14 },
+      ramallo: { dx: 54, dy: -30 },
+      villa_ramallo: { dx: -66, dy: 24 },
+      perez_millan: { dx: 68, dy: 12 },
+      el_paraiso: { dx: -52, dy: -20 },
+      las_bahamas: { dx: 46, dy: 16 },
+      el_tonelero: { dx: 44, dy: -22 },
+      paraje_zino: { dx: -44, dy: 18 },
+      paraje_mutti: { dx: -42, dy: 18 },
+      costa_brava: { dx: 46, dy: 16 }
+    };
+
+    const neighborShortNames = {
+      san_nicolas: '⇄ San Nicolás',
+      pergamino_arrecifes: '⇄ Pergamino / Arrecifes',
+      san_pedro: '⇄ San Pedro',
+      entre_rios: '⇄ Entre Ríos (Islas)',
+      hidrovia_mundo: '⇄ Hidrovía / Mundo'
+    };
+
+    const allNodes = [
+      ...this.sim.localities.map((n) => ({ ...n, badgeBg: n.color, isMain: true })),
+      ...this.sim.parajes.map((n) => ({ ...n, badgeBg: '#94a3b8', isMain: false })),
+      ...this.sim.neighbors.map((n) => ({
+        ...n,
+        badgeBg: '#64748b',
+        isMain: false,
+        isNeighbor: true
+      }))
+    ];
+
+    for (const node of allNodes) {
+      const isSelected = node.id === this.selectedNodeId;
+      const isHovered = this.hoveredCell && this.hoveredCell.nodeId === node.id;
+      if (this.labelMode === 'hover' && !isSelected && !isHovered) {
+        continue;
+      }
+
+      const cell = this.sim.grid[node.coords.y][node.coords.x];
+      const pt = this.gridToScreen(node.coords.x, node.coords.y, cell.elevation + 1.4);
+
+      const fontSize = node.isMain ? 10.5 : 9.5;
+      ctx.font = `${node.isMain || isSelected ? '700' : '600'} ${fontSize}px Inter, system-ui, sans-serif`;
+      const text = node.isNeighbor
+        ? neighborShortNames[node.id] || `⇄ ${node.name}`
+        : node.name;
+      const textW = ctx.measureText(text).width;
+      const padX = 6;
+      const dotSpace = node.isNeighbor ? 0 : 10;
+      const boxW = textW + padX * 2 + dotSpace;
+      const boxH = node.isMain ? 18 : 15;
+
+      const offset = offsets[node.id] || { dx: 0, dy: 0 };
+      const rawLx = pt.x + offset.dx - boxW / 2;
+      const rawLy = pt.y + offset.dy - boxH / 2;
+      const lx = Math.max(8, Math.min(this.canvas.width - boxW - 8, rawLx));
+      const ly = Math.max(42, Math.min(this.canvas.height - 65 - boxH, rawLy));
+
+      ctx.save();
+
+      // Línea guía fina desde el ancla del nodo hacia el borde más cercano de la etiqueta
+      if (!node.isNeighbor && (offset.dx !== 0 || offset.dy !== 0)) {
+        const edgeX = Math.max(lx, Math.min(lx + boxW, pt.x));
+        const edgeY = Math.max(ly, Math.min(ly + boxH, pt.y));
+        ctx.strokeStyle = isSelected ? 'rgba(125, 211, 252, 0.85)' : 'rgba(226, 232, 240, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(edgeX, edgeY);
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? '#38bdf8' : node.badgeBg;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isSelected ? 'rgba(2, 132, 199, 0.9)' : 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = isSelected ? '#7dd3fc' : 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = isSelected ? 1.5 : 0.9;
+
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, boxW, boxH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      if (!node.isNeighbor) {
+        ctx.fillStyle = node.badgeBg;
+        ctx.beginPath();
+        ctx.arc(lx + padX + 3, ly + boxH / 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, lx + padX + dotSpace, ly + boxH / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
+  drawPlacementPreview() {
+    if (this.activeTool === 'inspect' || !this.hoveredCell) return;
+
+    const cell = this.hoveredCell;
+    const check = this.sim.canBuildAt(this.activeTool, cell.x, cell.y, this.pendingSynergyId);
+    const ctx = this.ctx;
+    const z = this.camera.zoom;
+    const tw = this.tileW * z;
+    const th = this.tileH * z;
+    const center = this.gridToScreen(cell.x, cell.y, cell.elevation);
+
+    const pTop = { x: center.x, y: center.y };
+    const pRight = { x: center.x + tw / 2, y: center.y + th / 2 };
+    const pBottom = { x: center.x, y: center.y + th };
+    const pLeft = { x: center.x - tw / 2, y: center.y + th / 2 };
+
+    const hasWarnings = check.valid && check.warnings.length > 0;
+    const fillColor = !check.valid
+      ? 'rgba(239, 68, 68, 0.5)'
+      : hasWarnings
+        ? 'rgba(245, 158, 11, 0.5)'
+        : 'rgba(34, 197, 94, 0.45)';
+    const strokeColor = !check.valid ? '#f87171' : hasWarnings ? '#fbbf24' : '#4ade80';
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pRight.x, pRight.y);
+    ctx.lineTo(pBottom.x, pBottom.y);
+    ctx.lineTo(pLeft.x, pLeft.y);
+    ctx.closePath();
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Píldora flotante con costo / validación
+    let pillText = '';
+    if (!check.valid) {
+      pillText = `✕ ${check.reason}`;
+    } else if (this.activeTool === 'tool_demolish') {
+      pillText = `🚜 Demoler (neto +30% - $20M)`;
+    } else if (hasWarnings) {
+      pillText = `⚠️ $${check.effectiveCost} M · ${check.warnings[0]}`;
+    } else {
+      const bonusNote = check.bonuses.length > 0 ? ` · ${check.bonuses[0]}` : '';
+      pillText = `✓ $${check.effectiveCost} M${bonusNote}`;
+    }
+
+    const fontSize = Math.max(10, Math.round(10.5 * z));
+    ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
+    const boxW = ctx.measureText(pillText).width + 14;
+    const boxH = 20;
+    const bx = Math.max(8, Math.min(this.canvas.width - boxW - 8, center.x - boxW / 2));
+    const by = Math.max(8, center.y - 28 * z);
+
+    ctx.fillStyle = !check.valid ? 'rgba(127, 29, 29, 0.94)' : 'rgba(15, 23, 42, 0.92)';
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillText, bx + boxW / 2, by + boxH / 2);
+    ctx.restore();
+  }
+
+  drawWeatherAndAtmosphere() {
+    if (!this.weatherEffectsEnabled) return;
+
+    const ctx = this.ctx;
+    const z = this.camera.zoom;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const weatherId = this.sim.weather ? this.sim.weather.id : 'soleado';
+
+    // 1. Penachos de humo suave en chimeneas industriales (Ternium, Fiplasto y PyMEs)
+    const emitters = [
+      { x: 12, y: 12, elevation: 1 },
+      { x: 24, y: 10, elevation: 1 }
+    ];
+    for (const st of this.sim.playerStructures) {
+      if (st.toolId === 'zone_industrial') {
+        emitters.push({ x: st.x, y: st.y, elevation: 1 });
+      }
+    }
+
+    for (const puff of this.chimneySmoke) {
+      puff.phase = (puff.phase + puff.speed) % 1;
+      for (const em of emitters) {
+        const pt = this.gridToScreen(em.x, em.y, em.elevation);
+        const px = pt.x + 5 * z + puff.phase * 12 * z + Math.sin(this.animTime + puff.slot) * 2 * z;
+        const py = pt.y - 20 * z - puff.phase * 18 * z;
+        const radius = (2.2 + puff.phase * 3.5) * z;
+        const alpha = (1 - puff.phase) * 0.28;
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 2. Efecto según clima actual
+    if (weatherId === 'lluvia_sudestada') {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (const drop of this.rainDrops) {
+        drop.x = (drop.x + drop.speed * 0.32) % 1;
+        drop.y = (drop.y + drop.speed) % 1;
+        const dx = drop.x * w;
+        const dy = drop.y * h;
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + drop.len * 0.35, dy + drop.len);
+      }
+      ctx.stroke();
+    } else if (weatherId === 'humo_islas') {
+      ctx.fillStyle = 'rgba(120, 113, 108, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+
+      for (const bank of this.smokeBanks) {
+        bank.x = (bank.x - bank.speed + 1) % 1;
+        bank.y = (bank.y + bank.speed * 0.45) % 1;
+        const bx = bank.x * w;
+        const by = bank.y * h;
+        const grad = ctx.createRadialGradient(bx, by, bank.r * 0.1, bx, by, bank.r);
+        grad.addColorStop(0, `rgba(214, 211, 209, ${bank.alpha})`);
+        grad.addColorStop(1, 'rgba(214, 211, 209, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(bx, by, bank.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (weatherId === 'cosecha_optima') {
+      const sunGrad = ctx.createLinearGradient(0, 0, 0, h * 0.35);
+      sunGrad.addColorStop(0, 'rgba(250, 204, 21, 0.10)');
+      sunGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, w, h * 0.35);
+    }
+  }
+
+  render() {
+    this.animTime += 0.016;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // Fondo atmosférico
+    const grad = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // Orden de pintado isométrico (de atrás hacia adelante)
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        this.drawIsometricTile(this.sim.grid[y][x]);
+      }
+    }
+
+    this.drawSynergyArcs();
+    this.drawPlacementPreview();
+    this.drawFlowParticles();
+    this.drawWeatherAndAtmosphere();
+    this.drawNodeLabels();
+  }
+}
+
+
+// --- src/ui/fiscalCharts.js ---
+// Gráficos fiscales SVG autocontenidos (cero dependencias externas, compatibles con Node y navegador)
+
+function renderRevenueDonutSvg(budget) {
+  const rev = budget.revenues;
+  const total = Math.max(1, rev.total);
+
+  const items = [
+    { label: 'Ternium TSIH', value: rev.terniumTSIH, color: '#ef4444' },
+    { label: 'Otras Ind. / Sinerg.', value: rev.otherIndustrialTSIH, color: '#f97316' },
+    { label: 'Coparticipación', value: rev.coparticipacion, color: '#3b82f6' },
+    { label: 'Comercio SIATSEH', value: rev.commercialTSIH, color: '#06b6d4' },
+    {
+      label: 'Vecinos / Campo / Cam.',
+      value: rev.vecinosTSU + rev.campoRedVial + rev.transitoPesado,
+      color: '#22c55e'
+    }
+  ];
+
+  const cx = 56;
+  const cy = 65;
+  const r = 38;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+
+  const circles = items
+    .map((item) => {
+      const pct = item.value / total;
+      const segLen = Math.max(0, pct * circ);
+      const circle = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${item.color}" stroke-width="16" stroke-dasharray="${segLen.toFixed(2)} ${(circ - segLen).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
+      offset += segLen;
+      return circle;
+    })
+    .join('');
+
+  const legend = items
+    .map((item, idx) => {
+      const y = 20 + idx * 21;
+      const pct = Math.round((item.value / total) * 100);
+      return `
+        <rect x="114" y="${y - 8}" width="8" height="8" rx="2" fill="${item.color}" />
+        <text x="126" y="${y}" fill="#cbd5e1" font-size="9.5" font-family="Inter,system-ui,sans-serif">${item.label}</text>
+        <text x="255" y="${y}" text-anchor="end" fill="#f8fafc" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">${pct}%</text>
+      `;
+    })
+    .join('');
+
+  return `
+    <svg viewBox="0 0 260 130" width="100%" role="img" aria-label="Composición de ingresos municipales">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="16" />
+      ${circles}
+      <text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter,system-ui,sans-serif">Ingresos</text>
+      <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#f8fafc" font-weight="700" font-size="11" font-family="Inter,system-ui,sans-serif">$${total.toLocaleString('es-AR')}M</text>
+      ${legend}
+    </svg>
+  `;
+}
+
+function renderExpenseBarsSvg(budget) {
+  const exp = budget.expenses;
+  const total = Math.max(1, exp.total);
+
+  const bars = [
+    { label: 'Sueldos Admin / HCD', value: exp.wageAdmin, color: '#38bdf8' },
+    {
+      label: 'Hospital Gomendio (Total)',
+      value: exp.wageHospital + exp.hospitalSupplies,
+      color: '#f43f5e'
+    },
+    { label: 'Mantenimiento Urbano', value: exp.urbanMaintenance, color: '#eab308' },
+    { label: 'Red Vial Rural', value: exp.ruralRoadMaintenance, color: '#a3e635' },
+    {
+      label: 'Obras y Deuda Flotante',
+      value: exp.worksMaintenance + exp.debtService,
+      color: '#a855f7'
+    }
+  ];
+
+  const maxVal = Math.max(1, ...bars.map((b) => b.value));
+  const barMaxW = 148;
+  const barX = 136;
+
+  const rows = bars
+    .map((b, idx) => {
+      const y = 18 + idx * 21;
+      const w = Math.max(2, (b.value / maxVal) * barMaxW);
+      const pct = Math.round((b.value / total) * 100);
+      return `
+        <text x="4" y="${y}" fill="#cbd5e1" font-size="9.5" font-family="Inter,system-ui,sans-serif">${b.label}</text>
+        <rect x="${barX}" y="${y - 8}" width="${barMaxW}" height="9" rx="3" fill="rgba(15,23,42,0.75)" />
+        <rect x="${barX}" y="${y - 8}" width="${w.toFixed(1)}" height="9" rx="3" fill="${b.color}" />
+        <text x="356" y="${y}" text-anchor="end" fill="#f8fafc" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">$${b.value}M (${pct}%)</text>
+      `;
+    })
+    .join('');
+
+  return `
+    <svg viewBox="0 0 360 116" width="100%" role="img" aria-label="Estructura de gastos municipales">
+      ${rows}
+    </svg>
+  `;
+}
+
+function renderHistoryChartSvg(history) {
+  const safeHist = Array.isArray(history) && history.length > 0
+    ? history
+    : [{ month: 1, year: 2026, treasury: 0, monthlyBalance: 0, satisfaction: 74, interventionRisk: 14 }];
+
+  const slice = safeHist.slice(-18);
+  const padL = 12;
+  const padR = 12;
+  const padT = 22;
+  const padB = 22;
+  const plotW = 360 - padL - padR;
+  const plotH = 128 - padT - padB;
+
+  const maxTreasury = Math.max(1000, ...slice.map((h) => Number(h.treasury) || 0));
+  const last = slice[slice.length - 1];
+
+  const getX = (idx) => {
+    if (slice.length === 1) return padL + plotW * 0.15;
+    return padL + (idx / (slice.length - 1)) * plotW;
+  };
+  const getTreasuryY = (val) => {
+    const ratio = Math.max(0, Math.min(1, (Number(val) || 0) / maxTreasury));
+    return padT + plotH - ratio * plotH;
+  };
+  const getPctY = (val) => {
+    const ratio = Math.max(0, Math.min(1, (Number(val) || 0) / 100));
+    return padT + plotH - ratio * plotH;
+  };
+
+  const treasuryPts = slice.map((h, i) => `${getX(i).toFixed(1)},${getTreasuryY(h.treasury).toFixed(1)}`);
+  const riskPts = slice.map((h, i) => `${getX(i).toFixed(1)},${getPctY(h.interventionRisk).toFixed(1)}`);
+  const satPts = slice.map((h, i) => `${getX(i).toFixed(1)},${getPctY(h.satisfaction).toFixed(1)}`);
+
+  let treasurySeries = '';
+  let riskSeries = '';
+  let satSeries = '';
+
+  if (slice.length === 1) {
+    const x0 = getX(0).toFixed(1);
+    treasurySeries = `<circle cx="${x0}" cy="${getTreasuryY(last.treasury).toFixed(1)}" r="3.5" fill="#38bdf8" />`;
+    riskSeries = `<circle cx="${x0}" cy="${getPctY(last.interventionRisk).toFixed(1)}" r="3" fill="#f87171" />`;
+    satSeries = `<circle cx="${x0}" cy="${getPctY(last.satisfaction).toFixed(1)}" r="3" fill="#4ade80" />`;
+  } else {
+    const firstX = getX(0).toFixed(1);
+    const lastX = getX(slice.length - 1).toFixed(1);
+    const baseY = (padT + plotH).toFixed(1);
+    const areaD = `M ${firstX},${baseY} L ${treasuryPts.join(' L ')} L ${lastX},${baseY} Z`;
+
+    treasurySeries = `
+      <path d="${areaD}" fill="rgba(56, 189, 248, 0.16)" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${treasuryPts.join(' ')}" />
+      <circle cx="${lastX}" cy="${getTreasuryY(last.treasury).toFixed(1)}" r="3" fill="#38bdf8" />
+    `;
+    riskSeries = `<polyline fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="4 3" points="${riskPts.join(' ')}" />`;
+    satSeries = `<polyline fill="none" stroke="#4ade80" stroke-width="1.5" points="${satPts.join(' ')}" />`;
+  }
+
+  const bal = Number(last.monthlyBalance) || 0;
+  const balTxt = `${bal >= 0 ? '+' : ''}$${bal}M/mes`;
+  const balColor = bal >= 0 ? '#4ade80' : '#f87171';
+
+  return `
+    <svg viewBox="0 0 360 128" width="100%" role="img" aria-label="Evolución histórica de Tesorería, Riesgo de Intervención y Satisfacción">
+      <line x1="${padL}" y1="${padT + plotH}" x2="${360 - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.28)" stroke-width="1" />
+      <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${360 - padR}" y2="${padT + plotH * 0.5}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3" />
+      ${treasurySeries}
+      ${satSeries}
+      ${riskSeries}
+      <text x="12" y="13" fill="#38bdf8" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">● Tesorería ($${(Number(last.treasury) || 0).toLocaleString('es-AR')}M)</text>
+      <text x="155" y="13" fill="${balColor}" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">Balance: ${balTxt}</text>
+      <text x="348" y="13" text-anchor="end" fill="#f87171" font-size="9" font-family="Inter,system-ui,sans-serif">┈ Riesgo ${last.interventionRisk}%</text>
+      <text x="12" y="121" fill="#94a3b8" font-size="9" font-family="Inter,system-ui,sans-serif">Inicio ${slice[0].month}/${slice[0].year}</text>
+      <text x="180" y="121" text-anchor="middle" fill="#4ade80" font-size="9" font-family="Inter,system-ui,sans-serif">— Satisfacción ${last.satisfaction}%</text>
+      <text x="348" y="121" text-anchor="end" fill="#94a3b8" font-size="9" font-family="Inter,system-ui,sans-serif">Actual ${last.month}/${last.year}</text>
+    </svg>
+  `;
+}
+
+
+// --- src/main.js ---
+
+
+
+
+
+const sim = new RamalloSimulation();
+const canvas = document.getElementById('iso-canvas');
+
+let selectedNodeId = 'ramallo';
+let autoPlayInterval = null;
+let activeToolId = 'inspect';
+let pendingSynergyId = null;
+
+const renderer = new IsometricRenderer(
+  canvas,
+  sim,
+  (nodeId) => {
+    selectNode(nodeId);
+  },
+  (cell, toolId, synergyId) => {
+    handleGridBuildAction(cell, toolId, synergyId);
+  },
+  () => {
+    setActiveBuildTool('inspect', null);
+    showToast('Modo Inspección activado');
+  }
+);
+
+function setActiveBuildTool(toolId, synergyId = null) {
+  activeToolId = toolId || 'inspect';
+  pendingSynergyId = synergyId;
+  renderer.setActiveTool(activeToolId, pendingSynergyId);
+  renderBuildToolbar();
+}
+
+function handleGridBuildAction(cell, toolId, synergyId) {
+  const res = sim.buildAt(toolId, cell.x, cell.y, synergyId);
+  if (!res.ok) {
+    showToast(res.message, true);
+    return;
+  }
+
+  if (toolId === 'tool_demolish') {
+    const sign = res.refund >= 0 ? '+' : '-';
+    showToast(`Parcela demolida (${cell.x}, ${cell.y}) · Neto: ${sign}$${Math.abs(res.refund)} M`);
+  } else if (toolId === 'place_synergy') {
+    setActiveBuildTool('inspect', null);
+    renderer.overlayMode = 'sinergias';
+    updateOverlayButtons();
+    const warn = res.check && res.check.warnings.length ? ` · ${res.check.warnings[0]}` : '';
+    showToast(`Sinergia radicada en (${cell.x}, ${cell.y}): ${res.project.name}${warn}`);
+  } else {
+    const notes = [...res.check.bonuses, ...res.check.warnings];
+    const extra = notes.length ? ` (${notes[0]})` : '';
+    showToast(`${res.structure.name} en ${res.check.nearestNode.name} -$${res.structure.cost} M${extra}`);
+  }
+
+  refreshAllUI();
+}
+
+function renderBuildToolbar() {
+  const toolbar = document.getElementById('build-toolbar');
+  if (!toolbar) return;
+
+  const hasEscoria = sim.synergyProjects.some(
+    (s) => s.id === 'syn_escoria_premoldeados' && s.active
+  );
+
+  let placingBanner = '';
+  if (activeToolId === 'place_synergy' && pendingSynergyId) {
+    const proj = sim.synergyProjects.find((s) => s.id === pendingSynergyId);
+    placingBanner = `
+      <div class="synergy-placing-banner">
+        <span>📍 Ubicando en el mapa: <strong>${proj ? proj.name : pendingSynergyId}</strong></span>
+        <button id="btn-cancel-synergy-place" class="btn-secondary">Cancelar (Esc)</button>
+      </div>
+    `;
+  }
+
+  const toolsHtml = BUILD_TOOLS.map((tool) => {
+    const isActive = activeToolId === tool.id;
+    const isDemolish = tool.id === 'tool_demolish';
+    let costText = 'Inspección';
+    if (tool.id === 'tool_demolish') {
+      costText = '+30% / -$20 M';
+    } else if (tool.cost > 0) {
+      const effCost =
+        tool.id === 'infra_camino_escoria' && hasEscoria ? Math.round(tool.cost * 0.75) : tool.cost;
+      costText = `$${effCost} M · Mant $${tool.monthlyMaintenance}M`;
+    }
+
+    return `
+      <button
+        class="build-tool-btn ${isActive ? 'active' : ''} ${isActive && isDemolish ? 'demolish-active' : ''}"
+        data-tool-id="${tool.id}"
+        title="${tool.description}"
+      >
+        <span class="build-tool-title">${tool.icon} ${tool.name}</span>
+        <span class="build-tool-cost">${costText}</span>
+      </button>
+    `;
+  }).join('');
+
+  toolbar.innerHTML = placingBanner + toolsHtml;
+
+  const cancelBtn = document.getElementById('btn-cancel-synergy-place');
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => setActiveBuildTool('inspect', null));
+  }
+
+  toolbar.querySelectorAll('[data-tool-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tid = btn.dataset.toolId;
+      setActiveBuildTool(tid, null);
+      const t = BUILD_TOOL_MAP[tid];
+      if (t && tid !== 'inspect') {
+        showToast(`${t.icon} ${t.name}: hacé clic sobre el mapa (clic derecho o Esc para cancelar)`);
+      }
+    });
+  });
+}
+
+function showToast(msg, isError = false) {
+  const banner = document.getElementById('toast-banner');
+  banner.textContent = msg;
+  banner.style.background = isError ? '#dc2626' : '#0284c7';
+  banner.classList.remove('hidden');
+  clearTimeout(banner._timer);
+  banner._timer = setTimeout(() => {
+    banner.classList.add('hidden');
+  }, 3600);
+}
+
+function selectNode(nodeId) {
+  selectedNodeId = nodeId;
+  renderer.selectedNodeId = nodeId;
+  renderNodePills();
+  renderInspectorTab();
+}
+
+function renderNodePills() {
+  const locContainer = document.getElementById('pills-localidades');
+  const parContainer = document.getElementById('pills-parajes');
+  const vecContainer = document.getElementById('pills-vecinos');
+
+  locContainer.innerHTML = sim.localities
+    .map(
+      (l) =>
+        `<button class="node-pill ${l.id === selectedNodeId ? 'active' : ''}" data-node="${l.id}">${l.name}</button>`
+    )
+    .join('');
+
+  parContainer.innerHTML = sim.parajes
+    .map(
+      (p) =>
+        `<button class="node-pill ${p.id === selectedNodeId ? 'active' : ''}" data-node="${p.id}">${p.name}</button>`
+    )
+    .join('');
+
+  vecContainer.innerHTML = sim.neighbors
+    .map(
+      (n) =>
+        `<button class="node-pill ${n.id === selectedNodeId ? 'active' : ''}" data-node="${n.id}">⇄ ${n.name}</button>`
+    )
+    .join('');
+
+  document.querySelectorAll('.node-pill[data-node]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const workspace = document.querySelector('.workspace-grid');
+      if (workspace && workspace.classList.contains('dock-collapsed')) {
+        workspace.classList.remove('dock-collapsed');
+        const toggleDockBtn = document.getElementById('btn-toggle-dock');
+        if (toggleDockBtn) toggleDockBtn.textContent = '◧ Ocultar Panel';
+        renderer.resize();
+        renderer.centerCamera();
+      }
+      selectNode(btn.dataset.node);
+      // Cambiar a la pestaña de inspector si estaba en otra
+      activateTab('tab-inspector');
+    });
+  });
+}
+
+function updateTopHUD() {
+  const budget = sim.calculateMonthlyBudget();
+  sim.lastBudgetBreakdown = budget;
+
+  document.getElementById('hud-date').textContent = `Mes ${sim.month} / ${sim.year}`;
+  const weatherEl = document.getElementById('hud-weather');
+  if (weatherEl && sim.weather) {
+    weatherEl.textContent = `${sim.weather.icon} ${sim.weather.season} · ${sim.weather.name}`;
+  }
+  document.getElementById('hud-treasury').textContent = `$${sim.treasury.toLocaleString('es-AR')} M`;
+  const debtEl = document.getElementById('hud-debt');
+  debtEl.textContent = `Deuda flotante: $${sim.floatingDebt.toLocaleString('es-AR')} M`;
+  debtEl.style.color = sim.floatingDebt > 0 ? '#fca5a5' : '#94a3b8';
+
+  const balEl = document.getElementById('hud-balance');
+  const sign = budget.monthlyBalance >= 0 ? '+' : '';
+  balEl.textContent = `${sign}$${budget.monthlyBalance.toLocaleString('es-AR')} M/mes`;
+  balEl.style.color = budget.monthlyBalance >= 0 ? '#4ade80' : '#f87171';
+
+  document.getElementById('hud-ternium-share').textContent =
+    `Ternium: ${budget.shares.terniumPctOfOwnResources}% rec. propia`;
+
+  document.getElementById('hud-pop').textContent =
+    `${sim.totalPopulation.toLocaleString('es-AR')} hab.`;
+  document.getElementById('hud-emp').textContent =
+    `${sim.totalEmployment.toLocaleString('es-AR')} empleos`;
+
+  document.getElementById('hud-staff').textContent = `${sim.totalStaffCount} cargos`;
+  document.getElementById('hud-staff-ratio').textContent =
+    `${sim.staffPerThousandInhabitants} c/1.000 hab.`;
+
+  document.getElementById('hud-satisfaction').textContent = `${sim.averageSatisfaction}%`;
+  document.getElementById('hud-roads').textContent =
+    `Red vial rural: ${sim.averageRuralRoadCondition}%`;
+
+  const risk = sim.interventionRisk;
+  document.getElementById('hud-risk-val').textContent = `${risk}%`;
+  const bar = document.getElementById('hud-risk-bar');
+  bar.style.width = `${risk}%`;
+  if (risk < 35) {
+    bar.style.backgroundColor = '#22c55e';
+    document.getElementById('hud-risk-status').textContent = 'Gobernabilidad estable';
+  } else if (risk < 70) {
+    bar.style.backgroundColor = '#f59e0b';
+    document.getElementById('hud-risk-status').textContent = 'Observación del HCD / Tribunal';
+  } else {
+    bar.style.backgroundColor = '#ef4444';
+    document.getElementById('hud-risk-status').textContent = '¡Peligro inminente de Intervención!';
+  }
+
+  if (sim.isIntervened) {
+    showInterventionModal();
+  }
+
+  const dossierBtn = document.getElementById('btn-open-dossier');
+  if (dossierBtn) {
+    dossierBtn.classList.toggle('hidden', !(sim.activeDossier && !sim.isIntervened));
+  }
+}
+
+function renderInspectorTab() {
+  const container = document.getElementById('inspector-content');
+  const node = sim.getNodeById(selectedNodeId);
+  if (!node) return;
+
+  // Caso 1: Nodo Vecino / Exterior
+  if (!node.kind) {
+    const metricsHtml = Object.entries(node.metrics)
+      .map(([k, v]) => {
+        const labels = {
+          dailyCommutersToRamallo: 'Operarios que cruzan el puente a diario',
+          comirsaCooperation: 'Integración Parque COMIRSA',
+          hospitalReferralsLoad: 'Derivaciones Hospital Gomendio → San Felipe',
+          utnTalentSupply: 'Aporte de ingenieros UTN San Nicolás',
+          grainTrucksPerMonth: 'Camiones de cereal por RP 51 / mes',
+          laVioletaIntegration: 'Simbiosis comunitaria La Violeta – Pérez Millán',
+          intaTechTransfer: 'Transferencia tecnológica INTA Pergamino',
+          tourismSynergy: 'Corredor turístico Vuelta de Obligado – Tonelero',
+          ruralBorderCooperation: 'Coordinación vial La Buena Moza / El Paraíso',
+          agroExchange: 'Intercambio frutihortícola y cerealero',
+          islandCattleHeads: 'Cabezas de ganado en Islas de las Lechiguanas',
+          smokeRisk: 'Riesgo de humo por quemas en el Delta',
+          riverLevelMeters: 'Nivel hidrométrico Río Paraná (m)',
+          soyPriceUSD: 'Precio Soja FOB Puerto Ramallo (US$/t)',
+          beefExportIndex: 'Índice de exportación cárnica (China / Hilton)',
+          steelDemandIndex: 'Demanda industrial de acero laminado',
+          panamaxShipsPerMonth: 'Buques Panamax en muelles de Ramallo / mes'
+        };
+        return `<div class="stat-box"><span>${labels[k] || k}</span><strong>${v}</strong></div>`;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <div class="panel-section">
+        <h3>
+          <span>⇄ ${node.name}</span>
+          <span class="badge-kind">Jurisdicción Vecina / Exterior</span>
+        </h3>
+        <p class="panel-subtitle">${node.direction} · ${node.role}</p>
+        <p class="work-desc">${node.summary}</p>
+        <div class="stats-grid-2">${metricsHtml}</div>
+      </div>
+    `;
+    return;
+  }
+
+  // Caso 2: Localidad o Paraje del Partido de Ramallo
+  const worksHtml = (node.localWorks || [])
+    .map((w) => {
+      const done = sim.completedWorks.has(w.id);
+      const hasEscoria = sim.synergyProjects.some(
+        (s) => s.id === 'syn_escoria_premoldeados' && s.active
+      );
+      const effCost = hasEscoria ? Math.round(w.cost * 0.8) : w.cost;
+
+      return `
+        <div class="work-card">
+          <div class="work-header">
+            <h4>${w.name}</h4>
+            <span class="cost-pill">${done ? 'Inaugurada ✓' : `$${effCost} M`}</span>
+          </div>
+          <p class="work-desc">${w.description}</p>
+          ${
+            done
+              ? `<button class="btn-secondary" disabled>Obra en operación (Mant: $${w.monthlyMaintenance}M/mes)</button>`
+              : `<button class="btn-primary btn-exec-work" data-node="${node.id}" data-work="${w.id}">Ejecutar Obra ($${effCost} M)</button>`
+          }
+        </div>
+      `;
+    })
+    .join('');
+
+  const nodeStructures = sim.playerStructures.filter((s) => s.nodeId === node.id);
+  const nodeExtraRevenue = nodeStructures.reduce((acc, s) => acc + s.monthlyRevenue, 0);
+
+  container.innerHTML = `
+    <div class="panel-section">
+      <h3>
+        <span>${node.name}</span>
+        <span class="badge-kind">${node.kind === 'localidad' ? 'Localidad Principal' : 'Paraje Rural'}</span>
+      </h3>
+      <p class="panel-subtitle">${node.subtitle}</p>
+
+      <div class="stats-grid-2">
+        <div class="stat-box">
+          <span>Población Residente</span>
+          <strong>${node.population.toLocaleString('es-AR')} hab.</strong>
+        </div>
+        <div class="stat-box">
+          <span>Puestos de Trabajo</span>
+          <strong>${node.employment.toLocaleString('es-AR')}</strong>
+        </div>
+        <div class="stat-box">
+          <span>Satisfacción Vecinal</span>
+          <strong>${node.satisfaction}%</strong>
+        </div>
+        <div class="stat-box">
+          <span>Estado Vial / Servicios</span>
+          <strong>${node.roadCondition}% ${node.servicesLevel ? `/ Serv: ${node.servicesLevel}%` : ''}</strong>
+        </div>
+      </div>
+
+      ${
+        nodeStructures.length > 0
+          ? `<p class="work-desc" style="margin-top:6px;color:#7dd3fc;">
+              <strong>Construcciones de tu gestión en la zona:</strong> ${nodeStructures.length} parcela(s) · <strong>+$${nodeExtraRevenue} M/mes</strong> estimados en tasas.
+            </p>`
+          : ''
+      }
+
+      ${
+        node.commutersFromSanNicolas
+          ? `<p class="work-desc" style="margin-top:6px;color:#fde047;">
+              <strong>Flujo interdistrital:</strong> +${node.commutersFromSanNicolas.toLocaleString('es-AR')} trabajadores cruzan cada día el puente del Arroyo Ramallo desde San Nicolás hacia la Planta General Savio (ubicada en este partido).
+            </p>`
+          : ''
+      }
+    </div>
+
+    <div class="panel-section">
+      <h3>Rasgos Estructurales y Corredores</h3>
+      <p class="panel-subtitle">${node.corridors.join(' · ')}</p>
+      <ul class="trait-list">
+        ${node.fixedTraits.map((t) => `<li>• ${t}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="panel-section">
+      <h3>Obras Públicas y Proyectos en ${node.name}</h3>
+      ${worksHtml || '<p class="work-desc">Sin obras pendientes.</p>'}
+    </div>
+  `;
+
+  container.querySelectorAll('.btn-exec-work').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = sim.executeLocalWork(btn.dataset.node, btn.dataset.work);
+      if (res.ok) {
+        showToast(`Obra inaugurada: ${res.work.name}`);
+        refreshAllUI();
+      } else {
+        showToast(res.message, true);
+      }
+    });
+  });
+}
+
+function renderBudgetTab() {
+  const container = document.getElementById('budget-content');
+  const b = sim.calculateMonthlyBudget();
+
+  container.innerHTML = `
+    <div class="panel-section">
+      <h3>
+        <span>Tablero Gráfico Fiscal y Evolución</span>
+        <span class="badge-kind">${sim.weather.icon} ${sim.weather.season}</span>
+      </h3>
+      <div class="chart-card">
+        <div class="chart-card-title">Composición de Ingresos ($${b.revenues.total.toLocaleString('es-AR')} M/mes)</div>
+        <div class="chart-svg-wrap">${renderRevenueDonutSvg(b)}</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Estructura de Gastos ($${b.expenses.total.toLocaleString('es-AR')} M/mes)</div>
+        <div class="chart-svg-wrap">${renderExpenseBarsSvg(b)}</div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Serie Histórica: Tesorería, Riesgo e Inversión</div>
+        <div class="chart-svg-wrap">${renderHistoryChartSvg(sim.history)}</div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>
+        <span>¿De dónde sale la plata? (Ingresos Mensuales)</span>
+        <span class="badge-kind">$${b.revenues.total.toLocaleString('es-AR')} M/mes</span>
+      </h3>
+      <div class="budget-row">
+        <span>TSIH Ternium (Planta Gral. Savio) ${sim.policies.terniumLawsuitActive ? '⚠️ [Cautelar Judicial]' : ''}</span>
+        <strong>$${b.revenues.terniumTSIH} M (${b.shares.terniumPctOfOwnResources}% rec. propia)</strong>
+      </div>
+      <div class="budget-row">
+        <span>TSIH Bunge, ArreBeef, Fiplasto, COMIRSA y Sinergias</span>
+        <strong>$${b.revenues.otherIndustrialTSIH} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>TSIH Comercio y PyMEs (SIATSEH Villa Ramallo / Ramallo)</span>
+        <strong>$${b.revenues.commercialTSIH} M (${b.shares.commercialPct}%)</strong>
+      </div>
+      <div class="budget-row">
+        <span>Tasa de Servicios Urbanos (TSU Vecinos)</span>
+        <strong>$${b.revenues.vecinosTSU} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Tasa de Red Vial (Campo / Cuarteles Rurales)</span>
+        <strong>$${b.revenues.campoRedVial} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Tasa Tránsito Pesado (Pesos y Dimensiones Camiones)</span>
+        <strong>$${b.revenues.transitoPesado} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Coparticipación Provincial (CUD 0,22533%)</span>
+        <strong>$${b.revenues.coparticipacion} M (${b.shares.coparticipacionPct}%)</strong>
+      </div>
+      <div class="budget-row total-row">
+        <span>Total Recursos Mensuales</span>
+        <strong>$${b.revenues.total.toLocaleString('es-AR')} M</strong>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>
+        <span>Estructura de Gastos y Personal Municipal</span>
+        <span class="badge-kind">$${b.expenses.total.toLocaleString('es-AR')} M/mes</span>
+      </h3>
+      <div class="budget-row">
+        <span>Sueldos Administración Central (${sim.staff.adminCentral} perm. + ${sim.staff.temporarios} temp. + ${sim.staff.concejoDeliberante} HCD)</span>
+        <strong>$${b.expenses.wageAdmin} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Sueldos Hospital J. M. Gomendio (${sim.staff.hospitalGomendio} cargos)</span>
+        <strong>$${b.expenses.wageHospital} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Insumos y Guardias Hospital Gomendio (Peso Hospital: ${b.shares.hospitalShareOfExpensesPct}%)</span>
+        <strong>$${b.expenses.hospitalSupplies} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Mantenimiento Urbano (Alumbrado COOSPRAL, Recolección, Línea 500)</span>
+        <strong>$${b.expenses.urbanMaintenance} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Mantenimiento Red Vial Rural (Motoniveladoras y Entoscado)</span>
+        <strong>$${b.expenses.ruralRoadMaintenance} M</strong>
+      </div>
+      <div class="budget-row">
+        <span>Mantenimiento de Obras Nuevas e Intereses Deuda Flotante</span>
+        <strong>$${b.expenses.worksMaintenance + b.expenses.debtService} M</strong>
+      </div>
+      <div class="budget-row total-row">
+        <span>Resultado Fiscal Mensual (Masa salarial: ${b.shares.wageShareOfExpensesPct}% del gasto)</span>
+        <strong style="color:${b.monthlyBalance >= 0 ? '#4ade80' : '#f87171'}">
+          ${b.monthlyBalance >= 0 ? '+' : ''}$${b.monthlyBalance} M/mes
+        </strong>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>Política Fiscal y Ordenanza Impositiva</h3>
+
+      <div class="control-group">
+        <label>
+          <span>Régimen TSIH Grandes Contribuyentes (Ternium, Bunge, ArreBeef)</span>
+        </label>
+        <select id="sel-industrial-regime">
+          <option value="acuerdo" ${sim.policies.industrialTaxRegime === 'acuerdo' ? 'selected' : ''}>
+            Acuerdo Consensuado ($725M/mes Ternium indexado - Paz Judicial)
+          </option>
+          <option value="promocion" ${sim.policies.industrialTaxRegime === 'promocion' ? 'selected' : ''}>
+            Promoción Industrial (-15% alícuota, abarata 15% activar Sinergias)
+          </option>
+          <option value="presion_fiscal" ${sim.policies.industrialTaxRegime === 'presion_fiscal' ? 'selected' : ''}>
+            Suba Unilateral (+45% alícuota — Alto riesgo de Cautelar Federal)
+          </option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>Alícuota TSU Vecinos y Comercio (SIATSEH)</span>
+          <strong>${Math.round(sim.policies.tsuMultiplier * 100)}%</strong>
+        </label>
+        <input id="rng-tsu" type="range" min="0.8" max="1.35" step="0.05" value="${sim.policies.tsuMultiplier}" />
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>Alícuota Tasa Red Vial (Campo) y Pesos/Dimensiones Camiones</span>
+          <strong>${Math.round(sim.policies.ruralRoadTaxMultiplier * 100)}%</strong>
+        </label>
+        <input id="rng-rural-tax" type="range" min="0.8" max="1.35" step="0.05" value="${sim.policies.ruralRoadTaxMultiplier}" />
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>Presupuesto Mensual Red Vial Rural y Servicios Urbanos</span>
+          <strong>$${sim.policies.ruralRoadBudget + sim.policies.urbanMaintenanceBudget} M/mes</strong>
+        </label>
+        <input id="rng-maint-budget" type="range" min="200" max="520" step="20" value="${sim.policies.ruralRoadBudget}" />
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>Política Territorial en Paso El Tonelero (Barrancas y Humedal)</span>
+        </label>
+        <select id="sel-tonelero">
+          <option value="protegido" ${sim.policies.toneleroStatus === 'protegido' ? 'selected' : ''}>
+            Reserva Histórica y Humedal Protegido (Consenso Social)
+          </option>
+          <option value="loteo_portuario_forzado" ${sim.policies.toneleroStatus === 'loteo_portuario_forzado' ? 'selected' : ''}>
+            Habilitar Desmonte Industrial en El Tonelero (Alto Riesgo Judicial/Ambiental)
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>
+        <span>Dotación de Personal y Paritaria (STMR / ATE / SOEM / CICOP)</span>
+        <span class="badge-kind">Humor Gremial: ${sim.staff.unionMood}%</span>
+      </h3>
+      <p class="work-desc">
+        Dotación actual: <strong>${sim.totalStaffCount} cargos</strong> (${sim.staffPerThousandInhabitants} cada 1.000 hab.).
+        ${sim.staff.strikeActive ? '<strong style="color:#f87171;">¡PARO MUNICIPAL ACTIVO!</strong>' : 'Servicios funcionando con normalidad.'}
+      </p>
+      <div class="btn-group-wrap">
+        <button class="btn-secondary" data-staff-action="grant_paritaria">Otorgar Paritaria (+10% Módulo)</button>
+        <button class="btn-secondary" data-staff-action="hire_hospital">+25 Profesionales Hospital Gomendio</button>
+        <button class="btn-secondary" data-staff-action="hire_admin">+25 Agentes Servicios Urbanos</button>
+        <button class="btn-ghost" data-staff-action="rationalize_staff">Recortar 35 Cargos (-Gasto / -Humor)</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('sel-industrial-regime').addEventListener('change', (e) => {
+    sim.updatePolicy('industrialTaxRegime', e.target.value);
+    refreshAllUI();
+  });
+
+  document.getElementById('rng-tsu').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    sim.updatePolicy('tsuMultiplier', val);
+    sim.updatePolicy('commercialTaxMultiplier', val);
+    refreshAllUI();
+  });
+
+  document.getElementById('rng-rural-tax').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    sim.updatePolicy('ruralRoadTaxMultiplier', val);
+    sim.updatePolicy('truckDimensionTaxMultiplier', val);
+    refreshAllUI();
+  });
+
+  document.getElementById('rng-maint-budget').addEventListener('input', (e) => {
+    const val = parseInt(e.target.value, 10);
+    sim.updatePolicy('ruralRoadBudget', val);
+    sim.updatePolicy('urbanMaintenanceBudget', Math.round(val * 1.45));
+    refreshAllUI();
+  });
+
+  document.getElementById('sel-tonelero').addEventListener('change', (e) => {
+    sim.updatePolicy('toneleroStatus', e.target.value);
+    refreshAllUI();
+  });
+
+  container.querySelectorAll('[data-staff-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sim.adjustStaff(btn.dataset.staffAction);
+      refreshAllUI();
+    });
+  });
+}
+
+function renderSynergiesTab() {
+  const container = document.getElementById('synergies-content');
+  const discount = sim.policies.industrialTaxRegime === 'promocion' ? 0.85 : 1.0;
+
+  const cardsHtml = sim.synergyProjects
+    .map((proj) => {
+      const effCost = Math.round(proj.investmentCost * discount);
+      const targetNode = sim.getNodeById(proj.targetLocalityId);
+
+      return `
+        <div class="synergy-card ${proj.active ? 'active-synergy' : ''}">
+          <div class="work-header">
+            <div>
+              <span class="badge-kind">${proj.category} · ${targetNode ? targetNode.name : ''}</span>
+              <h4 style="margin-top:3px;">${proj.name}</h4>
+            </div>
+            <span class="cost-pill">${proj.active ? 'Activa ✓' : `$${effCost} M`}</span>
+          </div>
+          <p class="work-desc">${proj.description}</p>
+          <div class="synergy-chain">
+            ${proj.inputs
+              .map(
+                (inp) =>
+                  `<div><strong>Insumo de ${inp.source}:</strong> ${inp.item}</div>`
+              )
+              .join('')}
+            <div style="margin-top:4px;color:#4ade80;">
+              <strong>➔ Nuevo Producto en Ramallo:</strong> ${proj.newProduct}
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:#cbd5e1;">
+            <span>Impacto: <strong>+${proj.jobsCreated} empleos</strong> · <strong>+$${proj.monthlyTSIHBonus}M/mes TSIH</strong></span>
+            ${
+              proj.active
+                ? `<span style="color:#22d3ee;font-weight:700;">Operando desde ${proj.unlockedMonth}</span>`
+                : `<div style="display:flex;gap:6px;">
+                    <button class="btn-primary btn-place-synergy" data-syn="${proj.id}">📍 Ubicar en Mapa ($${effCost} M)</button>
+                    <button class="btn-secondary btn-activate-synergy" data-syn="${proj.id}">Sede Sugerida</button>
+                  </div>`
+            }
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="panel-section">
+      <h3>Ecología Industrial, Economía Circular y Polo IT</h3>
+      <p class="work-desc">
+        Conectá los productos y subproductos de <strong>Ternium, Bunge, ArreBeef, Fiplasto y las Cooperativas (ACA/AFA)</strong> para fabricar bienes finales y servicios tecnológicos dentro del Partido de Ramallo.
+      </p>
+      ${cardsHtml}
+    </div>
+  `;
+
+  container.querySelectorAll('.btn-place-synergy').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const synId = btn.dataset.syn;
+      setActiveBuildTool('place_synergy', synId);
+      renderer.overlayMode = 'territorio';
+      updateOverlayButtons();
+      showToast('Hacé clic sobre una parcela libre de Ramallo para radicar esta Sinergia');
+    });
+  });
+
+  container.querySelectorAll('.btn-activate-synergy').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = sim.activateSynergy(btn.dataset.syn);
+      if (res.ok) {
+        renderer.overlayMode = 'sinergias';
+        updateOverlayButtons();
+        showToast(`Sinergia en marcha: ${res.project.name}`);
+        refreshAllUI();
+      } else {
+        showToast(res.message, true);
+      }
+    });
+  });
+}
+
+function renderNeighborsAndEventsTab() {
+  const container = document.getElementById('neighbors-content');
+
+  const neighborsHtml = sim.neighbors
+    .map(
+      (n) => `
+      <div class="work-card" style="cursor:pointer;" data-jump-neighbor="${n.id}">
+        <div class="work-header">
+          <h4>⇄ ${n.name}</h4>
+          <span class="badge-kind">${n.direction.split('(')[0]}</span>
+        </div>
+        <p class="work-desc">${n.summary}</p>
+      </div>
+    `
+    )
+    .join('');
+
+  const eventsHtml = sim.eventLog
+    .map(
+      (ev) => `
+      <div class="event-item ${ev.type}">
+        <div class="event-meta">Mes ${ev.month} / ${ev.year}</div>
+        <div class="event-title">${ev.title}</div>
+        <div class="event-text">${ev.text}</div>
+      </div>
+    `
+    )
+    .join('');
+
+  container.innerHTML = `
+    <div class="panel-section">
+      <h3>Bitácora de Gestión y Eventos Regionales</h3>
+      ${eventsHtml}
+    </div>
+    <div class="panel-section">
+      <h3>Interacción con Partidos Vecinos y Mercados</h3>
+      ${neighborsHtml}
+    </div>
+  `;
+
+  container.querySelectorAll('[data-jump-neighbor]').forEach((card) => {
+    card.addEventListener('click', () => {
+      selectNode(card.dataset.jumpNeighbor);
+      activateTab('tab-inspector');
+    });
+  });
+}
+
+function renderCouncilTab() {
+  const container = document.getElementById('council-content');
+  if (!container) return;
+
+  const proj = sim.getCouncilVoteProjection();
+  const dotsHtml = proj.breakdown
+    .map((b) =>
+      Array.from({ length: b.seats })
+        .map(
+          () =>
+            `<span class="hcd-seat-dot ${b.inFavor ? '' : 'against'}" style="background:${b.color};" title="${b.name} (${b.effectiveSupport}% · ${b.inFavor ? 'A favor' : 'En contra'})"></span>`
+        )
+        .join('')
+    )
+    .join('');
+
+  const activeDossierHtml = sim.activeDossier
+    ? `
+      <div class="panel-section" style="border-color:#f59e0b; background:rgba(120,53,15,0.25);">
+        <h3>📂 Expediente en Despacho <span class="badge-kind" style="background:#b45309;color:#fff;">Urgente</span></h3>
+        <div class="panel-subtitle">${sim.activeDossier.title}</div>
+        <p style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;">${sim.activeDossier.summary}</p>
+        <button id="btn-council-open-dossier" class="btn-primary" style="width:100%;">Resolver Expediente Ahora</button>
+      </div>
+    `
+    : '';
+
+  const blocsHtml = proj.breakdown
+    .map((b) => {
+      const orig = sim.council.blocs.find((x) => x.id === b.id);
+      return `
+        <div class="hcd-bloc-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <strong style="color:${b.color};">${b.name} (${b.seats} bancas)</strong>
+            <span>${b.support}% apoyo · ${b.inFavor ? '✅ Vota Sí' : '⛔ Vota No'}</span>
+          </div>
+          <div style="font-size:11px;color:#94a3b8;">Foco: ${orig ? orig.focus : ''}</div>
+          <div class="hcd-support-bar">
+            <div class="hcd-support-fill" style="width:${b.support}%;background:${b.color};"></div>
+          </div>
+          <button class="btn-secondary" data-negotiate-bloc="${b.id}" style="width:100%;font-size:11px;">
+            🤝 Negociar en Comisión ($180 M · +18% apoyo)
+          </button>
+        </div>
+      `;
+    })
+    .join('');
+
+  const ordinancesHtml = HCD_ORDINANCES.map((ord) => {
+    const alreadyPassed = ord.repeatableYearly
+      ? sim.council.lastRendicionAvalYear === sim.year
+      : sim.council.passedOrdinances.includes(ord.id);
+    const ordProj = sim.getCouncilVoteProjection(ord.id);
+    return `
+      <div class="hcd-bloc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <strong>${ord.name}</strong>
+          <span class="badge-kind" style="background:${alreadyPassed ? '#059669' : ordProj.willPass ? '#0284c7' : '#b45309'};color:#fff;">
+            ${alreadyPassed ? 'Sancionada ✓' : `${ordProj.votesFor}/16 votos`}
+          </span>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">${ord.description}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:11px;color:#93c5fd;">Costo: $${ord.cost} M</span>
+          <button
+            class="btn-primary"
+            data-vote-ordinance="${ord.id}"
+            ${alreadyPassed || sim.isIntervened ? 'disabled' : ''}
+            style="font-size:11px;padding:5px 9px;"
+          >
+            ${alreadyPassed ? 'Sancionada ✓' : 'Someter a Votación'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const historyHtml = sim.resolvedDossiers.length
+    ? sim.resolvedDossiers
+        .map(
+          (d) => `
+          <div class="hcd-bloc-card">
+            <div style="font-size:10.5px;color:#94a3b8;">Mes ${d.month} / ${d.year} · ${d.category}</div>
+            <div style="font-weight:700;color:#e2e8f0;">${d.title}</div>
+            <div style="font-size:11px;color:#38bdf8;margin-top:2px;">Decisión: ${d.optionLabel}</div>
+          </div>
+        `
+        )
+        .join('')
+    : '<p style="font-size:11.5px;color:#94a3b8;">Aún no se resolvieron expedientes ejecutivos.</p>';
+
+  container.innerHTML = `
+    <div class="panel-section">
+      <h3>Honorable Concejo Deliberante <span class="badge-kind">16 Bancas</span></h3>
+      <div class="hcd-seats-row">${dotsHtml}</div>
+      <div class="stats-grid-2">
+        <div class="stat-box"><span>Proyección de Votos</span><strong>${proj.votesFor} / 16 (May: 9)</strong></div>
+        <div class="stat-box"><span>Próxima Elección HCD</span><strong>En ${sim.council.nextElectionMonthsLeft} meses</strong></div>
+      </div>
+      <div style="font-size:11px;color:${sim.council.lastAuditPassed ? '#4ade80' : '#fca5a5'};margin-top:4px;">
+        Última Rendición de Cuentas anual: <strong>${sim.council.lastAuditPassed ? 'Aprobada' : 'Observada / Rechazada'}</strong>
+      </div>
+    </div>
+    ${activeDossierHtml}
+    <div class="panel-section">
+      <h3>Bloques Políticos y Negociación</h3>
+      ${blocsHtml}
+    </div>
+    <div class="panel-section">
+      <h3>Ordenanzas para Tratar</h3>
+      ${ordinancesHtml}
+    </div>
+    <div class="panel-section">
+      <h3>Expedientes Resueltos (${sim.resolvedDossiers.length})</h3>
+      ${historyHtml}
+    </div>
+  `;
+
+  const openDossierBtn = document.getElementById('btn-council-open-dossier');
+  if (openDossierBtn) {
+    openDossierBtn.addEventListener('click', openDossierModal);
+  }
+
+  container.querySelectorAll('[data-negotiate-bloc]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = sim.negotiateInCouncil(btn.dataset.negotiateBloc);
+      showToast(res.ok ? `Acuerdo cerrado con ${res.bloc.name} (-$${res.cost} M)` : res.message, !res.ok);
+      refreshAllUI();
+    });
+  });
+
+  container.querySelectorAll('[data-vote-ordinance]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = sim.voteOrdinance(btn.dataset.voteOrdinance);
+      if (res.ok && res.passed) {
+        showToast(`HCD aprobó: ${res.ordinance.name} (${res.votesFor}/16 votos)`);
+      } else {
+        showToast(res.message, true);
+      }
+      refreshAllUI();
+    });
+  });
+}
+
+function openDossierModal() {
+  if (!sim.activeDossier) return;
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+    document.getElementById('btn-auto-play').textContent = '⏱ Auto: Pausa';
+  }
+
+  const d = sim.activeDossier;
+  document.getElementById('dossier-badge').textContent = `EXPEDIENTE · ${d.category.toUpperCase()}`;
+  document.getElementById('dossier-title').textContent = d.title;
+  document.getElementById('dossier-actors').textContent = `Actores involucrados: ${d.actors}`;
+  document.getElementById('dossier-summary').textContent = d.summary;
+
+  const optsEl = document.getElementById('dossier-options');
+  optsEl.innerHTML = d.options
+    .map(
+      (opt) => `
+      <button class="dossier-option-btn" data-dossier-opt="${opt.id}">
+        <div class="dossier-option-title">${opt.label}</div>
+        <div class="dossier-option-desc">${opt.summary}</div>
+      </button>
+    `
+    )
+    .join('');
+
+  optsEl.querySelectorAll('[data-dossier-opt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const res = sim.resolveDossier(btn.dataset.dossierOpt);
+      closeDossierModal();
+      refreshAllUI();
+      showToast(res.ok ? `Expediente resuelto: ${res.option.label}` : res.message, !res.ok);
+    });
+  });
+
+  document.getElementById('dossier-modal').classList.remove('hidden');
+}
+
+function closeDossierModal() {
+  const modal = document.getElementById('dossier-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function showInterventionModal() {
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+    document.getElementById('btn-auto-play').textContent = '⏱ Auto: Pausa';
+  }
+
+  const modal = document.getElementById('intervention-modal');
+  const box = document.getElementById('intervention-details');
+  const rep = sim.interventionReport;
+
+  box.innerHTML = `
+    <p style="margin-bottom:8px;"><strong>Fecha de Intervención:</strong> ${rep.period}</p>
+    <p style="margin-bottom:6px;color:#fca5a5;"><strong>Causales determinadas por el Tribunal de Cuentas:</strong></p>
+    <ul class="trait-list" style="margin-bottom:10px;">
+      ${rep.causes.map((c) => `<li>• ${c}</li>`).join('')}
+    </ul>
+    <div class="stats-grid-2">
+      <div class="stat-box"><span>Deuda Flotante Acumulada</span><strong>$${rep.finalDebt} M</strong></div>
+      <div class="stat-box"><span>Último Balance Mensual</span><strong>$${rep.lastBalance} M/mes</strong></div>
+      <div class="stat-box"><span>Satisfacción Vecinal</span><strong>${rep.finalSatisfaction}%</strong></div>
+      <div class="stat-box"><span>Sinergias Desarrolladas</span><strong>${rep.activeSynergiesCount} / 8</strong></div>
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+}
+
+function activateTab(tabId) {
+  document.querySelectorAll('.dock-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tabId);
+  });
+  document.querySelectorAll('.tab-panel').forEach((panel) => {
+    panel.classList.toggle('active', panel.id === tabId);
+  });
+}
+
+function updateOverlayButtons() {
+  document.querySelectorAll('[data-overlay]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.overlay === renderer.overlayMode);
+  });
+}
+
+function refreshAllUI() {
+  updateTopHUD();
+  renderNodePills();
+  renderBuildToolbar();
+  renderInspectorTab();
+  renderBudgetTab();
+  renderCouncilTab();
+  renderSynergiesTab();
+  renderNeighborsAndEventsTab();
+}
+
+// Eventos de botones globales
+document.querySelectorAll('.dock-tab').forEach((btn) => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+document.getElementById('btn-step-month').addEventListener('click', () => {
+  const hadDossier = Boolean(sim.activeDossier);
+  sim.stepMonth();
+  refreshAllUI();
+  if (!hadDossier && sim.activeDossier && !sim.isIntervened) {
+    openDossierModal();
+  }
+});
+
+document.getElementById('btn-auto-play').addEventListener('click', (e) => {
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+    e.target.textContent = '⏱ Auto: Pausa';
+  } else {
+    autoPlayInterval = setInterval(() => {
+      if (!sim.isIntervened) {
+        const hadDossier = Boolean(sim.activeDossier);
+        sim.stepMonth();
+        refreshAllUI();
+        if (!hadDossier && sim.activeDossier && !sim.isIntervened) {
+          openDossierModal();
+        }
+      }
+    }, 2200);
+    e.target.textContent = '⏱ Auto: Activo';
+  }
+});
+
+document.getElementById('btn-open-dossier').addEventListener('click', () => {
+  openDossierModal();
+});
+
+document.getElementById('btn-dossier-defer').addEventListener('click', () => {
+  closeDossierModal();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  sim.reset();
+  setActiveBuildTool('inspect', null);
+  document.getElementById('intervention-modal').classList.add('hidden');
+  closeDossierModal();
+  refreshAllUI();
+  showToast('Partida reiniciada en Enero 2026');
+});
+
+document.getElementById('btn-modal-restart').addEventListener('click', () => {
+  sim.reset();
+  setActiveBuildTool('inspect', null);
+  document.getElementById('intervention-modal').classList.add('hidden');
+  closeDossierModal();
+  refreshAllUI();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activeToolId !== 'inspect') {
+    setActiveBuildTool('inspect', null);
+    showToast('Modo Inspección activado');
+  }
+});
+
+document.querySelectorAll('[data-overlay]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    renderer.overlayMode = btn.dataset.overlay;
+    updateOverlayButtons();
+  });
+});
+
+const TRAFFIC_MODE_LABELS = {
+  etiquetas: '🚛 Tránsito: Etiquetas',
+  iconos: '🚛 Tránsito: Solo Vehículos',
+  oculto: '🚛 Tránsito: Oculto'
+};
+const TRAFFIC_MODES = ['etiquetas', 'iconos', 'oculto'];
+
+document.getElementById('btn-traffic-mode').addEventListener('click', (e) => {
+  const nextIdx = (TRAFFIC_MODES.indexOf(renderer.trafficMode) + 1) % TRAFFIC_MODES.length;
+  renderer.trafficMode = TRAFFIC_MODES[nextIdx];
+  e.target.textContent = TRAFFIC_MODE_LABELS[renderer.trafficMode];
+  e.target.classList.toggle('active', renderer.trafficMode !== 'oculto');
+});
+
+document.getElementById('btn-weather-fx').addEventListener('click', (e) => {
+  renderer.weatherEffectsEnabled = !renderer.weatherEffectsEnabled;
+  e.target.textContent = renderer.weatherEffectsEnabled ? '🌦️ Clima: ON' : '🌦️ Clima: OFF';
+  e.target.classList.toggle('active', renderer.weatherEffectsEnabled);
+});
+
+const LABEL_MODE_LABELS = {
+  compactas: '🏷️ Etiquetas: Compactas',
+  hover: '🏷️ Etiquetas: Al Pasar',
+  ocultas: '🏷️ Etiquetas: Ocultas'
+};
+const LABEL_MODES = ['compactas', 'hover', 'ocultas'];
+
+document.getElementById('btn-label-mode').addEventListener('click', (e) => {
+  const nextIdx = (LABEL_MODES.indexOf(renderer.labelMode) + 1) % LABEL_MODES.length;
+  renderer.labelMode = LABEL_MODES[nextIdx];
+  e.target.textContent = LABEL_MODE_LABELS[renderer.labelMode];
+  e.target.classList.toggle('active', renderer.labelMode !== 'ocultas');
+});
+
+document.getElementById('btn-zoom-in').addEventListener('click', () => {
+  renderer.setZoom(renderer.camera.zoom * 1.15);
+});
+
+document.getElementById('btn-zoom-out').addEventListener('click', () => {
+  renderer.setZoom(renderer.camera.zoom * 0.85);
+});
+
+document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+  renderer.centerCamera();
+});
+
+document.getElementById('btn-toggle-dock').addEventListener('click', (e) => {
+  const workspace = document.querySelector('.workspace-grid');
+  if (!workspace) return;
+  const collapsed = workspace.classList.toggle('dock-collapsed');
+  e.target.textContent = collapsed ? '◨ Mostrar Panel' : '◧ Ocultar Panel';
+  renderer.resize();
+  renderer.centerCamera();
+});
+
+document.getElementById('btn-toggle-extra-nodes').addEventListener('click', (e) => {
+  const extraRows = document.getElementById('extra-node-rows');
+  if (!extraRows) return;
+  const isHidden = extraRows.classList.toggle('hidden');
+  e.target.textContent = isHidden ? 'Parajes / Vecinos ▾' : 'Ocultar ▴';
+  e.target.classList.toggle('active', !isHidden);
+});
+
+// Actualizar tooltip del mapa según celda bajo el cursor y herramienta activa
+function updateTooltipLoop() {
+  const tooltip = document.getElementById('map-tooltip');
+  const c = renderer.hoveredCell;
+  if (c) {
+    if (activeToolId !== 'inspect') {
+      const check = sim.canBuildAt(activeToolId, c.x, c.y, pendingSynergyId);
+      const tName =
+        activeToolId === 'place_synergy'
+          ? 'Ubicar Sinergia'
+          : (BUILD_TOOL_MAP[activeToolId]?.name || activeToolId);
+      if (!check.valid) {
+        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}): <span style="color:#fca5a5;">${check.reason}</span>`;
+      } else {
+        const notes = [...check.bonuses, ...check.warnings].join(' · ');
+        const rev = check.estimatedRevenue > 0 ? ` · Ingreso est.: +$${check.estimatedRevenue} M/mes` : '';
+        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}) [${check.nearestNode.name}] · Costo: <strong>$${check.effectiveCost} M</strong>${rev}${notes ? ` · ${notes}` : ''}`;
+      }
+    } else {
+      const parts = [`Celda (${c.x}, ${c.y})`];
+      if (c.label) parts.push(`<strong>${c.label}</strong>`);
+      if (c.building && c.building !== c.label) parts.push(`Edificio: ${c.building}`);
+      if (c.road) parts.push(`Vía: ${c.road}`);
+      if (c.rail) parts.push(`Ferrocarril: ${c.rail}`);
+      if (c.creek) parts.push(`Curso hídrico: ${c.creek}`);
+      if (c.borderLine) parts.push(`Límite: ${c.borderLine}`);
+      tooltip.innerHTML = parts.join(' · ');
+    }
+  }
+  renderer.render();
+  requestAnimationFrame(updateTooltipLoop);
+}
+
+refreshAllUI();
+requestAnimationFrame(updateTooltipLoop);
+
+
+})();
