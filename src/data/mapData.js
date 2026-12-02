@@ -53,7 +53,7 @@ export const LOCALITIES = [
         cost: 1400,
         monthlyMaintenance: 65,
         description: 'Amplía quirófanos e internación en el Hospital Gomendio, reduciendo derivaciones a San Nicolás y bajando el riesgo de intervención sanitaria.',
-        effects: { satisfaction: 9, servicesLevel: 12, interventionRiskDelta: -8 }
+        effects: { satisfaction: 9, servicesLevel: 12, interventionRiskDelta: -8, hcdBlocDeltas: { gremial_ambiental: 9, oficialismo: 6 } }
       },
       {
         id: 'work_caleta_costanera',
@@ -61,7 +61,15 @@ export const LOCALITIES = [
         cost: 950,
         monthlyMaintenance: 35,
         description: 'Desbloquea el ingreso de agua a la caleta artesanal afectada por sedimentos y potencia la gastronomía y el turismo de escapadas.',
-        effects: { satisfaction: 7, employment: 180, commercialRevenueBonus: 45 }
+        effects: { satisfaction: 7, employment: 180, commercialRevenueBonus: 45, hcdBlocDeltas: { gremial_ambiental: 7, oposicion_productiva: 5 } }
+      },
+      {
+        id: 'work_defensa_costanera_ramallo',
+        name: 'Defensas Costeras, Reconstrucción de Playas y Desagües Pluviales',
+        cost: 880,
+        monthlyMaintenance: 28,
+        description: 'Protege las playas y la costanera frente a crecidas del Paraná y sudestadas, amortiguando un 45% las pérdidas turísticas y comerciales.',
+        effects: { satisfaction: 7, commercialRevenueBonus: 35, interventionRiskDelta: -4, floodMitigation: 0.45, hcdBlocDeltas: { oficialismo: 5, oposicion_productiva: 5, gremial_ambiental: 6 } }
       }
     ]
   },
@@ -204,7 +212,15 @@ export const LOCALITIES = [
         cost: 1200,
         monthlyMaintenance: 40,
         description: 'Asegura el tránsito de camiones jaula y térmicos del frigorífico en días de lluvia intensa.',
-        effects: { satisfaction: 7, roadCondition: 18, employment: 110 }
+        effects: { satisfaction: 7, roadCondition: 18, employment: 110, hcdBlocDeltas: { vecinalismo: 9, oposicion_productiva: 4 } }
+      },
+      {
+        id: 'work_corrales_emergencia_ganado',
+        name: 'Corrales y Pasturas de Contingencia para Hacienda Isleña',
+        cost: 740,
+        monthlyMaintenance: 24,
+        description: 'Infraestructura rural en campos altos para recibir vacas evacuadas desde las Islas de las Lechiguanas sin saturar la faena ni los caminos.',
+        effects: { satisfaction: 6, employment: 85, cattleMitigation: 0.5, hcdBlocDeltas: { vecinalismo: 10, oposicion_productiva: 6 } }
       }
     ]
   },
@@ -471,6 +487,8 @@ export const NEIGHBORS = [
     summary: 'Frente a la costa de Ramallo se extienden las islas entrerrianas del Dpto. Gualeguay. Productores ramallenses cruzan hacienda en barcazas jaula para pastoreo insular y llevan colmenas, pero en épocas de sequía las quemas generan humo sobre Ramallo y la RN 9.',
     metrics: {
       islandCattleHeads: 18500,
+      mainlandEvacuatedCattle: 0,
+      beachStatus: 'Habilitadas',
       smokeRisk: 18,
       riverLevelMeters: 3.1
     }

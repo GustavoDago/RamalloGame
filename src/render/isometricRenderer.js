@@ -218,11 +218,17 @@ export class IsometricRenderer {
   resize() {
     const parent = this.canvas.parentElement;
     if (!parent) return;
-    this.canvas.width = parent.clientWidth;
-    this.canvas.height = parent.clientHeight;
+    const w = parent.clientWidth;
+    const h = parent.clientHeight;
+    if (w <= 0 || h <= 0) return;
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
     if (this.camera.x === 0) {
       this.centerCamera();
     }
+    this.render();
   }
 
   gridToScreen(gx, gy, elevation = 0) {
@@ -389,19 +395,24 @@ export class IsometricRenderer {
     ctx.fillStyle = palette.right;
     ctx.fill();
 
-    // Brillo animado del Paraná y bancos de arena en bajante
+    // Brillo animado del Paraná, bancos de arena en bajante e inundación en crecida
+    const erNode = this.sim.neighbors ? this.sim.neighbors.find((n) => n.id === 'entre_rios') : null;
+    const riverMeters = erNode && erNode.metrics ? erNode.metrics.riverLevelMeters : 3.1;
+    const activeHazardId = this.sim.climate && this.sim.climate.activeHazard ? this.sim.climate.activeHazard.id : null;
+
     if (cell.type === TILE_TYPES.RIVER) {
-      const waveAlpha = 0.08 + 0.09 * Math.sin(this.animTime * 2 + cell.x * 0.7 + cell.y * 0.4);
+      const waveAlpha = (riverMeters >= 3.5 ? 0.14 : 0.08) + 0.09 * Math.sin(this.animTime * 2 + cell.x * 0.7 + cell.y * 0.4);
       ctx.beginPath();
       ctx.moveTo(pLeft.x + tw * 0.25, pLeft.y);
       ctx.lineTo(pRight.x - tw * 0.25, pRight.y);
-      ctx.strokeStyle = `rgba(186, 230, 253, ${waveAlpha.toFixed(2)})`;
-      ctx.lineWidth = 1.2 * this.camera.zoom;
+      ctx.strokeStyle = riverMeters >= 4.0
+        ? `rgba(125, 211, 252, ${waveAlpha.toFixed(2)})`
+        : `rgba(186, 230, 253, ${waveAlpha.toFixed(2)})`;
+      ctx.lineWidth = (riverMeters >= 3.5 ? 1.5 : 1.2) * this.camera.zoom;
       ctx.stroke();
 
       if (
-        this.sim.weather &&
-        this.sim.weather.id === 'bajante_parana' &&
+        riverMeters < 1.8 &&
         (cell.x + cell.y) % 4 === 0
       ) {
         ctx.beginPath();
@@ -417,6 +428,48 @@ export class IsometricRenderer {
         ctx.fillStyle = '#d6b272';
         ctx.fill();
       }
+    }
+
+    // Agua del Paraná invadiendo Islas de las Lechiguanas y playas/barrancas de Ramallo en Alerta/Evacuación
+    if (riverMeters >= 3.5 && (cell.type === TILE_TYPES.ISLAND || cell.type === TILE_TYPES.BARRANCA)) {
+      const isEvac = riverMeters >= 4.0;
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fillStyle =
+        cell.type === TILE_TYPES.ISLAND
+          ? isEvac
+            ? 'rgba(29, 78, 216, 0.58)'
+            : 'rgba(29, 78, 216, 0.34)'
+          : isEvac
+            ? 'rgba(37, 99, 235, 0.62)'
+            : 'rgba(37, 99, 235, 0.36)';
+      ctx.fill();
+    }
+
+    // Charcos de anegamiento rural en campos bajos cuando ocurre exceso hídrico de El Niño
+    if (
+      activeHazardId === 'anegamiento_rural' &&
+      cell.type === TILE_TYPES.PAMPA &&
+      !cell.building &&
+      !cell.playerBuilt &&
+      (cell.x * 5 + cell.y * 3) % 7 === 0
+    ) {
+      ctx.beginPath();
+      ctx.ellipse(
+        center.x,
+        center.y + th * 0.5,
+        tw * 0.22,
+        th * 0.22,
+        0,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+      ctx.fill();
     }
 
     // Surcos agrícolas sutiles en pampa libre cuando hay zoom
@@ -459,8 +512,9 @@ export class IsometricRenderer {
       ctx.beginPath();
       ctx.moveTo(pTop.x, pTop.y + th * 0.25);
       ctx.lineTo(pBottom.x, pBottom.y - th * 0.25);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.2 * this.camera.zoom;
+      const isSwollen = activeHazardId === 'sudestada_arroyos' || activeHazardId === 'anegamiento_rural';
+      ctx.strokeStyle = isSwollen ? '#7dd3fc' : '#38bdf8';
+      ctx.lineWidth = (isSwollen ? 3.2 : 2.2) * this.camera.zoom;
       ctx.stroke();
     }
 
@@ -776,12 +830,14 @@ export class IsometricRenderer {
       ramallo: { dx: 54, dy: -30 },
       villa_ramallo: { dx: -66, dy: 24 },
       perez_millan: { dx: 68, dy: 12 },
-      el_paraiso: { dx: -52, dy: -20 },
-      las_bahamas: { dx: 46, dy: 16 },
+      el_paraiso: { dx: -54, dy: -22 },
+      las_bahamas: { dx: -56, dy: 14 },
       el_tonelero: { dx: 44, dy: -22 },
       paraje_zino: { dx: -44, dy: 18 },
       paraje_mutti: { dx: -42, dy: 18 },
-      costa_brava: { dx: 46, dy: 16 }
+      costa_brava: { dx: 46, dy: 16 },
+      san_pedro: { dx: 48, dy: -6 },
+      hidrovia_mundo: { dx: 10, dy: -10 }
     };
 
     const neighborShortNames = {
@@ -981,22 +1037,38 @@ export class IsometricRenderer {
     }
 
     // 2. Efecto según clima actual
-    if (weatherId === 'lluvia_sudestada') {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    if (
+      weatherId === 'lluvia_sudestada' ||
+      weatherId === 'crecida_parana' ||
+      weatherId === 'granizo_tormenta'
+    ) {
+      ctx.fillStyle = weatherId === 'granizo_tormenta' ? 'rgba(15, 23, 42, 0.30)' : 'rgba(15, 23, 42, 0.22)';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle =
+        weatherId === 'granizo_tormenta'
+          ? 'rgba(224, 242, 254, 0.62)'
+          : 'rgba(186, 230, 253, 0.42)';
+      ctx.lineWidth = weatherId === 'granizo_tormenta' ? 1.5 : 1.1;
       ctx.beginPath();
       for (const drop of this.rainDrops) {
-        drop.x = (drop.x + drop.speed * 0.32) % 1;
-        drop.y = (drop.y + drop.speed) % 1;
+        const mult = weatherId === 'granizo_tormenta' ? 1.45 : 1.0;
+        drop.x = (drop.x + drop.speed * 0.32 * mult) % 1;
+        drop.y = (drop.y + drop.speed * mult) % 1;
         const dx = drop.x * w;
         const dy = drop.y * h;
         ctx.moveTo(dx, dy);
         ctx.lineTo(dx + drop.len * 0.35, dy + drop.len);
       }
       ctx.stroke();
+
+      if (weatherId === 'granizo_tormenta') {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+        for (let i = 0; i < 24; i++) {
+          const d = this.rainDrops[i];
+          ctx.fillRect((d.x * w + i * 17) % w, (d.y * h + i * 11) % h, 2.5, 2.5);
+        }
+      }
     } else if (weatherId === 'humo_islas') {
       ctx.fillStyle = 'rgba(120, 113, 108, 0.16)';
       ctx.fillRect(0, 0, w, h);
@@ -1020,6 +1092,55 @@ export class IsometricRenderer {
       sunGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = sunGrad;
       ctx.fillRect(0, 0, w, h * 0.35);
+    }
+  }
+
+  drawMapAlertBadges() {
+    if (!this.sim || typeof this.sim.getMapAlerts !== 'function') return;
+    const alerts = this.sim.getMapAlerts();
+    if (!alerts || alerts.length === 0) return;
+
+    const ctx = this.ctx;
+    const pulse = 0.78 + 0.22 * Math.sin(this.animTime * 4.5);
+
+    for (let i = 0; i < alerts.length; i++) {
+      const alert = alerts[i];
+      const node = this.sim.getNodeById(alert.nodeId);
+      if (!node || !node.coords) continue;
+
+      const cell = this.sim.grid[node.coords.y]?.[node.coords.x];
+      const pt = this.gridToScreen(node.coords.x, node.coords.y, (cell ? cell.elevation : 1) + 2.8);
+      const tag = `${alert.icon} ${alert.label}`;
+
+      ctx.save();
+      ctx.font = '700 9.5px Inter, system-ui, sans-serif';
+      const boxW = ctx.measureText(tag).width + 12;
+      const boxH = 16;
+      const lx = Math.max(8, Math.min(this.canvas.width - boxW - 8, pt.x - boxW / 2));
+      const ly = Math.max(40, Math.min(this.canvas.height - 68 - boxH, pt.y - 26 - i * 4));
+
+      const bg =
+        alert.severity === 'danger'
+          ? `rgba(185, 28, 28, ${pulse.toFixed(2)})`
+          : alert.severity === 'positive'
+            ? `rgba(21, 128, 61, ${pulse.toFixed(2)})`
+            : `rgba(180, 83, 9, ${pulse.toFixed(2)})`;
+      const stroke =
+        alert.severity === 'danger' ? '#fca5a5' : alert.severity === 'positive' ? '#86efac' : '#fde047';
+
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, boxW, boxH, 99);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, lx + boxW / 2, ly + boxH / 2 + 0.5);
+      ctx.restore();
     }
   }
 
@@ -1047,5 +1168,6 @@ export class IsometricRenderer {
     this.drawFlowParticles();
     this.drawWeatherAndAtmosphere();
     this.drawNodeLabels();
+    this.drawMapAlertBadges();
   }
 }

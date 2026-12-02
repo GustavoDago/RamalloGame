@@ -33,8 +33,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 5px 12px;
+  gap: 8px;
+  padding: 4px 10px;
   background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
   border-bottom: 1px solid var(--border-color);
   flex-shrink: 0;
@@ -43,72 +43,98 @@ body {
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .shield-badge {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
   background: linear-gradient(135deg, #2563eb, #0d9488);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
   color: #fff;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
 }
 
 .brand-block h1 {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .subtitle-hud {
-  font-size: 10px;
+  font-size: 9.5px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .kpi-strip {
   display: flex;
   align-items: stretch;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
 }
 
 .kpi-card {
   background: rgba(51, 65, 85, 0.55);
   border: 1px solid var(--border-color);
   border-radius: 7px;
-  padding: 3px 8px;
+  padding: 3px 6px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-width: 100px;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kpi-card.kpi-clickable {
+  cursor: pointer;
+}
+
+.kpi-card.kpi-clickable:hover {
+  border-color: var(--accent-blue);
+  background: rgba(51, 65, 85, 0.8);
 }
 
 .kpi-label {
-  font-size: 9.5px;
+  font-size: 9px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kpi-card strong {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kpi-card small {
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .intervention-kpi {
-  min-width: 150px;
+  flex: 1.25 1 0;
+  min-width: 126px;
 }
 
 .intervention-header {
@@ -119,11 +145,11 @@ body {
 
 .risk-bar-bg {
   width: 100%;
-  height: 6px;
+  height: 5px;
   background: rgba(15, 23, 42, 0.8);
   border-radius: 99px;
   overflow: hidden;
-  margin: 3px 0;
+  margin: 2px 0;
 }
 
 .risk-bar-fill {
@@ -135,7 +161,14 @@ body {
 .time-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.time-controls button {
+  white-space: nowrap;
+  padding: 6px 9px;
+  font-size: 11px;
 }
 
 button {
@@ -216,9 +249,9 @@ button {
 
 .build-toolbar {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px 6px;
   background: #0b1220;
   border-top: 1px solid var(--border-color);
   overflow-x: auto;
@@ -229,16 +262,17 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 1px;
-  padding: 4px 8px;
-  min-width: 96px;
+  padding: 4px 5px;
+  flex: 1 1 0;
+  min-width: 82px;
   background: rgba(30, 41, 59, 0.9);
   color: #e2e8f0;
   border: 1px solid var(--border-color);
-  border-radius: 7px;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 10px;
   text-align: left;
-  flex-shrink: 0;
 }
 
 .build-tool-btn:hover {
@@ -260,14 +294,21 @@ button {
 
 .build-tool-title {
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 
 .build-tool-cost {
-  font-size: 10px;
+  font-size: 9px;
   color: #fde047;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 
 .synergy-placing-banner {
@@ -933,4 +974,80 @@ button {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
+}
+
+/* CLIMA EL NINO, HIDROMETRO PARANA, AGENTES Y OBJETIVOS */
+.climate-phase-banner {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+}
+
+.river-gauge-bar {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #38bdf8 32%, #38bdf8 68%, #f97316 80%, #ef4444 100%);
+  margin: 6px 0 4px;
+}
+
+.river-gauge-marker {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 14px;
+  background: #ffffff;
+  border: 1px solid #0f172a;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.hazard-alert-card {
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(180, 83, 9, 0.22);
+}
+
+.hazard-alert-card.danger {
+  border-color: rgba(239, 68, 68, 0.7);
+  background: rgba(153, 27, 27, 0.28);
+}
+
+.hazard-alert-card.positive {
+  border-color: rgba(34, 197, 94, 0.65);
+  background: rgba(21, 128, 61, 0.22);
+}
+
+.agent-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+  font-size: 11px;
+}
+
+.objective-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  padding: 8px 9px;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.objective-card.completed {
+  border-color: #22c55e;
+  background: rgba(21, 128, 61, 0.18);
+}
+
+@media (max-width: 1180px) {
+  .kpi-strip {
+    flex-wrap: wrap;
+  }
 }

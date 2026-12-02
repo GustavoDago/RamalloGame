@@ -1,0 +1,26 @@
+PARTIDO DE RAMALLO - VERSION PORTABLE PARA RED PRIVADA ESCOLAR
+==============================================================
+
+1. USO EN LA PC DEL DOCENTE (SERVIDOR):
+   - Hacé doble clic en "jugar-en-red.bat".
+   - Se abrirá una ventana negra mostrando una o más direcciones IP,
+     por ejemplo: http://192.168.1.50:3000
+   - Dejá esa ventana abierta durante toda la clase.
+
+2. CONEXION DE LOS ALUMNOS:
+   - Desde cualquier PC, netbook, Chromebook o tablet conectada a la misma
+     red escolar, abrí el navegador e ingresá exactamente la dirección http://...
+     que mostró la ventana del docente.
+   - Cada alumno juega una partida independiente en su navegador.
+
+3. SI LOS ALUMNOS NO SE PUEDEN CONECTAR (FIREWALL DE WINDOWS):
+   - La primera vez que ejecutes el servidor, Windows puede mostrar un aviso
+     de Seguridad: marcá "Redes privadas" y hacé clic en "Permitir acceso".
+   - Si ya fue bloqueado antes, habilitá el puerto 3000 TCP de entrada en el
+     Firewall de Windows (o cambiá el puerto ejecutando en consola:
+     set PORT=3001 && jugar-en-red.bat).
+
+4. MODO 100% SIN INSTALACION (PENDRIVE):
+   - Si la PC escolar no tiene Node.js instalado, simplemente copiá el archivo
+     "node.exe" de Node.js junto a "jugar-en-red.bat" (o generá esta carpeta
+     con "npm run build:portable:full" desde tu equipo).

@@ -8,7 +8,15 @@ import {
 } from '../data/mapData.js';
 import { ANCHOR_COMPANIES, SYNERGY_PROJECTS } from '../data/synergiesData.js';
 import { BUILD_TOOL_MAP } from '../data/buildablesData.js';
-import { HCD_INITIAL_BLOCS, HCD_ORDINANCES, DOSSIER_CATALOG } from '../data/dossiersData.js';
+import { HCD_INITIAL_BLOCS, HCD_ORDINANCES, DOSSIER_CATALOG, EMERGENCY_DOSSIERS } from '../data/dossiersData.js';
+import {
+  createSeededRng,
+  CLIMATE_PHASES,
+  getRiverAlertLevel,
+  NATURAL_HAZARDS,
+  SOCIAL_AGENTS_INITIAL,
+  MANDATE_OBJECTIVES
+} from '../data/climateData.js';
 
 export const WEATHER_STATES = {
   soleado: {
@@ -38,6 +46,24 @@ export const WEATHER_STATES = {
     commercialFactor: 0.97,
     satisfactionDelta: -1
   },
+  crecida_parana: {
+    id: 'crecida_parana',
+    name: 'Crecida del Paraná',
+    icon: '🌊',
+    roadPenalty: -5,
+    portFactor: 0.92,
+    commercialFactor: 0.84,
+    satisfactionDelta: -2
+  },
+  granizo_tormenta: {
+    id: 'granizo_tormenta',
+    name: 'Tormenta y Granizo',
+    icon: '⛈️',
+    roadPenalty: -5,
+    portFactor: 0.94,
+    commercialFactor: 0.92,
+    satisfactionDelta: -2
+  },
   bajante_parana: {
     id: 'bajante_parana',
     name: 'Bajante del Paraná',
@@ -59,11 +85,13 @@ export const WEATHER_STATES = {
 };
 
 export class RamalloSimulation {
-  constructor() {
-    this.reset();
+  constructor(options = {}) {
+    this.reset(options);
   }
 
-  reset() {
+  reset(options = {}) {
+    this.seed = options.seed !== undefined ? Number(options.seed) : 202604;
+    this.rng = createSeededRng(this.seed);
     this.month = 1;
     this.year = 2026;
     this.isIntervened = false;
@@ -130,7 +158,33 @@ export class RamalloSimulation {
     this.activeDossier = null;
     this.resolvedDossiers = [];
     this.triggeredDossierIds = new Set();
+    this.emergencyDossierCooldowns = {};
+    this._pendingEmergencyDossierId = null;
     this.lastCouncilVote = null;
+
+    // Sistema Macroclimático (arranca en fase El Niño con ciclos plurianuales y pronóstico)
+    this.climate = {
+      phaseId: 'el_nino',
+      phaseMonthsElapsed: 0,
+      phaseDuration: 12 + Math.floor(this.rng() * 7),
+      nextPhaseId: this.rng() < 0.72 ? 'neutro' : 'la_nina',
+      forecastNote: 'El Niño activo: probabilidad de lluvias sobre lo normal y repunte del Paraná en los próximos meses.',
+      activeHazard: null,
+      monthsSinceLastHazard: 1,
+      hazardCooldowns: {},
+      harvestFactor: 1.0,
+      beachTourismFactor: 1.0,
+      evacuatedCattleHeads: 0,
+      riverAlert: getRiverAlertLevel(3.25)
+    };
+    this.agents = structuredClone(SOCIAL_AGENTS_INITIAL);
+    this.objectives = MANDATE_OBJECTIVES.map((o) => ({
+      ...o,
+      completed: false,
+      completedPeriod: null
+    }));
+    this.healthyFiscalMonthsStreak = 0;
+
     this.weather = { ...WEATHER_STATES.soleado, season: this.getSeason(this.month) };
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
     this.history = [
@@ -144,7 +198,8 @@ export class RamalloSimulation {
         expenses: this.lastBudgetBreakdown.expenses.total,
         satisfaction: this.averageSatisfaction,
         interventionRisk: this.interventionRisk,
-        weatherId: this.weather.id
+        weatherId: this.weather.id,
+        riverLevel: this.neighbors.find((n) => n.id === 'entre_rios')?.metrics.riverLevelMeters || 3.1
       }
     ];
     this.eventLog = [
@@ -152,8 +207,8 @@ export class RamalloSimulation {
         month: 1,
         year: 2026,
         type: 'info',
-        title: 'Inicio de Gestión Municipal 2026',
-        text: 'El Concejo Deliberante convalidó el acuerdo con Ternium ($725M/mes indexados) y el Presupuesto 2026 con 940 cargos. Administrá las 5 localidades y 5 parajes sin caer en causal de Intervención.'
+        title: 'Inicio de Gestión 2026 · Escenario El Niño Activo',
+        text: 'El HCD convalidó el acuerdo con Ternium ($725M/mes) y el Presupuesto 2026. El ciclo El Niño trae lluvias abundantes y riesgo de crecida del Paraná sobre islas y playas.'
       }
     ];
   }
@@ -211,12 +266,31 @@ export class RamalloSimulation {
     let terniumRevenue = 725;
     let otherBigIndustryRevenue = 595; // Bunge ($210M) + ArreBeef ($155M) + Fiplasto ($85M) + COMIRSA/ACA ($145M)
 
-    // Ajuste por mercado internacional (Hidrovía / Mundo)
+    // Ajuste por mercado internacional (Hidrovía / Mundo), clima y humor de productores/ganaderos
     const worldNode = this.neighbors.find((n) => n.id === 'hidrovia_mundo');
     const beefFactor = worldNode.metrics.beefExportIndex / 100;
     const soyFactor = worldNode.metrics.soyPriceUSD / 410;
+    const harvestFactor = this.climate ? this.climate.harvestFactor : 1.0;
+
+    const ruralAgent = this.agents ? this.agents.find((a) => a.id === 'productores_rurales') : null;
+    const cattleAgent = this.agents ? this.agents.find((a) => a.id === 'ganaderos_arrebeef') : null;
+    const tourismAgent = this.agents ? this.agents.find((a) => a.id === 'turismo_comercio') : null;
+
+    const ruralActivityFactor = ruralAgent ? 0.85 + (ruralAgent.activity / 100) * 0.2 : 1.0;
+    const cattleActivityFactor = cattleAgent ? 0.82 + (cattleAgent.activity / 100) * 0.24 : 1.0;
+    const tourismActivityFactor = tourismAgent ? 0.82 + (tourismAgent.activity / 100) * 0.24 : 1.0;
+
+    // Penalidad adicional a ArreBeef si hay mucha hacienda evacuada de islas sin corrales de contingencia
+    const evacuatedHeads = this.climate ? this.climate.evacuatedCattleHeads : 0;
+    const hasCorrales = this.completedWorks.has('work_corrales_emergencia_ganado');
+    const cattleOverflowFactor =
+      evacuatedHeads > 4500 && !hasCorrales ? 0.91 : evacuatedHeads > 4500 ? 0.97 : 1.0;
+
     otherBigIndustryRevenue = Math.round(
-      210 * soyFactor + 155 * beefFactor + 85 + 145
+      210 * soyFactor * harvestFactor * ruralActivityFactor +
+        155 * beefFactor * cattleActivityFactor * cattleOverflowFactor +
+        85 +
+        145
     );
 
     if (this.policies.industrialTaxRegime === 'promocion') {
@@ -285,15 +359,19 @@ export class RamalloSimulation {
     const commercialActivityFactor = (vr.satisfaction + ram.satisfaction) / 150;
     const commercialWorkBonus =
       (this.completedWorks.has('work_caleta_costanera') ? 45 : 0) +
+      (this.completedWorks.has('work_defensa_costanera_ramallo') ? 35 : 0) +
       (this.completedWorks.has('work_centro_comercial_vr') ? 60 : 0) +
       (this.completedWorks.has('work_circuito_turismo_rural') ? 35 : 0) +
       (this.completedWorks.has('work_parque_historico_tonelero') ? 30 : 0);
 
     const commercialWeatherFactor = this.weather ? this.weather.commercialFactor : 1.0;
+    const beachFactor = this.climate ? this.climate.beachTourismFactor : 1.0;
     const commercialTSIH = Math.round(
       (380 * commercialActivityFactor + commercialWorkBonus + playerComRev) *
         this.policies.commercialTaxMultiplier *
-        commercialWeatherFactor
+        commercialWeatherFactor *
+        beachFactor *
+        tourismActivityFactor
     );
 
     // C. Tasa de Servicios Urbanos (TSU - Vecinos)
@@ -311,6 +389,9 @@ export class RamalloSimulation {
       // Rebelión fiscal del campo si suben la tasa y los caminos están rotos
       ruralCompliance *= 0.55;
     }
+    if (ruralAgent && ruralAgent.mood < 48) {
+      ruralCompliance *= 0.85;
+    }
     const campoRedVial = Math.round(
       (395 * ruralCompliance + playerRuralRev) * this.policies.ruralRoadTaxMultiplier
     );
@@ -321,7 +402,7 @@ export class RamalloSimulation {
       (this.completedWorks.has('work_acceso_sanchez') ? 85 : 0);
     const portWeatherFactor = this.weather ? this.weather.portFactor : 1.0;
     const transitoPesado = Math.round(
-      (255 * soyFactor + truckWorkBonus + playerTruckRev) *
+      (255 * soyFactor * harvestFactor + truckWorkBonus + playerTruckRev) *
         this.policies.truckDimensionTaxMultiplier *
         portWeatherFactor
     );
@@ -428,19 +509,424 @@ export class RamalloSimulation {
     return 'Primavera';
   }
 
-  updateWeather() {
-    const season = this.getSeason(this.month);
-    let stateKey = 'soleado';
-    if (this.month === 3 || this.month === 4 || this.month === 11) {
-      stateKey = 'cosecha_optima';
-    } else if (this.month === 5 || this.month === 10) {
-      stateKey = 'lluvia_sudestada';
-    } else if (this.month === 7) {
-      stateKey = 'bajante_parana';
-    } else if (this.month === 8) {
-      stateKey = 'humo_islas';
+  getMitigationFactor(hazard) {
+    if (!hazard || hazard.kind === 'positive') return 0;
+    let total = 0;
+    const works = hazard.mitigatingWorks || [];
+    for (const wId of works) {
+      if (this.completedWorks.has(wId)) {
+        total += wId === 'work_defensa_costanera_ramallo' || wId === 'work_corrales_emergencia_ganado' ? 0.25 : 0.18;
+      }
+      if (this.council && this.council.passedOrdinances.includes(wId)) {
+        total += 0.2;
+      }
     }
-    this.weather = { ...WEATHER_STATES[stateKey], season };
+    const playerRoads = this.playerStructures.filter((s) => s.toolId === 'infra_camino_escoria').length;
+    if (hazard.id === 'anegamiento_rural' && playerRoads > 0) {
+      total += Math.min(0.2, playerRoads * 0.05);
+    }
+    return Math.min(0.55, Number(total.toFixed(2)));
+  }
+
+  applyNaturalHazard(hazardDef) {
+    const mitigation = this.getMitigationFactor(hazardDef);
+    const dmgScale = hazardDef.kind === 'positive' ? 1 : 1 - mitigation;
+
+    const er = this.neighbors.find((n) => n.id === 'entre_rios');
+    const sp = this.neighbors.find((n) => n.id === 'san_pedro');
+
+    if (hazardDef.kind === 'positive') {
+      this.climate.harvestFactor = hazardDef.harvestFactor;
+      this.climate.beachTourismFactor = 1.04;
+    } else {
+      const harvestPenalty = 1 - hazardDef.harvestFactor;
+      this.climate.harvestFactor = Number((1 - harvestPenalty * dmgScale).toFixed(2));
+      if (hazardDef.beachDamage > 0) {
+        const tourismDrop = Math.max(0.05, (1 - hazardDef.commercialFactor) * dmgScale);
+        this.climate.beachTourismFactor = Number(Math.max(0.68, 1 - tourismDrop).toFixed(2));
+      } else {
+        this.climate.beachTourismFactor = 1.0;
+      }
+    }
+
+    // Nivel del Paraná y evacuación de hacienda de las Islas de las Lechiguanas hacia tierra firme
+    if (er && er.metrics) {
+      let nextRiver = er.metrics.riverLevelMeters + (hazardDef.riverDelta || 0);
+      if (typeof hazardDef.targetMinRiver === 'number') {
+        nextRiver = Math.max(nextRiver, hazardDef.targetMinRiver);
+      }
+      if (typeof hazardDef.targetMaxRiver === 'number') {
+        nextRiver = Math.min(nextRiver, hazardDef.targetMaxRiver);
+      }
+      er.metrics.riverLevelMeters = Number(Math.max(1.1, Math.min(4.75, nextRiver)).toFixed(2));
+
+      if (hazardDef.evacuateCattlePct > 0) {
+        const totalHerds = er.metrics.islandCattleHeads + (er.metrics.mainlandEvacuatedCattle || 0);
+        const pct = hazardDef.evacuateCattlePct * (1 - mitigation * 0.45);
+        const desiredEvacuated = Math.round(totalHerds * pct);
+        const deltaMove = Math.max(0, desiredEvacuated - (er.metrics.mainlandEvacuatedCattle || 0));
+        er.metrics.islandCattleHeads = Math.max(2500, er.metrics.islandCattleHeads - deltaMove);
+        er.metrics.mainlandEvacuatedCattle = (er.metrics.mainlandEvacuatedCattle || 0) + deltaMove;
+        this.climate.evacuatedCattleHeads = er.metrics.mainlandEvacuatedCattle;
+      }
+
+      if (hazardDef.beachDamage >= 2) {
+        er.metrics.beachStatus = this.completedWorks.has('work_defensa_costanera_ramallo')
+          ? 'Con restricciones parciales'
+          : 'Clausuradas por crecida';
+        if (sp && sp.metrics) sp.metrics.tourismSynergy = Math.max(40, sp.metrics.tourismSynergy - 8);
+      } else if (hazardDef.beachDamage === 1) {
+        er.metrics.beachStatus = 'Playas reducidas (Alerta)';
+      }
+
+      if (hazardDef.smokeDelta) {
+        er.metrics.smokeRisk = Math.max(
+          8,
+          Math.min(95, er.metrics.smokeRisk + Math.round(hazardDef.smokeDelta * dmgScale))
+        );
+      }
+    }
+
+    // Impacto sobre nodos afectados (caminos rurales y satisfacción)
+    if (hazardDef.ruralRoadDelta) {
+      const roadChange = Math.round(hazardDef.ruralRoadDelta * dmgScale);
+      for (const nId of hazardDef.affectedNodes || []) {
+        const node = this.getNodeById(nId);
+        if (node && typeof node.roadCondition === 'number') {
+          node.roadCondition = Math.max(20, Math.min(98, node.roadCondition + roadChange));
+        }
+      }
+    }
+
+    const satStep = hazardDef.kind === 'positive' ? 3 : -Math.max(1, Math.round(4 * dmgScale));
+    for (const nId of hazardDef.affectedNodes || []) {
+      const node = this.getNodeById(nId);
+      if (node && typeof node.satisfaction === 'number') {
+        node.satisfaction = Math.max(18, Math.min(98, node.satisfaction + satStep));
+      }
+    }
+
+    // Impacto en los 5 Agentes Sociales y Económicos
+    if (hazardDef.agentEffects && Array.isArray(this.agents)) {
+      for (const [agId, agEff] of Object.entries(hazardDef.agentEffects)) {
+        const agent = this.agents.find((a) => a.id === agId);
+        if (!agent) continue;
+        const mDelta =
+          agEff.moodDelta >= 0 ? agEff.moodDelta : Math.round(agEff.moodDelta * dmgScale);
+        const aDelta =
+          agEff.activityDelta >= 0 ? agEff.activityDelta : Math.round(agEff.activityDelta * dmgScale);
+        agent.mood = Math.max(10, Math.min(98, agent.mood + mDelta));
+        agent.activity = Math.max(15, Math.min(98, agent.activity + aDelta));
+        if (agEff.reason) {
+          agent.lastReason = agEff.reason;
+        }
+      }
+    }
+
+    this.climate.activeHazard = {
+      ...hazardDef,
+      monthsLeft: hazardDef.durationMonths || 1,
+      mitigationPct: Math.round(mitigation * 100),
+      mitigatedByDossier: false
+    };
+    this.climate.monthsSinceLastHazard = 0;
+    this.climate.hazardCooldowns[hazardDef.id] = 4;
+
+    if (
+      hazardDef.dossierId &&
+      this.monthsElapsed >= 4 &&
+      !this.activeDossier &&
+      (this.emergencyDossierCooldowns[hazardDef.dossierId] || 0) <= 0
+    ) {
+      this._pendingEmergencyDossierId = hazardDef.dossierId;
+    }
+
+    const mitText =
+      mitigation > 0
+        ? ` Tus obras preventivas mitigaron un ${Math.round(mitigation * 100)}% del impacto.`
+        : '';
+    this.logEvent(
+      hazardDef.kind === 'positive' ? 'success' : hazardDef.kind === 'danger' ? 'danger' : 'warning',
+      `${hazardDef.icon} ${hazardDef.name}`,
+      `${hazardDef.description}${mitText}`
+    );
+  }
+
+  updateClimateAndHazards() {
+    const season = this.getSeason(this.month);
+
+    // Reducir cooldowns
+    for (const key of Object.keys(this.climate.hazardCooldowns)) {
+      if (this.climate.hazardCooldowns[key] > 0) this.climate.hazardCooldowns[key] -= 1;
+    }
+    for (const key of Object.keys(this.emergencyDossierCooldowns)) {
+      if (this.emergencyDossierCooldowns[key] > 0) this.emergencyDossierCooldowns[key] -= 1;
+    }
+
+    // 1. Ciclo plurianual El Niño / Neutro / La Niña (cada 12-18 meses)
+    this.climate.phaseMonthsElapsed += 1;
+    if (this.climate.phaseMonthsElapsed >= this.climate.phaseDuration) {
+      const prevPhase = CLIMATE_PHASES[this.climate.phaseId];
+      this.climate.phaseId = this.climate.nextPhaseId;
+      this.climate.phaseMonthsElapsed = 0;
+      this.climate.phaseDuration = 12 + Math.floor(this.rng() * 7);
+
+      if (this.climate.phaseId === 'el_nino') {
+        this.climate.nextPhaseId = this.rng() < 0.72 ? 'neutro' : 'la_nina';
+      } else if (this.climate.phaseId === 'la_nina') {
+        this.climate.nextPhaseId = this.rng() < 0.72 ? 'neutro' : 'el_nino';
+      } else {
+        this.climate.nextPhaseId = this.rng() < 0.52 ? 'el_nino' : 'la_nina';
+      }
+
+      const newPhase = CLIMATE_PHASES[this.climate.phaseId];
+      this.logEvent(
+        this.climate.phaseId === 'el_nino' ? 'warning' : 'info',
+        `Cambio de Ciclo Macroclimático: ${prevPhase.shortName} → ${newPhase.name}`,
+        newPhase.summary
+      );
+    }
+
+    // 2. Evolución de afectación natural activa o sorteo de nueva afectación (~cada 3-4 meses)
+    let triggeredNewHazard = false;
+    if (this.climate.activeHazard) {
+      this.climate.activeHazard.monthsLeft -= 1;
+      if (this.climate.activeHazard.monthsLeft <= 0) {
+        this.climate.activeHazard = null;
+        this.climate.harvestFactor = 1.0;
+        this.climate.beachTourismFactor = 1.0;
+      }
+    }
+
+    if (!this.climate.activeHazard) {
+      this.climate.monthsSinceLastHazard += 1;
+      const m = this.climate.monthsSinceLastHazard;
+      const triggerProb = m < 2 ? 0 : m === 2 ? 0.24 : m === 3 ? 0.52 : m === 4 ? 0.78 : 1.0;
+
+      if (this.rng() < triggerProb) {
+        const candidates = NATURAL_HAZARDS.filter(
+          (h) =>
+            h.phases.includes(this.climate.phaseId) &&
+            (this.climate.hazardCooldowns[h.id] || 0) <= 0
+        );
+        const pool =
+          candidates.length > 0
+            ? candidates
+            : NATURAL_HAZARDS.filter((h) => h.phases.includes(this.climate.phaseId));
+        const totalWeight = pool.reduce((acc, h) => acc + h.weight, 0);
+        let roll = this.rng() * totalWeight;
+        let chosen = pool[0];
+        for (const h of pool) {
+          roll -= h.weight;
+          if (roll <= 0) {
+            chosen = h;
+            break;
+          }
+        }
+        this.applyNaturalHazard(chosen);
+        triggeredNewHazard = true;
+      }
+    }
+
+    // 3. Actualizar clima visual de la estación cuando no hay un evento específico fijando el estado
+    const phase = CLIMATE_PHASES[this.climate.phaseId];
+    let weatherKey = 'soleado';
+    if (this.climate.activeHazard) {
+      weatherKey = this.climate.activeHazard.weatherId;
+    } else {
+      const r = this.rng();
+      if (this.climate.phaseId === 'el_nino') {
+        if (r < 0.45) weatherKey = 'lluvia_sudestada';
+        else if (this.month === 3 || this.month === 4 || this.month === 11) weatherKey = 'cosecha_optima';
+      } else if (this.climate.phaseId === 'la_nina') {
+        if (this.month === 7 || this.month === 8 || r < 0.35) {
+          weatherKey = r < 0.5 ? 'bajante_parana' : 'humo_islas';
+        }
+      } else if (this.month === 3 || this.month === 4 || this.month === 11) {
+        weatherKey = 'cosecha_optima';
+      } else if (r < 0.28) {
+        weatherKey = 'lluvia_sudestada';
+      }
+    }
+    this.weather = { ...WEATHER_STATES[weatherKey], season };
+
+    // 4. Retorno gradual de hacienda desde tierra firme si el Paraná vuelve a nivel normal
+    const er = this.neighbors.find((n) => n.id === 'entre_rios');
+    if (er && er.metrics && !triggeredNewHazard && !this.climate.activeHazard) {
+      const seasonalDelta = Math.sin((this.month / 12) * Math.PI * 2) * 0.4;
+      const targetRiver = Math.max(1.35, Math.min(3.85, 2.75 + phase.riverOffset + seasonalDelta));
+      er.metrics.riverLevelMeters = Number(
+        (er.metrics.riverLevelMeters * 0.65 + targetRiver * 0.35).toFixed(2)
+      );
+      if (er.metrics.riverLevelMeters < 3.4 && (er.metrics.mainlandEvacuatedCattle || 0) > 0) {
+        const returned = Math.min(
+          er.metrics.mainlandEvacuatedCattle,
+          Math.max(1200, Math.round(er.metrics.mainlandEvacuatedCattle * 0.55))
+        );
+        er.metrics.mainlandEvacuatedCattle -= returned;
+        er.metrics.islandCattleHeads += returned;
+        this.climate.evacuatedCattleHeads = er.metrics.mainlandEvacuatedCattle;
+      }
+      if (er.metrics.riverLevelMeters < 3.45) {
+        er.metrics.beachStatus = 'Habilitadas';
+      }
+    }
+
+    if (er && er.metrics) {
+      this.climate.riverAlert = getRiverAlertLevel(er.metrics.riverLevelMeters);
+    }
+
+    // 5. Pronóstico anticipado de 2-3 meses
+    const remMonths = Math.max(0, this.climate.phaseDuration - this.climate.phaseMonthsElapsed);
+    const nextPhaseObj = CLIMATE_PHASES[this.climate.nextPhaseId];
+    if (remMonths <= 3) {
+      this.climate.forecastNote = `Pronóstico (2–3 meses): transición probable hacia ${nextPhaseObj.name} en ~${Math.max(1, remMonths)} mes(es).`;
+    } else if (this.climate.phaseId === 'el_nino') {
+      this.climate.forecastNote =
+        'Pronóstico trimestral: persiste El Niño; riesgo alto de crecida del Paraná (>3,5 m) y lluvias sobre lo normal.';
+    } else if (this.climate.phaseId === 'la_nina') {
+      this.climate.forecastNote =
+        'Pronóstico trimestral: persiste La Niña; déficit hídrico en campos y riesgo de bajante y quemas en islas.';
+    } else {
+      this.climate.forecastNote =
+        'Pronóstico trimestral: régimen Neutral con chaparrones aislados y calado estable en la Hidrovía.';
+    }
+  }
+
+  updateAgentsDynamics() {
+    if (!Array.isArray(this.agents)) return;
+    const avgRoad = this.averageRuralRoadCondition;
+    const ram = this.getNodeById('ramallo');
+    const sat = this.averageSatisfaction;
+    const er = this.neighbors.find((n) => n.id === 'entre_rios');
+    const riverMeters = er ? er.metrics.riverLevelMeters : 3.0;
+
+    for (const ag of this.agents) {
+      let targetMood = 70;
+      let targetActivity = 74;
+
+      if (ag.id === 'productores_rurales') {
+        const taxPenalty = (this.policies.ruralRoadTaxMultiplier - 1) * 32;
+        targetMood = avgRoad * 0.72 + 24 - taxPenalty + (this.climate.harvestFactor - 1) * 45;
+        targetActivity = 72 * this.climate.harvestFactor + (avgRoad - 65) * 0.35;
+      } else if (ag.id === 'ganaderos_arrebeef') {
+        const evacPenalty = (this.climate.evacuatedCattleHeads / 1000) * (this.completedWorks.has('work_corrales_emergencia_ganado') ? 0.6 : 1.5);
+        targetMood = 76 - evacPenalty - (riverMeters >= 3.5 ? 8 : 0);
+        targetActivity = 78 - evacPenalty * 0.8;
+      } else if (ag.id === 'turismo_comercio') {
+        const taxPenalty = (this.policies.commercialTaxMultiplier - 1) * 28;
+        const ramSat = ram ? ram.satisfaction : sat;
+        targetMood = ramSat * 0.65 + 24 - taxPenalty - (1 - this.climate.beachTourismFactor) * 55;
+        targetActivity = 76 * this.climate.beachTourismFactor - taxPenalty * 0.5;
+      } else if (ag.id === 'pescadores_ambiental') {
+        const smoke = er ? er.metrics.smokeRisk : 18;
+        const tonBonus = this.policies.toneleroStatus === 'loteo_portuario_forzado' ? -28 : 8;
+        targetMood = 76 - smoke * 0.4 + tonBonus;
+        targetActivity = 74 - smoke * 0.25;
+      } else if (ag.id === 'industria_gremios') {
+        const taxPenalty = this.policies.industrialTaxRegime === 'presion_fiscal' ? -18 : 6;
+        targetMood = this.staff.unionMood * 0.68 + 22 + taxPenalty - (this.staff.strikeActive ? 14 : 0);
+        targetActivity = 80 - (this.staff.strikeActive ? 16 : 0) - (this.policies.terniumLawsuitActive ? 12 : 0);
+      }
+
+      ag.mood = Math.round(Math.max(10, Math.min(98, ag.mood * 0.82 + targetMood * 0.18)));
+      ag.activity = Math.round(Math.max(15, Math.min(98, ag.activity * 0.8 + targetActivity * 0.2)));
+    }
+  }
+
+  checkMandateObjectives() {
+    if (!Array.isArray(this.objectives)) return;
+
+    const ruralAgent = this.agents.find((a) => a.id === 'productores_rurales');
+    const budget = this.lastBudgetBreakdown || this.calculateMonthlyBudget();
+
+    if (
+      this.floatingDebt === 0 &&
+      this.interventionRisk <= 20 &&
+      budget.monthlyBalance > 0
+    ) {
+      this.healthyFiscalMonthsStreak += 1;
+    } else {
+      this.healthyFiscalMonthsStreak = 0;
+    }
+
+    const checks = {
+      obj_estabilidad_fiscal:
+        this.monthsElapsed >= 6 &&
+        this.floatingDebt === 0 &&
+        this.interventionRisk <= 20 &&
+        budget.monthlyBalance > 0,
+      obj_resiliencia_climatica:
+        (this.completedWorks.has('work_defensa_costanera_ramallo') &&
+          this.completedWorks.has('work_corrales_emergencia_ganado')) ||
+        this.council.passedOrdinances.includes('ord_plan_hidrico_nino'),
+      obj_polo_sinergias: this.synergyProjects.filter((s) => s.active).length >= 3,
+      obj_equilibrio_territorial:
+        this.averageSatisfaction >= 78 &&
+        this.averageRuralRoadCondition >= 75 &&
+        this.completedWorks.size >= 2 &&
+        (!ruralAgent || ruralAgent.mood >= 65)
+    };
+
+    for (const obj of this.objectives) {
+      if (obj.completed || !checks[obj.id]) continue;
+      obj.completed = true;
+      obj.completedPeriod = `Mes ${this.month} / ${this.year}`;
+      this.treasury += obj.rewardTreasury || 0;
+      if (typeof obj.rewardRiskDelta === 'number') {
+        this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + obj.rewardRiskDelta));
+      }
+      if (obj.rewardBlocDeltas && this.council) {
+        for (const [bId, delta] of Object.entries(obj.rewardBlocDeltas)) {
+          const bloc = this.council.blocs.find((b) => b.id === bId);
+          if (bloc) bloc.support = Math.max(5, Math.min(100, bloc.support + delta));
+        }
+      }
+      this.logEvent(
+        'success',
+        `🏆 Objetivo de Mandato Cumplido: ${obj.title}`,
+        `Recompensa acreditada: ${obj.rewardText}.`
+      );
+    }
+  }
+
+  getMapAlerts() {
+    const alerts = [];
+    const haz = this.climate?.activeHazard;
+    if (haz) {
+      const targetNode = (haz.affectedNodes && haz.affectedNodes[0]) || 'ramallo';
+      alerts.push({
+        nodeId: targetNode,
+        icon: haz.icon,
+        label: haz.shortBadge,
+        severity: haz.kind
+      });
+      if (haz.evacuateCattlePct > 0 && targetNode !== 'entre_rios') {
+        alerts.push({
+          nodeId: 'entre_rios',
+          icon: '🐄',
+          label: 'Traslado Haciendas',
+          severity: 'warning'
+        });
+      }
+    }
+    if (this.policies.terniumLawsuitActive) {
+      alerts.push({
+        nodeId: 'villa_gral_savio',
+        icon: '⚖️',
+        label: 'Cautelar Ternium',
+        severity: 'danger'
+      });
+    }
+    if (this.staff.strikeActive) {
+      alerts.push({
+        nodeId: 'ramallo',
+        icon: '🪧',
+        label: 'Paro Municipal',
+        severity: 'danger'
+      });
+    }
+    return alerts;
   }
 
   // Avanza un mes la simulación regional
@@ -454,7 +940,7 @@ export class RamalloSimulation {
     }
     this.monthsElapsed += 1;
 
-    this.updateWeather();
+    this.updateClimateAndHazards();
 
     // 1. Evaluar riesgo de litigio judicial si se aplica presión fiscal excesiva sobre Grandes Contribuyentes
     if (
@@ -602,8 +1088,9 @@ export class RamalloSimulation {
       );
     }
 
-    // 6. Eventos dinámicos regionales del Sandbox
+    // 6. Eventos dinámicos regionales del Sandbox y evolución de Agentes Sociales/Económicos
     this.triggerPeriodicRegionalEvents();
+    this.updateAgentsDynamics();
 
     // 7. Dinámica del Concejo Deliberante (HCD), Rendición de Cuentas y Elecciones
     this.updateCouncilSupport();
@@ -636,9 +1123,11 @@ export class RamalloSimulation {
     // 8. Calcular el Riesgo de Intervención (0 a 100%)
     this.updateInterventionRisk(budget, hospitalStaffFactor, hospitalSuppliesFactor);
 
-    // 9. Disparar Expediente interactivo si corresponde por mes de gestión
+    // 9. Evaluar Objetivos de Mandato y disparar Expediente interactivo si corresponde
+    this.checkMandateObjectives();
     this.checkAndTriggerDossier();
 
+    const erSnap = this.neighbors.find((n) => n.id === 'entre_rios');
     this.history.push({
       month: this.month,
       year: this.year,
@@ -649,7 +1138,8 @@ export class RamalloSimulation {
       expenses: budget.expenses.total,
       satisfaction: this.averageSatisfaction,
       interventionRisk: this.interventionRisk,
-      weatherId: this.weather.id
+      weatherId: this.weather.id,
+      riverLevel: erSnap ? erSnap.metrics.riverLevelMeters : 3.1
     });
 
     return budget;
@@ -667,26 +1157,26 @@ export class RamalloSimulation {
       Math.min(85, Math.round((1.35 - healthScore) * 65))
     );
 
-    // El flujo de camiones desde Pergamino y Arrecifes por la RP 51 depende del estado vial y de la tasa al camión
+    // El flujo de camiones desde Pergamino y Arrecifes por la RP 51 depende del estado vial, la cosecha y la tasa al camión
     const truckPenalty = (this.policies.truckDimensionTaxMultiplier - 1) * 3500;
+    const harvestMult = this.climate ? this.climate.harvestFactor : 1.0;
     perg.metrics.grainTrucksPerMonth = Math.max(
-      8000,
-      Math.round(14500 - truckPenalty + (this.averageRuralRoadCondition - 65) * 60)
+      7500,
+      Math.round((14500 * harvestMult) - truckPenalty + (this.averageRuralRoadCondition - 65) * 60)
     );
 
-    // Ciclo estacional del río Paraná e islas entrerrianas
-    const seasonalDelta = Math.sin((this.month / 12) * Math.PI * 2) * 0.45;
-    if (this.weather && this.weather.id === 'bajante_parana') {
-      er.metrics.riverLevelMeters = 1.45;
-      er.metrics.smokeRisk = 28;
-    } else if (this.weather && this.weather.id === 'humo_islas') {
-      er.metrics.riverLevelMeters = 1.85;
-      er.metrics.smokeRisk = 68;
-    } else {
-      er.metrics.riverLevelMeters = Number(
-        Math.max(1.2, Math.min(4.8, 3.0 + seasonalDelta)).toFixed(2)
-      );
-      er.metrics.smokeRisk = 18;
+    // Ciclo del Paraná cuando no hay evento climático forzando el hidrómetro
+    if (er && er.metrics && !this.climate?.activeHazard) {
+      if (this.weather && this.weather.id === 'bajante_parana') {
+        er.metrics.riverLevelMeters = Math.min(er.metrics.riverLevelMeters, 1.55);
+        er.metrics.smokeRisk = Math.max(er.metrics.smokeRisk, 28);
+      } else if (this.weather && this.weather.id === 'humo_islas') {
+        er.metrics.riverLevelMeters = Math.min(er.metrics.riverLevelMeters, 1.95);
+        er.metrics.smokeRisk = Math.max(er.metrics.smokeRisk, 62);
+      } else {
+        er.metrics.smokeRisk = Math.max(12, Math.round(er.metrics.smokeRisk * 0.8 + 18 * 0.2));
+      }
+      this.climate.riverAlert = getRiverAlertLevel(er.metrics.riverLevelMeters);
     }
   }
 
@@ -1339,6 +1829,7 @@ export class RamalloSimulation {
     const riskDelta = check ? check.interventionRiskDelta : -5;
     this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + riskDelta));
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.checkMandateObjectives();
 
     this.logEvent(
       check && check.warnings.length > 0 ? 'warning' : 'success',
@@ -1407,15 +1898,36 @@ export class RamalloSimulation {
       );
     }
 
+    // Impacto directo de la obra pública local en los bloques afines del HCD
+    const fallbackHcdDeltas =
+      work.effects.hcdBlocDeltas ||
+      (node.kind === 'paraje' || node.id === 'perez_millan' || node.id === 'el_paraiso'
+        ? { vecinalismo: 8 }
+        : node.id === 'villa_gral_savio' || node.id === 'villa_ramallo'
+          ? { oposicion_productiva: 7, oficialismo: 4 }
+          : { gremial_ambiental: 7, oficialismo: 5 });
+
+    const hcdSummary = [];
+    if (this.council && Array.isArray(this.council.blocs)) {
+      for (const [bId, delta] of Object.entries(fallbackHcdDeltas)) {
+        const bloc = this.council.blocs.find((b) => b.id === bId);
+        if (bloc) {
+          bloc.support = Math.max(5, Math.min(100, bloc.support + delta));
+          hcdSummary.push(`${bloc.name} +${delta}%`);
+        }
+      }
+    }
+
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.checkMandateObjectives();
 
     this.logEvent(
       'success',
       `Obra Inaugurada en ${node.name}: ${work.name}`,
-      `Inversión de $${effectiveCost}M completada. ${work.description}`
+      `Inversión de $${effectiveCost}M completada. ${work.description}${hcdSummary.length ? ` Respaldo HCD: ${hcdSummary.join(' · ')}.` : ''}`
     );
 
-    return { ok: true, work, effectiveCost };
+    return { ok: true, work, effectiveCost, hcdDeltas: fallbackHcdDeltas };
   }
 
   // Gestión de Personal y Paritarias Municipales
@@ -1530,24 +2042,33 @@ export class RamalloSimulation {
     else if (this.policies.industrialTaxRegime === 'presion_fiscal') regimeDelta = -15;
     else if (this.policies.industrialTaxRegime === 'acuerdo') regimeDelta = 4;
 
+    const ruralAgent = this.agents ? this.agents.find((a) => a.id === 'productores_rurales') : null;
+    const tourismAgent = this.agents ? this.agents.find((a) => a.id === 'turismo_comercio') : null;
+    const fishingAgent = this.agents ? this.agents.find((a) => a.id === 'pescadores_ambiental') : null;
+    const indAgent = this.agents ? this.agents.find((a) => a.id === 'industria_gremios') : null;
+
     for (const bloc of this.council.blocs) {
       let target = bloc.support;
       if (bloc.id === 'oficialismo') {
         const debtPenalty = this.floatingDebt > 1500 ? -15 : 0;
         const riskPenalty = this.interventionRisk > 65 ? -18 : 0;
-        target = sat * 0.95 + debtPenalty + riskPenalty;
+        const indShift = indAgent ? (indAgent.mood - 70) * 0.25 : 0;
+        target = sat * 0.95 + debtPenalty + riskPenalty + indShift;
       } else if (bloc.id === 'vecinalismo') {
-        target = roadAvg * 0.55 + pmSat * 0.45 - 6;
+        const ruralShift = ruralAgent ? (ruralAgent.mood - 70) * 0.25 : 0;
+        target = roadAvg * 0.55 + pmSat * 0.45 - 6 + ruralShift;
       } else if (bloc.id === 'oposicion_productiva') {
         const tsuPenalty = (this.policies.tsuMultiplier - 1.0) * 35;
         const roadTaxPenalty = (this.policies.ruralRoadTaxMultiplier - 1.0) * 35;
-        target = 50 + regimeDelta - tsuPenalty - roadTaxPenalty;
+        const comShift = tourismAgent ? (tourismAgent.mood - 70) * 0.22 : 0;
+        target = 50 + regimeDelta - tsuPenalty - roadTaxPenalty + comShift;
       } else if (bloc.id === 'gremial_ambiental') {
         const strikePenalty = this.staff.strikeActive ? -15 : 0;
         let envDelta = 0;
         if (this.policies.toneleroStatus === 'loteo_portuario_forzado') envDelta = -25;
         else if (this.policies.toneleroStatus === 'protegido' || this.policies.toneleroStatus === 'reserva_activa') envDelta = 8;
-        target = this.staff.unionMood * 0.78 + strikePenalty + envDelta;
+        const envShift = fishingAgent ? (fishingAgent.mood - 70) * 0.2 : 0;
+        target = this.staff.unionMood * 0.78 + strikePenalty + envDelta + envShift;
       }
       bloc.support = Math.round(Math.max(5, Math.min(100, bloc.support * 0.85 + target * 0.15)));
     }
@@ -1664,8 +2185,45 @@ export class RamalloSimulation {
         }
       }
     }
+    if (eff.agentEffects && Array.isArray(this.agents)) {
+      for (const [agId, agEff] of Object.entries(eff.agentEffects)) {
+        const agent = this.agents.find((a) => a.id === agId);
+        if (!agent) continue;
+        if (typeof agEff.moodDelta === 'number') {
+          agent.mood = Math.max(10, Math.min(98, agent.mood + agEff.moodDelta));
+        }
+        if (typeof agEff.activityDelta === 'number') {
+          agent.activity = Math.max(15, Math.min(98, agent.activity + agEff.activityDelta));
+        }
+        if (agEff.reason) {
+          agent.lastReason = agEff.reason;
+        }
+      }
+    }
+    if (eff.mitigateHazard && this.climate) {
+      if (this.climate.activeHazard) {
+        this.climate.activeHazard.mitigatedByDossier = true;
+      }
+      if (eff.mitigateHazard === true || eff.mitigateHazard === 'all') {
+        this.climate.harvestFactor = Math.max(this.climate.harvestFactor, 0.96);
+        this.climate.beachTourismFactor = Math.max(this.climate.beachTourismFactor, 0.9);
+      }
+      const er = this.neighbors.find((n) => n.id === 'entre_rios');
+      if (er && er.metrics) {
+        if ((er.metrics.mainlandEvacuatedCattle || 0) > 0) {
+          const stabilized = Math.round(er.metrics.mainlandEvacuatedCattle * 0.25);
+          er.metrics.mainlandEvacuatedCattle = Math.max(0, er.metrics.mainlandEvacuatedCattle - stabilized);
+          er.metrics.islandCattleHeads += stabilized;
+          this.climate.evacuatedCattleHeads = er.metrics.mainlandEvacuatedCattle;
+        }
+        if (eff.mitigateHazard === true && er.metrics.beachStatus === 'Clausuradas por crecida') {
+          er.metrics.beachStatus = 'Asistencia a Costanera';
+        }
+      }
+    }
 
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.checkMandateObjectives();
     this.logEvent(
       'success',
       `HCD Sancionó: ${ord.name}`,
@@ -1725,17 +2283,47 @@ export class RamalloSimulation {
 
   checkAndTriggerDossier() {
     if (this.isIntervened || this.activeDossier) return null;
-    const nextDossier = DOSSIER_CATALOG.find(
+
+    // 1. Priorizar expedientes programados del mes exacto (ej. Mes 3 Ternium) para no perder hitos clave
+    const dueScheduled = DOSSIER_CATALOG.find(
       (d) => !this.triggeredDossierIds.has(d.id) && this.monthsElapsed >= d.triggerMonth
     );
-    if (!nextDossier) return null;
+    if (dueScheduled && this.monthsElapsed === dueScheduled.triggerMonth) {
+      this.triggeredDossierIds.add(dueScheduled.id);
+      this.activeDossier = structuredClone(dueScheduled);
+      this.logEvent(
+        'warning',
+        `Expediente en Despacho: ${dueScheduled.title}`,
+        `${dueScheduled.category} · ${dueScheduled.actors}`
+      );
+      return this.activeDossier;
+    }
 
-    this.triggeredDossierIds.add(nextDossier.id);
-    this.activeDossier = structuredClone(nextDossier);
+    // 2. Expediente de emergencia climática pendiente
+    if (this._pendingEmergencyDossierId) {
+      const emId = this._pendingEmergencyDossierId;
+      this._pendingEmergencyDossierId = null;
+      const emDossier = EMERGENCY_DOSSIERS.find((d) => d.id === emId);
+      if (emDossier) {
+        this.emergencyDossierCooldowns[emId] = 6;
+        this.activeDossier = structuredClone(emDossier);
+        this.logEvent(
+          'warning',
+          `Expediente de Emergencia: ${emDossier.title}`,
+          `${emDossier.category} · ${emDossier.actors}`
+        );
+        return this.activeDossier;
+      }
+    }
+
+    if (!dueScheduled) return null;
+
+    this.triggeredDossierIds.add(dueScheduled.id);
+    this.activeDossier = structuredClone(dueScheduled);
     this.logEvent(
       'warning',
-      `Expediente en Despacho: ${nextDossier.title}`,
-      `${nextDossier.category} · ${nextDossier.actors}`
+      `Expediente en Despacho: ${dueScheduled.title}`,
+      `${dueScheduled.category} · ${dueScheduled.actors}`
     );
     return this.activeDossier;
   }
@@ -1815,6 +2403,42 @@ export class RamalloSimulation {
         }
       }
     }
+    if (eff.agentEffects && Array.isArray(this.agents)) {
+      for (const [agId, agEff] of Object.entries(eff.agentEffects)) {
+        const agent = this.agents.find((a) => a.id === agId);
+        if (!agent) continue;
+        if (typeof agEff.moodDelta === 'number') {
+          agent.mood = Math.max(10, Math.min(98, agent.mood + agEff.moodDelta));
+        }
+        if (typeof agEff.activityDelta === 'number') {
+          agent.activity = Math.max(15, Math.min(98, agent.activity + agEff.activityDelta));
+        }
+        if (agEff.reason) {
+          agent.lastReason = agEff.reason;
+        }
+      }
+    }
+    if (eff.mitigateHazard && this.climate) {
+      if (this.climate.activeHazard) {
+        this.climate.activeHazard.mitigatedByDossier = true;
+      }
+      if (eff.mitigateHazard === true || eff.mitigateHazard === 'all') {
+        this.climate.harvestFactor = Math.max(this.climate.harvestFactor, 0.96);
+        this.climate.beachTourismFactor = Math.max(this.climate.beachTourismFactor, 0.9);
+      }
+      const er = this.neighbors.find((n) => n.id === 'entre_rios');
+      if (er && er.metrics) {
+        if ((er.metrics.mainlandEvacuatedCattle || 0) > 0) {
+          const stabilized = Math.round(er.metrics.mainlandEvacuatedCattle * 0.25);
+          er.metrics.mainlandEvacuatedCattle = Math.max(0, er.metrics.mainlandEvacuatedCattle - stabilized);
+          er.metrics.islandCattleHeads += stabilized;
+          this.climate.evacuatedCattleHeads = er.metrics.mainlandEvacuatedCattle;
+        }
+        if (eff.mitigateHazard === true && er.metrics.beachStatus === 'Clausuradas por crecida') {
+          er.metrics.beachStatus = 'Asistencia a Costanera';
+        }
+      }
+    }
 
     this.resolvedDossiers.unshift({
       id: dossier.id,
@@ -1827,6 +2451,7 @@ export class RamalloSimulation {
     });
     this.activeDossier = null;
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.checkMandateObjectives();
 
     this.logEvent(
       'info',

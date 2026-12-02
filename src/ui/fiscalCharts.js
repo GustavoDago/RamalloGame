@@ -1,5 +1,11 @@
 // Gráficos fiscales SVG autocontenidos (cero dependencias externas, compatibles con Node y navegador)
 
+export function formatSignedMoney(value, suffix = ' M/mes') {
+  const num = Number(value) || 0;
+  const formatted = Math.abs(num).toLocaleString('es-AR');
+  return `${num >= 0 ? '+' : '-'}$${formatted}${suffix}`;
+}
+
 export function renderRevenueDonutSvg(budget) {
   const rev = budget.revenues;
   const total = Math.max(1, rev.total);
@@ -158,7 +164,7 @@ export function renderHistoryChartSvg(history) {
   }
 
   const bal = Number(last.monthlyBalance) || 0;
-  const balTxt = `${bal >= 0 ? '+' : ''}$${bal}M/mes`;
+  const balTxt = formatSignedMoney(bal, 'M/mes');
   const balColor = bal >= 0 ? '#4ade80' : '#f87171';
 
   return `
@@ -168,9 +174,9 @@ export function renderHistoryChartSvg(history) {
       ${treasurySeries}
       ${satSeries}
       ${riskSeries}
-      <text x="12" y="13" fill="#38bdf8" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">● Tesorería ($${(Number(last.treasury) || 0).toLocaleString('es-AR')}M)</text>
-      <text x="155" y="13" fill="${balColor}" font-weight="700" font-size="9.5" font-family="Inter,system-ui,sans-serif">Balance: ${balTxt}</text>
-      <text x="348" y="13" text-anchor="end" fill="#f87171" font-size="9" font-family="Inter,system-ui,sans-serif">┈ Riesgo ${last.interventionRisk}%</text>
+      <text x="8" y="13" fill="#38bdf8" font-weight="700" font-size="8.8" font-family="Inter,system-ui,sans-serif">● Caja $${(Number(last.treasury) || 0).toLocaleString('es-AR')}M</text>
+      <text x="190" y="13" text-anchor="middle" fill="${balColor}" font-weight="700" font-size="8.8" font-family="Inter,system-ui,sans-serif">Bal: ${balTxt}</text>
+      <text x="352" y="13" text-anchor="end" fill="#f87171" font-size="8.8" font-family="Inter,system-ui,sans-serif">┈ Riesgo ${last.interventionRisk}%</text>
       <text x="12" y="121" fill="#94a3b8" font-size="9" font-family="Inter,system-ui,sans-serif">Inicio ${slice[0].month}/${slice[0].year}</text>
       <text x="180" y="121" text-anchor="middle" fill="#4ade80" font-size="9" font-family="Inter,system-ui,sans-serif">— Satisfacción ${last.satisfaction}%</text>
       <text x="348" y="121" text-anchor="end" fill="#94a3b8" font-size="9" font-family="Inter,system-ui,sans-serif">Actual ${last.month}/${last.year}</text>

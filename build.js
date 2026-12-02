@@ -6,6 +6,7 @@ const files = [
   'src/data/synergiesData.js',
   'src/data/buildablesData.js',
   'src/data/dossiersData.js',
+  'src/data/climateData.js',
   'src/core/simulation.js',
   'src/render/spriteAtlas.js',
   'src/render/isometricRenderer.js',

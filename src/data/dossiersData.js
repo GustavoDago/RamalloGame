@@ -93,6 +93,211 @@ export const HCD_ORDINANCES = [
       nodeSatisfactionDeltas: { ramallo: 6, el_tonelero: 6 },
       blocSupportDeltas: { gremial_ambiental: 16 }
     }
+  },
+  {
+    id: 'ord_plan_hidrico_nino',
+    name: 'Plan Hídrico Integral y Fondo de Contingencia Climática',
+    cost: 320,
+    focusBlocId: 'vecinalismo',
+    repeatableYearly: false,
+    description:
+      'Crea reservorios pluviales, alcantarillas troncales y un protocolo de alerta temprana ante crecidas del Paraná o exceso hídrico de El Niño.',
+    effects: {
+      riskDelta: -5,
+      allParajesRoadDelta: 6,
+      blocSupportDeltas: { vecinalismo: 12, gremial_ambiental: 8 }
+    }
+  }
+];
+
+export const EMERGENCY_DOSSIERS = [
+  {
+    id: 'exp_emergencia_crecida_evacuacion',
+    isEmergency: true,
+    category: 'Emergencia Hídrica · El Niño',
+    title: 'Paraná en Evacuación (>4,2 m): Traslado de Hacienda y Playas Anegadas',
+    actors: 'Ganaderos Isleños · ArreBeef · Prefectura · Hoteleros y Comercio de Ramallo',
+    summary:
+      'La crecida inunda las Islas de las Lechiguanas obligando a evacuar miles de vacas en barcazas hacia campos en tierra firme de Ramallo, mientras el agua tapa las playas turísticas de la costa.',
+    options: [
+      {
+        id: 'opt_crecida_asistencia_integral',
+        label: 'Habilitar Campos de Pastoreo Municipal y Auxilio a Turismo Costero ($210M)',
+        summary: 'Organiza el arribo de hacienda sin saturar caminos rurales, sostiene a ArreBeef y compensa tasas comerciales ribereñas.',
+        effects: {
+          treasuryDelta: -210,
+          riskDelta: -4,
+          mitigateHazard: true,
+          nodeEffects: {
+            ramallo: { satisfactionDelta: 6 },
+            perez_millan: { satisfactionDelta: 5 }
+          },
+          agentEffects: {
+            ganaderos_arrebeef: { moodDelta: 14, activityDelta: 10, reason: 'Operativo ordenado de evacuación de vacas hacia tierra firme' },
+            turismo_comercio: { moodDelta: 13, activityDelta: 10, reason: 'Alivio de tasas SIATSEH ante cierre temporal de playas' }
+          },
+          blocSupportDeltas: { vecinalismo: 8, oposicion_productiva: 7, gremial_ambiental: 5 }
+        }
+      },
+      {
+        id: 'opt_crecida_priorizar_campo',
+        label: 'Afectar Solo Logística Rural y Barcazas para Rescate Ganadero ($95M)',
+        summary: 'Mitiga pérdidas en islas y ArreBeef con bajo gasto, pero el sector turístico costero queda sin alivio.',
+        effects: {
+          treasuryDelta: -95,
+          riskDelta: -1,
+          mitigateHazard: 'cattle',
+          agentEffects: {
+            ganaderos_arrebeef: { moodDelta: 10, activityDelta: 8, reason: 'Prioridad en barcazas y recepción de ganado isleño' },
+            turismo_comercio: { moodDelta: -5, activityDelta: -4, reason: 'Sector costero reclama ayuda ante playas bajo agua' }
+          },
+          blocSupportDeltas: { vecinalismo: 7, oposicion_productiva: -4 }
+        }
+      },
+      {
+        id: 'opt_crecida_esperar_bajante',
+        label: 'Mantener Guardia Mínima de Defensa Civil sin Partida Extra',
+        summary: 'Cuida la tesorería municipal pero agrava el malestar de ganaderos isleños y comerciantes costeros.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: 7,
+          agentEffects: {
+            ganaderos_arrebeef: { moodDelta: -8, activityDelta: -6, reason: 'Evacuación desordenada encarece traslado y pastoreo en tierra firme' },
+            turismo_comercio: { moodDelta: -9, activityDelta: -6, reason: 'Descontento por falta de contención ante temporada perdida' }
+          },
+          blocSupportDeltas: { vecinalismo: -7, oposicion_productiva: -6 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_emergencia_anegamiento',
+    isEmergency: true,
+    category: 'Emergencia Rural · El Niño',
+    title: 'Anegamiento en Cuarteles Rurales: Retención de Red Vial y Caminos Cortados',
+    actors: 'Sociedad Rural · FAA · Escuelas Rurales de Mutti, Zino y Costa Brava',
+    summary:
+      'Las precipitaciones reiteradas dejaron caminos rurales intransitables entre Paraje Mutti, Paraje Zino y Costa Brava, frenando el transporte escolar y la salida de cereal.',
+    options: [
+      {
+        id: 'opt_anegamiento_bombeo_tosca',
+        label: 'Operativo de Bombeo, Zanjeo y Tosca de Emergencia ($170M)',
+        summary: 'Desagota zonas bajas, recupera transitabilidad y evita rebelión fiscal rural.',
+        effects: {
+          treasuryDelta: -170,
+          riskDelta: -3,
+          mitigateHazard: true,
+          nodeEffects: {
+            paraje_mutti: { roadDelta: 10, satisfactionDelta: 6 },
+            paraje_zino: { roadDelta: 9, satisfactionDelta: 6 },
+            costa_brava: { roadDelta: 9, satisfactionDelta: 5 }
+          },
+          agentEffects: {
+            productores_rurales: { moodDelta: 12, activityDelta: 10, reason: 'Desagote y repaso urgente de caminos hacia RP 51' }
+          },
+          blocSupportDeltas: { vecinalismo: 9, oposicion_productiva: 5 }
+        }
+      },
+      {
+        id: 'opt_anegamiento_prorroga_vial',
+        label: 'Prorrogar Vencimientos de Tasa de Red Vial sin Obra Extra',
+        summary: 'Calma tensiones con productores sin gastar caja hoy, aunque baja la recaudación rural del mes.',
+        effects: {
+          treasuryDelta: -60,
+          riskDelta: 0,
+          agentEffects: {
+            productores_rurales: { moodDelta: 6, activityDelta: 2, reason: 'Alivio financiero ante demora en cosecha' }
+          },
+          blocSupportDeltas: { oposicion_productiva: 5, vecinalismo: 2 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_emergencia_granizo',
+    isEmergency: true,
+    category: 'Emergencia Climática',
+    title: 'Temporal de Granizo y Daños en El Paraíso, Zino y Redes COOSPRAL',
+    actors: 'COOSPRAL · Cooperativas ACA / AFA · Productores de El Paraíso y Zino',
+    summary:
+      'Una fuerte tormenta con granizo dañó cultivos de maíz/soja y provocó cortes eléctricos y voladuras de techos en galpones de acopio.',
+    options: [
+      {
+        id: 'opt_granizo_fondo_cooperativo',
+        label: 'Fondo Conjunto con COOSPRAL y Declaración de Emergencia ($140M)',
+        summary: 'Restablece rápidamente la red eléctrica rural y gestiona prórrogas provinciales para chacareros.',
+        effects: {
+          treasuryDelta: -140,
+          riskDelta: -3,
+          mitigateHazard: true,
+          nodeEffects: {
+            el_paraiso: { satisfactionDelta: 6, servicesDelta: 5 },
+            paraje_zino: { satisfactionDelta: 6 }
+          },
+          agentEffects: {
+            productores_rurales: { moodDelta: 11, activityDelta: 8, reason: 'Asistencia técnica y rápida reposición energética con COOSPRAL' },
+            turismo_comercio: { moodDelta: 5, activityDelta: 4, reason: 'Normalización eléctrica en locales y galpones' }
+          },
+          blocSupportDeltas: { oficialismo: 5, vecinalismo: 7 }
+        }
+      },
+      {
+        id: 'opt_granizo_solo_defensa',
+        label: 'Asistencia Básica con Cuadrillas Municipales ($45M)',
+        summary: 'Atiende únicamente despeje de árboles y edificios públicos.',
+        effects: {
+          treasuryDelta: -45,
+          riskDelta: 2,
+          agentEffects: {
+            productores_rurales: { moodDelta: -4, activityDelta: -3, reason: 'Productores esperan mayor acompañamiento municipal' }
+          },
+          blocSupportDeltas: { vecinalismo: -3 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_emergencia_sequia',
+    isEmergency: true,
+    category: 'Emergencia Hídrica · La Niña',
+    title: 'Sequía y Bajante Crítica del Paraná: Calado Restringido y Rindes Bajos',
+    actors: 'Bunge · Pescadores Artesanales · Sociedad Rural · Prefectura',
+    summary:
+      'La bajante extrema deja bancos de arena en la costa de Ramallo y la falta de lluvia recorta los rindes agrícolas en el partido.',
+    options: [
+      {
+        id: 'opt_sequia_dragado_y_alivio',
+        label: 'Dragado de Emergencia en Caleta y Crédito Puente Rural ($160M)',
+        summary: 'Mantiene operativa la caleta de pescadores y amortigua la caída de actividad agropecuaria.',
+        effects: {
+          treasuryDelta: -160,
+          riskDelta: -3,
+          mitigateHazard: true,
+          nodeEffects: {
+            ramallo: { satisfactionDelta: 5 },
+            paraje_zino: { satisfactionDelta: 4 }
+          },
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: 12, activityDelta: 10, reason: 'Dragado habilita salida de embarcaciones de la caleta' },
+            productores_rurales: { moodDelta: 9, activityDelta: 6, reason: 'Acompañamiento fiscal ante pérdida de rinde por La Niña' }
+          },
+          blocSupportDeltas: { gremial_ambiental: 7, vecinalismo: 7 }
+        }
+      },
+      {
+        id: 'opt_sequia_ajuste_pasivo',
+        label: 'Esperar Repunte desde la Alta Cuenca sin Erogación Extra',
+        summary: 'Preserva reservas en caja mientras se resiente el movimiento portuario y rural.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: 4,
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: -6, activityDelta: -5, reason: 'Caleta aislada por bancos de arena' }
+          },
+          blocSupportDeltas: { gremial_ambiental: -5 }
+        }
+      }
+    ]
   }
 ];
 

@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RamalloSimulation, WEATHER_STATES } from '../src/core/simulation.js';
 import { GRID_SIZE, TILE_TYPES, FLOW_ROUTES } from '../src/data/mapData.js';
+import { NATURAL_HAZARDS } from '../src/data/climateData.js';
 import { SpriteAtlas } from '../src/render/spriteAtlas.js';
 import {
+  formatSignedMoney,
   renderRevenueDonutSvg,
   renderExpenseBarsSvg,
   renderHistoryChartSvg
@@ -214,41 +216,37 @@ test('9. Colocación libre de Sinergia sobre el mapa (activateSynergy con coorde
   assert.equal(sim.grid[17][21].synergyId, 'syn_datacenter_500kv');
 });
 
-test('10. Sistema climático y estacional: evolución determinista y registro histórico completo', () => {
-  const sim = new RamalloSimulation();
-  assert.equal(sim.weather.id, WEATHER_STATES.soleado.id);
-  assert.equal(sim.weather.season, 'Verano');
-  assert.equal(sim.history.length, 1);
+test('10. Sistema macroclimático El Niño / La Niña: reproducibilidad por seed, pronóstico y rotación de ciclos', () => {
+  const simA = new RamalloSimulation({ seed: 123456 });
+  const simB = new RamalloSimulation({ seed: 123456 });
 
-  const seenWeathers = new Set([sim.weather.id]);
-  for (let i = 0; i < 7; i++) {
-    sim.stepMonth();
-    seenWeathers.add(sim.weather.id);
-    if (sim.month === 7) {
-      assert.equal(sim.weather.id, 'bajante_parana');
-      const er7 = sim.getNodeById('entre_rios');
-      assert.equal(er7.metrics.riverLevelMeters, 1.45);
-    }
+  assert.equal(simA.weather.id, WEATHER_STATES.soleado.id);
+  assert.equal(simA.weather.season, 'Verano');
+  assert.equal(simA.climate.phaseId, 'el_nino');
+  assert.ok(simA.climate.forecastNote.includes('El Niño') || simA.climate.forecastNote.includes('Pronóstico'));
+  assert.ok(simA.climate.riverAlert);
+  assert.equal(simA.history.length, 1);
+
+  const phasesSeen = new Set([simA.climate.phaseId]);
+  for (let i = 0; i < 20; i++) {
+    simA.treasury = Math.max(simA.treasury, 3500);
+    simB.treasury = Math.max(simB.treasury, 3500);
+    simA.stepMonth();
+    simB.stepMonth();
+    phasesSeen.add(simA.climate.phaseId);
+    assert.equal(simA.weather.id, simB.weather.id);
+    assert.equal(simA.climate.phaseId, simB.climate.phaseId);
   }
 
-  assert.equal(sim.month, 8);
-  assert.equal(sim.weather.id, 'humo_islas');
-  assert.equal(sim.weather.season, 'Invierno');
-
-  const er8 = sim.getNodeById('entre_rios');
-  assert.ok(er8.metrics.smokeRisk >= 68);
-  assert.ok(seenWeathers.has('cosecha_optima'));
-  assert.ok(seenWeathers.has('lluvia_sudestada'));
-  assert.ok(seenWeathers.has('bajante_parana'));
-  assert.ok(seenWeathers.has('humo_islas'));
-  assert.equal(sim.history.length, 8);
-  assert.ok(sim.history[7].revenue > 0);
-  assert.ok(sim.history[7].expenses > 0);
+  assert.ok(phasesSeen.size >= 2, 'La fase macroclimática debe rotar tras 12-18 meses');
+  assert.equal(simA.history.length, 21);
+  assert.ok(simA.history[20].revenue > 0);
+  assert.ok(simA.history[20].expenses > 0);
 
   // Verificar resolución de claves en SpriteAtlas de forma segura bajo Node
   const atlas = new SpriteAtlas();
-  assert.equal(atlas.resolveCellSpriteKey(sim.grid[12][12]), 'ternium_plant');
-  assert.equal(atlas.resolveCellSpriteKey(sim.grid[41][29]), 'arrebeef_plant');
+  assert.equal(atlas.resolveCellSpriteKey(simA.grid[12][12]), 'ternium_plant');
+  assert.equal(atlas.resolveCellSpriteKey(simA.grid[41][29]), 'arrebeef_plant');
 });
 
 test('11. Gráficos fiscales SVG: Donut, Barras e Histórico sin NaN en 1 mes y múltiples meses', () => {
@@ -340,4 +338,85 @@ test('13. Expedientes Interactivos: disparo programado en Mes 3, resolución y p
 
   const secondTry = sim.resolveDossier('opt_acuerdo_inversion');
   assert.equal(secondTry.ok, false);
+});
+
+test('14. El Niño - Crecida en Evacuación: evacúa vacas isleñas, daña playas/turismo y golpea agentes', () => {
+  const sim = new RamalloSimulation({ seed: 999 });
+  const er = sim.getNodeById('entre_rios');
+  const cattleBefore = er.metrics.islandCattleHeads;
+  const comBefore = sim.calculateMonthlyBudget().revenues.commercialTSIH;
+  const cattleAgentBefore = sim.agents.find((a) => a.id === 'ganaderos_arrebeef').mood;
+  const tourismAgentBefore = sim.agents.find((a) => a.id === 'turismo_comercio').mood;
+
+  const floodDef = NATURAL_HAZARDS.find((h) => h.id === 'crecida_parana_evacuacion');
+  sim.monthsElapsed = 5;
+  sim.applyNaturalHazard(floodDef);
+
+  assert.ok(er.metrics.riverLevelMeters >= 4.0);
+  assert.ok(er.metrics.mainlandEvacuatedCattle > 5000);
+  assert.ok(er.metrics.islandCattleHeads < cattleBefore);
+  assert.equal(er.metrics.beachStatus, 'Clausuradas por crecida');
+
+  const comAfter = sim.calculateMonthlyBudget().revenues.commercialTSIH;
+  assert.ok(comAfter < comBefore);
+  assert.ok(sim.agents.find((a) => a.id === 'ganaderos_arrebeef').mood < cattleAgentBefore);
+  assert.ok(sim.agents.find((a) => a.id === 'turismo_comercio').mood < tourismAgentBefore);
+  assert.ok(sim.getMapAlerts().some((a) => a.nodeId === 'entre_rios'));
+});
+
+test('15. Obras preventivas amortiguan El Niño y obras locales fortalecen bloques del HCD', () => {
+  const sim = new RamalloSimulation({ seed: 555 });
+  sim.treasury = 5000;
+  const vecBefore = sim.council.blocs.find((b) => b.id === 'vecinalismo').support;
+
+  const wCostanera = sim.executeLocalWork('ramallo', 'work_defensa_costanera_ramallo');
+  const wCorrales = sim.executeLocalWork('perez_millan', 'work_corrales_emergencia_ganado');
+  assert.equal(wCostanera.ok, true);
+  assert.equal(wCorrales.ok, true);
+  assert.ok(sim.council.blocs.find((b) => b.id === 'vecinalismo').support > vecBefore);
+
+  const floodDef = NATURAL_HAZARDS.find((h) => h.id === 'crecida_parana_evacuacion');
+  const mitigation = sim.getMitigationFactor(floodDef);
+  assert.ok(mitigation >= 0.45);
+
+  sim.applyNaturalHazard(floodDef);
+  assert.equal(sim.climate.activeHazard.mitigationPct, Math.round(mitigation * 100));
+});
+
+test('16. Expedientes de emergencia reactivos y cumplimiento de Objetivos de Mandato', () => {
+  const sim = new RamalloSimulation({ seed: 777 });
+  sim.treasury = 8000;
+
+  const floodDef = NATURAL_HAZARDS.find((h) => h.id === 'crecida_parana_evacuacion');
+  sim.monthsElapsed = 5;
+  sim.applyNaturalHazard(floodDef);
+  const triggered = sim.checkAndTriggerDossier();
+  assert.ok(triggered);
+  assert.equal(triggered.id, 'exp_emergencia_crecida_evacuacion');
+
+  const tourismMoodLow = sim.agents.find((a) => a.id === 'turismo_comercio').mood;
+  const resolved = sim.resolveDossier('opt_crecida_asistencia_integral');
+  assert.equal(resolved.ok, true);
+  assert.ok(sim.agents.find((a) => a.id === 'turismo_comercio').mood > tourismMoodLow);
+
+  // Activar 3 sinergias y cumplir Objetivo de Sinergias
+  sim.activateSynergy('syn_escoria_premoldeados');
+  sim.activateSynergy('syn_biofertilizantes');
+  sim.activateSynergy('syn_datacenter_500kv');
+  const synObj = sim.objectives.find((o) => o.id === 'obj_polo_sinergias');
+  assert.equal(synObj.completed, true);
+  assert.ok(synObj.completedPeriod);
+});
+
+test('17. Formato de moneda negativa (-$214 M/mes) y SVG histórico sin NaN ni $-', () => {
+  assert.equal(formatSignedMoney(-214), '-$214 M/mes');
+  assert.equal(formatSignedMoney(121), '+$121 M/mes');
+
+  const histSvg = renderHistoryChartSvg([
+    { month: 1, year: 2026, treasury: 2450, monthlyBalance: 121, satisfaction: 74, interventionRisk: 14 },
+    { month: 2, year: 2026, treasury: 2236, monthlyBalance: -214, satisfaction: 72, interventionRisk: 18 }
+  ]);
+  assert.ok(histSvg.includes('-$214M/mes'));
+  assert.ok(!histSvg.includes('$-214'));
+  assert.ok(!histSvg.includes('NaN'));
 });

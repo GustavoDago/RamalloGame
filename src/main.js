@@ -2,13 +2,19 @@ import { RamalloSimulation } from './core/simulation.js';
 import { IsometricRenderer } from './render/isometricRenderer.js';
 import { BUILD_TOOLS, BUILD_TOOL_MAP } from './data/buildablesData.js';
 import { HCD_ORDINANCES } from './data/dossiersData.js';
+import { CLIMATE_PHASES } from './data/climateData.js';
 import {
+  formatSignedMoney,
   renderRevenueDonutSvg,
   renderExpenseBarsSvg,
   renderHistoryChartSvg
 } from './ui/fiscalCharts.js';
 
-const sim = new RamalloSimulation();
+function randomSessionSeed() {
+  return Math.floor(Date.now() % 1000000000) + Math.floor(Math.random() * 100000);
+}
+
+const sim = new RamalloSimulation({ seed: randomSessionSeed() });
 const canvas = document.getElementById('iso-canvas');
 
 let selectedNodeId = 'ramallo';
@@ -87,11 +93,11 @@ function renderBuildToolbar() {
     const isDemolish = tool.id === 'tool_demolish';
     let costText = 'Inspección';
     if (tool.id === 'tool_demolish') {
-      costText = '+30% / -$20 M';
+      costText = '+30% / -$20M';
     } else if (tool.cost > 0) {
       const effCost =
         tool.id === 'infra_camino_escoria' && hasEscoria ? Math.round(tool.cost * 0.75) : tool.cost;
-      costText = `$${effCost} M · Mant $${tool.monthlyMaintenance}M`;
+      costText = `$${effCost}M · -$${tool.monthlyMaintenance}M`;
     }
 
     return `
@@ -178,6 +184,12 @@ function renderNodePills() {
         if (toggleDockBtn) toggleDockBtn.textContent = '◧ Ocultar Panel';
         renderer.resize();
         renderer.centerCamera();
+        renderer.render();
+        requestAnimationFrame(() => {
+          renderer.resize();
+          renderer.centerCamera();
+          renderer.render();
+        });
       }
       selectNode(btn.dataset.node);
       // Cambiar a la pestaña de inspector si estaba en otra
@@ -193,7 +205,13 @@ function updateTopHUD() {
   document.getElementById('hud-date').textContent = `Mes ${sim.month} / ${sim.year}`;
   const weatherEl = document.getElementById('hud-weather');
   if (weatherEl && sim.weather) {
-    weatherEl.textContent = `${sim.weather.icon} ${sim.weather.season} · ${sim.weather.name}`;
+    const phase = sim.climate ? CLIMATE_PHASES[sim.climate.phaseId] : null;
+    const er = sim.neighbors.find((n) => n.id === 'entre_rios');
+    const riverM = er && er.metrics ? er.metrics.riverLevelMeters.toFixed(1).replace('.', ',') : '3,1';
+    const alertLvl = sim.climate ? sim.climate.riverAlert : null;
+    const alertTag = alertLvl && alertLvl.severity >= 2 ? ` (${alertLvl.label})` : '';
+    weatherEl.textContent = `${phase ? phase.icon : sim.weather.icon} ${phase ? phase.shortName : sim.weather.season} · Río ${riverM}m${alertTag}`;
+    weatherEl.style.color = alertLvl && alertLvl.severity >= 2 ? alertLvl.color : '#94a3b8';
   }
   document.getElementById('hud-treasury').textContent = `$${sim.treasury.toLocaleString('es-AR')} M`;
   const debtEl = document.getElementById('hud-debt');
@@ -201,9 +219,14 @@ function updateTopHUD() {
   debtEl.style.color = sim.floatingDebt > 0 ? '#fca5a5' : '#94a3b8';
 
   const balEl = document.getElementById('hud-balance');
-  const sign = budget.monthlyBalance >= 0 ? '+' : '';
-  balEl.textContent = `${sign}$${budget.monthlyBalance.toLocaleString('es-AR')} M/mes`;
+  balEl.textContent = formatSignedMoney(budget.monthlyBalance, ' M/mes');
   balEl.style.color = budget.monthlyBalance >= 0 ? '#4ade80' : '#f87171';
+
+  const climateTabBtn = document.getElementById('tab-btn-climate');
+  if (climateTabBtn) {
+    const haz = sim.climate?.activeHazard;
+    climateTabBtn.textContent = haz ? `Clima ${haz.icon}` : 'Clima/Actores';
+  }
 
   document.getElementById('hud-ternium-share').textContent =
     `Ternium: ${budget.shares.terniumPctOfOwnResources}% rec. propia`;
@@ -267,6 +290,8 @@ function renderInspectorTab() {
           ruralBorderCooperation: 'Coordinación vial La Buena Moza / El Paraíso',
           agroExchange: 'Intercambio frutihortícola y cerealero',
           islandCattleHeads: 'Cabezas de ganado en Islas de las Lechiguanas',
+          mainlandEvacuatedCattle: 'Hacienda evacuada a campos de Ramallo',
+          beachStatus: 'Estado de playas costeras (Ramallo)',
           smokeRisk: 'Riesgo de humo por quemas en el Delta',
           riverLevelMeters: 'Nivel hidrométrico Río Paraná (m)',
           soyPriceUSD: 'Precio Soja FOB Puerto Ramallo (US$/t)',
@@ -301,6 +326,20 @@ function renderInspectorTab() {
       );
       const effCost = hasEscoria ? Math.round(w.cost * 0.8) : w.cost;
 
+      const hcdTags = w.effects.hcdBlocDeltas
+        ? Object.entries(w.effects.hcdBlocDeltas)
+            .map(([bId, d]) => {
+              const b = sim.council?.blocs.find((x) => x.id === bId);
+              return `${b ? b.name : bId} +${d}%`;
+            })
+            .join(' · ')
+        : '';
+      const climateBadge = w.effects.floodMitigation
+        ? ' · 🛡️ Amortigua crecidas y playas'
+        : w.effects.cattleMitigation
+          ? ' · 🐄 Recibe hacienda isleña evacuada'
+          : '';
+
       return `
         <div class="work-card">
           <div class="work-header">
@@ -308,6 +347,7 @@ function renderInspectorTab() {
             <span class="cost-pill">${done ? 'Inaugurada ✓' : `$${effCost} M`}</span>
           </div>
           <p class="work-desc">${w.description}</p>
+          ${hcdTags || climateBadge ? `<p class="work-desc" style="color:#93c5fd;font-size:10.5px;">Impacto HCD/Clima: ${hcdTags}${climateBadge}</p>` : ''}
           ${
             done
               ? `<button class="btn-secondary" disabled>Obra en operación (Mant: $${w.monthlyMaintenance}M/mes)</button>`
@@ -487,7 +527,7 @@ function renderBudgetTab() {
       <div class="budget-row total-row">
         <span>Resultado Fiscal Mensual (Masa salarial: ${b.shares.wageShareOfExpensesPct}% del gasto)</span>
         <strong style="color:${b.monthlyBalance >= 0 ? '#4ade80' : '#f87171'}">
-          ${b.monthlyBalance >= 0 ? '+' : ''}$${b.monthlyBalance} M/mes
+          ${formatSignedMoney(b.monthlyBalance, ' M/mes')}
         </strong>
       </div>
     </div>
@@ -691,6 +731,46 @@ function renderSynergiesTab() {
 
 function renderNeighborsAndEventsTab() {
   const container = document.getElementById('neighbors-content');
+  const er = sim.neighbors.find((n) => n.id === 'entre_rios');
+  const riverM = er && er.metrics ? er.metrics.riverLevelMeters : 3.1;
+  const riverPct = Math.max(2, Math.min(98, ((riverM - 1.0) / 3.8) * 100));
+  const riverAlert = sim.climate ? sim.climate.riverAlert : { label: 'Normal', color: '#38bdf8' };
+  const phase = sim.climate ? CLIMATE_PHASES[sim.climate.phaseId] : CLIMATE_PHASES.el_nino;
+  const remMonths = sim.climate ? Math.max(1, sim.climate.phaseDuration - sim.climate.phaseMonthsElapsed) : 12;
+  const haz = sim.climate ? sim.climate.activeHazard : null;
+
+  const hazardHtml = haz
+    ? `
+      <div class="hazard-alert-card ${haz.kind === 'danger' ? 'danger' : haz.kind === 'positive' ? 'positive' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong>${haz.icon} ${haz.name}</strong>
+          <span class="badge-kind">${haz.monthsLeft} mes(es)</span>
+        </div>
+        <p class="work-desc" style="margin-top:4px;margin-bottom:2px;">${haz.description}</p>
+        ${haz.mitigationPct > 0 ? `<div style="font-size:10.5px;color:#4ade80;">🛡️ Mitigación activa por obras/HCD: -${haz.mitigationPct}% de impacto</div>` : ''}
+      </div>
+    `
+    : '<p class="work-desc" style="margin-top:6px;">Sin afectaciones climáticas extremas activas este mes.</p>';
+
+  const agentsHtml = (sim.agents || [])
+    .map((ag) => {
+      const barColor = ag.mood >= 65 ? '#22c55e' : ag.mood >= 48 ? '#f59e0b' : '#ef4444';
+      const linkedBloc = sim.council?.blocs.find((b) => b.id === ag.linkedBlocId);
+      return `
+        <div class="agent-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>${ag.icon} ${ag.name}</strong>
+            <span style="color:${barColor};font-weight:700;">Humor ${ag.mood}% · Act ${ag.activity}%</span>
+          </div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:2px;">${ag.sector}${linkedBloc ? ` · Bloque HCD: ${linkedBloc.name}` : ''}</div>
+          <div class="hcd-support-bar">
+            <div class="hcd-support-fill" style="width:${ag.mood}%;background:${barColor};"></div>
+          </div>
+          <div style="font-size:10.5px;color:#cbd5e1;">${ag.lastReason}</div>
+        </div>
+      `;
+    })
+    .join('');
 
   const neighborsHtml = sim.neighbors
     .map(
@@ -719,6 +799,34 @@ function renderNeighborsAndEventsTab() {
     .join('');
 
   container.innerHTML = `
+    <div class="panel-section">
+      <h3>
+        <span>${phase.icon} Macroclima e Hidrómetro Paraná</span>
+        <span class="badge-kind" style="background:${riverAlert.color};color:#0f172a;font-weight:700;">Río ${riverM.toFixed(2)}m · ${riverAlert.label}</span>
+      </h3>
+      <div class="climate-phase-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <strong style="color:${phase.color};">${phase.name}</strong>
+          <span style="color:#94a3b8;">~${remMonths} meses rest.</span>
+        </div>
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">${sim.climate?.forecastNote || phase.summary}</div>
+        <div class="river-gauge-bar" title="Bajante <1,8m · Normal 1,8-3,5m · Alerta 3,5m · Evacuación >=4,0m">
+          <div class="river-gauge-marker" style="left:${riverPct.toFixed(1)}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#94a3b8;">
+          <span>Bajante 1,8m</span><span>Normal</span><span>Alerta 3,5m</span><span>Evac. 4,0m+</span>
+        </div>
+        <div class="stats-grid-2" style="margin-top:8px;">
+          <div class="stat-box"><span>Ganado Islas / Evacuado</span><strong>${(er?.metrics.islandCattleHeads || 0).toLocaleString('es-AR')} / ${(er?.metrics.mainlandEvacuatedCattle || 0).toLocaleString('es-AR')}</strong></div>
+          <div class="stat-box"><span>Playas Costeras / Cosecha</span><strong>${er?.metrics.beachStatus || 'Habilitadas'} · ${Math.round((sim.climate?.harvestFactor || 1) * 100)}%</strong></div>
+        </div>
+        ${hazardHtml}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h3>Agentes Sociales y Económicos (5)</h3>
+      ${agentsHtml}
+    </div>
     <div class="panel-section">
       <h3>Bitácora de Gestión y Eventos Regionales</h3>
       ${eventsHtml}
@@ -828,7 +936,28 @@ function renderCouncilTab() {
         .join('')
     : '<p style="font-size:11.5px;color:#94a3b8;">Aún no se resolvieron expedientes ejecutivos.</p>';
 
+  const objectivesHtml = (sim.objectives || [])
+    .map(
+      (obj) => `
+      <div class="objective-card ${obj.completed ? 'completed' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong>${obj.completed ? '✅' : '🎯'} ${obj.title}</strong>
+          <span class="badge-kind" style="background:${obj.completed ? '#059669' : '#334155'};color:#fff;">
+            ${obj.completed ? obj.completedPeriod : 'En curso'}
+          </span>
+        </div>
+        <div style="color:#cbd5e1;margin-top:2px;">${obj.description}</div>
+        <div style="color:#93c5fd;font-size:10px;margin-top:3px;">Recompensa: ${obj.rewardText}</div>
+      </div>
+    `
+    )
+    .join('');
+
   container.innerHTML = `
+    <div class="panel-section">
+      <h3>Objetivos de Mandato <span class="badge-kind">${(sim.objectives || []).filter((o) => o.completed).length}/4</span></h3>
+      ${objectivesHtml}
+    </div>
     <div class="panel-section">
       <h3>Honorable Concejo Deliberante <span class="badge-kind">16 Bancas</span></h3>
       <div class="hcd-seats-row">${dotsHtml}</div>
@@ -943,7 +1072,7 @@ function showInterventionModal() {
     </ul>
     <div class="stats-grid-2">
       <div class="stat-box"><span>Deuda Flotante Acumulada</span><strong>$${rep.finalDebt} M</strong></div>
-      <div class="stat-box"><span>Último Balance Mensual</span><strong>$${rep.lastBalance} M/mes</strong></div>
+      <div class="stat-box"><span>Último Balance Mensual</span><strong>${formatSignedMoney(rep.lastBalance, ' M/mes')}</strong></div>
       <div class="stat-box"><span>Satisfacción Vecinal</span><strong>${rep.finalSatisfaction}%</strong></div>
       <div class="stat-box"><span>Sinergias Desarrolladas</span><strong>${rep.activeSynergiesCount} / 8</strong></div>
     </div>
@@ -1021,16 +1150,16 @@ document.getElementById('btn-dossier-defer').addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-  sim.reset();
+  sim.reset({ seed: randomSessionSeed() });
   setActiveBuildTool('inspect', null);
   document.getElementById('intervention-modal').classList.add('hidden');
   closeDossierModal();
   refreshAllUI();
-  showToast('Partida reiniciada en Enero 2026');
+  showToast('Partida reiniciada en Enero 2026 (Ciclo El Niño)');
 });
 
 document.getElementById('btn-modal-restart').addEventListener('click', () => {
-  sim.reset();
+  sim.reset({ seed: randomSessionSeed() });
   setActiveBuildTool('inspect', null);
   document.getElementById('intervention-modal').classList.add('hidden');
   closeDossierModal();
@@ -1104,7 +1233,29 @@ document.getElementById('btn-toggle-dock').addEventListener('click', (e) => {
   e.target.textContent = collapsed ? '◨ Mostrar Panel' : '◧ Ocultar Panel';
   renderer.resize();
   renderer.centerCamera();
+  renderer.render();
+  requestAnimationFrame(() => {
+    renderer.resize();
+    renderer.centerCamera();
+    renderer.render();
+  });
 });
+
+const hudClimateCard = document.getElementById('hud-climate-card');
+if (hudClimateCard) {
+  hudClimateCard.addEventListener('click', () => {
+    const workspace = document.querySelector('.workspace-grid');
+    if (workspace && workspace.classList.contains('dock-collapsed')) {
+      workspace.classList.remove('dock-collapsed');
+      const toggleDockBtn = document.getElementById('btn-toggle-dock');
+      if (toggleDockBtn) toggleDockBtn.textContent = '◧ Ocultar Panel';
+      renderer.resize();
+      renderer.centerCamera();
+      renderer.render();
+    }
+    activateTab('tab-neighbors');
+  });
+}
 
 document.getElementById('btn-toggle-extra-nodes').addEventListener('click', (e) => {
   const extraRows = document.getElementById('extra-node-rows');
