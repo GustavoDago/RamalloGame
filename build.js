@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const files = [
+  'src/data/coutData.js',
   'src/data/mapData.js',
   'src/data/synergiesData.js',
   'src/data/buildablesData.js',

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RamalloSimulation, WEATHER_STATES } from '../src/core/simulation.js';
 import { GRID_SIZE, TILE_TYPES, FLOW_ROUTES } from '../src/data/mapData.js';
+import { COUT_ZONES, COUT_REZONE_COST, evaluateCoutCompliance } from '../src/data/coutData.js';
 import { NATURAL_HAZARDS } from '../src/data/climateData.js';
 import { SpriteAtlas } from '../src/render/spriteAtlas.js';
 import {
@@ -419,4 +420,166 @@ test('17. Formato de moneda negativa (-$214 M/mes) y SVG histórico sin NaN ni $
   assert.ok(histSvg.includes('-$214M/mes'));
   assert.ok(!histSvg.includes('$-214'));
   assert.ok(!histSvg.includes('NaN'));
+});
+
+test('18. COUT 2024: cobertura de las 6 zonas (U, C, IE, ZP, R, PA), parcelas clave y sedes sugeridas de sinergias', () => {
+  const sim = new RamalloSimulation();
+
+  const seenZones = new Set();
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const cell = sim.grid[y][x];
+      if (cell.coutZone) seenZones.add(cell.coutZone);
+    }
+  }
+  for (const code of ['U', 'C', 'IE', 'ZP', 'R', 'PA']) {
+    assert.ok(seenZones.has(code), `Falta la zona COUT ${code} en la grilla`);
+  }
+
+  assert.equal(sim.grid[18][21].coutZone, 'C'); // (21, 18) Área Complementaria
+  assert.equal(sim.grid[10][17].coutZone, 'PA'); // (17, 10) El Tonelero
+  assert.equal(sim.grid[12][12].coutZone, 'IE'); // (12, 12) Ternium
+  assert.equal(sim.grid[11][28].coutZone, 'ZP'); // (28, 11) Costa portuaria
+
+  // Todas las sedes sugeridas de las 8 Sinergias deben ser conformes al COUT según su NCA
+  for (const proj of sim.synergyProjects) {
+    assert.ok([1, 2, 3].includes(proj.ncaCategory));
+    const cell = sim.grid[proj.gridCoords.y][proj.gridCoords.x];
+    const comp = evaluateCoutCompliance('place_synergy', cell.coutZone, proj.ncaCategory);
+    assert.equal(
+      comp.compliant,
+      true,
+      `Sede sugerida de ${proj.id} (${proj.gridCoords.x},${proj.gridCoords.y}) en ${cell.coutZone} debería ser conforme a Cat. ${proj.ncaCategory}`
+    );
+  }
+});
+
+test('19. Ley 11.459 (NCA): diferenciación Cat. 1, Cat. 2 y Cat. 3 y consecuencias por excepción COUT', () => {
+  const sim = new RamalloSimulation();
+  sim.treasury = 6000;
+
+  // Cat. 1 en Área Urbana (U) es conforme y sin fricción
+  const urbanCell = sim.grid[11][20];
+  assert.equal(urbanCell.coutZone, 'U');
+  const resCat1 = sim.buildAt('zone_industrial_cat1', 20, 11);
+  assert.equal(resCat1.ok, true);
+  assert.equal(resCat1.structure.coutViolation, false);
+
+  // Cat. 3 en Zona Industrial Exclusiva (IE) cerca de COMIRSA es conforme
+  const ieCell = sim.grid[13][11];
+  assert.equal(ieCell.coutZone, 'IE');
+  const resCat3Ok = sim.buildAt('zone_industrial_cat3', 11, 13);
+  assert.equal(resCat3Ok.ok, true);
+  assert.equal(resCat3Ok.structure.coutViolation, false);
+
+  // Cat. 3 en Área Urbana (U) entra como excepción crítica con fuerte suba de riesgo y caída ambiental
+  const riskBefore = sim.interventionRisk;
+  const gremBefore = sim.council.blocs.find((b) => b.id === 'gremial_ambiental').support;
+  const resCat3Bad = sim.buildAt('zone_industrial_cat3', 21, 11);
+  assert.equal(resCat3Bad.ok, true);
+  assert.equal(resCat3Bad.structure.coutViolation, true);
+  assert.equal(resCat3Bad.structure.coutViolationSeverity, 'critica');
+  assert.ok(sim.interventionRisk >= riskBefore + 16);
+  assert.ok(sim.council.blocs.find((b) => b.id === 'gremial_ambiental').support < gremBefore);
+  assert.equal(sim.activeCoutExceptionsCount, 1);
+
+  // Al demoler la excepción, desaparece el conteo activo
+  const dem = sim.demolishAt(21, 11);
+  assert.equal(dem.ok, true);
+  assert.equal(sim.activeCoutExceptionsCount, 0);
+});
+
+test('20. Loteo residencial en Área Rural (R): excepción Ord. 5133/15 y mitigación por ordenanza', () => {
+  const sim = new RamalloSimulation();
+  sim.treasury = 4000;
+
+  // Buscar una celda rural pura libre
+  const ruralCell = sim.grid[35][20];
+  assert.equal(ruralCell.coutZone, 'R');
+
+  const prodBefore = sim.agents.find((a) => a.id === 'productores_rurales').mood;
+  const vecBefore = sim.council.blocs.find((b) => b.id === 'vecinalismo').support;
+  const budgetBefore = sim.calculateMonthlyBudget();
+
+  const buildRuralHouse = sim.buildAt('zone_residencial', 20, 35);
+  assert.equal(buildRuralHouse.ok, true);
+  assert.equal(buildRuralHouse.structure.coutViolation, true);
+  assert.ok(sim.agents.find((a) => a.id === 'productores_rurales').mood < prodBefore);
+  assert.ok(sim.council.blocs.find((b) => b.id === 'vecinalismo').support < vecBefore);
+
+  const budgetAfter = sim.calculateMonthlyBudget();
+  assert.ok(budgetAfter.revenues.campoRedVial <= budgetBefore.revenues.campoRedVial);
+
+  // Sancionar Ordenanza de Resguardo Fitosanitario Ord. 5133/15
+  sim.council.blocs.forEach((b) => { b.support = 70; });
+  const ordRes = sim.voteOrdinance('ord_franja_fitosanitaria');
+  assert.equal(ordRes.ok, true);
+  assert.equal(sim.cout.phytosanitaryBufferActive, true);
+});
+
+test('21. Rezonificación puntual en HCD (proposeRezoneCell): rechazo, negociación y regularización de excepción', () => {
+  const sim = new RamalloSimulation();
+  sim.treasury = 5000;
+
+  // Construir Ind. Cat. 3 por excepción sobre parcela Complementaria (21, 18) -> R/C fuera de IE
+  const exc = sim.buildAt('zone_industrial_cat3', 21, 18);
+  assert.equal(exc.ok, true);
+  assert.equal(exc.structure.coutViolation, true);
+  assert.equal(sim.activeCoutExceptionsCount, 1);
+
+  // Forzar rechazo en el HCD bajando apoyo de bloques clave
+  sim.council.blocs.forEach((b) => { b.support = 40; });
+  const rejected = sim.proposeRezoneCell(21, 18, 'IE');
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.rejected, true);
+  assert.equal(sim.grid[18][21].coutZone, 'C');
+
+  // Negociar mayoría en el HCD y aprobar rezonificación a IE
+  sim.negotiateInCouncil('oficialismo');
+  sim.negotiateInCouncil('oficialismo');
+  sim.negotiateInCouncil('oposicion_productiva');
+  const treasBefore = sim.treasury;
+  const approved = sim.proposeRezoneCell(21, 18, 'IE');
+
+  assert.equal(approved.ok, true);
+  assert.equal(approved.passed, true);
+  assert.equal(approved.regularized, true);
+  assert.equal(sim.treasury, treasBefore - COUT_REZONE_COST);
+  assert.equal(sim.grid[18][21].coutZone, 'IE');
+  assert.equal(sim.activeCoutExceptionsCount, 0);
+  assert.equal(sim.cout.rezoningsApproved, 1);
+});
+
+test('22. Expedientes COUT (Mes 5 y Mes 11) y Ordenanza de Ampliación IE COMIRSA', () => {
+  const sim = new RamalloSimulation({ seed: 2026 });
+  sim.treasury = 6000;
+
+  // Mes 3: Ternium; avanzar y resolver para llegar a Mes 5 (exp_cout_industria_cat3)
+  while (sim.monthsElapsed < 5) {
+    if (sim.activeDossier) {
+      sim.resolveDossier(sim.activeDossier.options[0].id);
+    }
+    sim.stepMonth();
+  }
+  assert.equal(sim.activeDossier?.id, 'exp_cout_industria_cat3');
+  const r5 = sim.resolveDossier('opt_cat3_redirigir_comirsa');
+  assert.equal(r5.ok, true);
+
+  // Avanzar a Mes 11 para verificar exp_cout_loteo_rural_5133
+  while (sim.monthsElapsed < 11) {
+    if (sim.activeDossier) {
+      sim.resolveDossier(sim.activeDossier.options[0].id);
+    }
+    sim.stepMonth();
+  }
+  assert.equal(sim.activeDossier?.id, 'exp_cout_loteo_rural_5133');
+  const r11 = sim.resolveDossier('opt_loteo_redirigir_complementaria');
+  assert.equal(r11.ok, true);
+
+  // Sancionar Ordenanza de Ampliación COMIRSA y verificar expansión de Zona IE
+  sim.council.blocs.forEach((b) => { b.support = 75; });
+  assert.equal(sim.grid[14][17].coutZone, 'C');
+  const ordComirsa = sim.voteOrdinance('ord_ampliacion_comirsa_cout');
+  assert.equal(ordComirsa.ok, true);
+  assert.equal(sim.grid[14][17].coutZone, 'IE');
 });

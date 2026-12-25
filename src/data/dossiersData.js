@@ -107,6 +107,40 @@ export const HCD_ORDINANCES = [
       allParajesRoadDelta: 6,
       blocSupportDeltas: { vecinalismo: 12, gremial_ambiental: 8 }
     }
+  },
+  {
+    id: 'ord_franja_fitosanitaria',
+    name: 'Ordenanza de Resguardo Fitosanitario y Franja Rural (Ord. 5133/15)',
+    cost: 190,
+    focusBlocId: 'gremial_ambiental',
+    repeatableYearly: false,
+    description:
+      'Reglamenta zonas de exclusión de 300 m en bordes urbanos/escuelas rurales y 100 m sobre arroyos, amortiguando conflictos entre loteos y productores.',
+    effects: {
+      riskDelta: -4,
+      phytosanitaryBufferActive: true,
+      blocSupportDeltas: { gremial_ambiental: 10, vecinalismo: 8 },
+      agentEffects: {
+        productores_rurales: { moodDelta: 6, reason: 'Reglas claras en franja de 300 m entre quintas y campo' },
+        pescadores_ambiental: { moodDelta: 8, reason: 'Resguardo de 100 m sobre arroyos y cursos de agua' }
+      }
+    }
+  },
+  {
+    id: 'ord_ampliacion_comirsa_cout',
+    name: 'Actualización COUT: Ampliación Industrial COMIRSA y Cortinas Verdes',
+    cost: 280,
+    focusBlocId: 'oposicion_productiva',
+    repeatableYearly: false,
+    description:
+      'Rezonifica lotes linderos al polo Savio/COMIRSA como Zona Industrial Exclusiva (IE) bajo Ley 11.459 con barrera forestal obligatoria.',
+    effects: {
+      riskDelta: -3,
+      expandComirsaIE: true,
+      employmentNodeId: 'villa_gral_savio',
+      employmentDelta: 85,
+      blocSupportDeltas: { oposicion_productiva: 11, oficialismo: 5, gremial_ambiental: -4 }
+    }
   }
 ];
 
@@ -349,6 +383,56 @@ export const DOSSIER_CATALOG = [
     ]
   },
   {
+    id: 'exp_cout_industria_cat3',
+    triggerMonth: 5,
+    category: 'COUT · Ley 11.459 (NCA)',
+    title: 'Planta Química Cat. 3 (NCA 34) Solicita Excepción Fuera de COMIRSA',
+    actors: 'Inversor Químico · Ministerio de Ambiente PBA · UPVA · COMIRSA',
+    summary:
+      'Una firma química de Tercera Categoría (alto impacto ambiental) ofrece radicarse en Ramallo, pero pide una excepción al COUT sobre Área Complementaria cerca de viviendas en lugar de ir a Zona Industrial Exclusiva (IE).',
+    options: [
+      {
+        id: 'opt_cat3_redirigir_comirsa',
+        label: 'Exigir Radicación en IE COMIRSA + CAA Provincial (-$120M)',
+        summary: 'Respeta el COUT 2024 y la Ley 11.459, aporta empleo en Savio y suma respaldo ambiental.',
+        effects: {
+          treasuryDelta: -120,
+          riskDelta: -4,
+          nodeEffects: { villa_gral_savio: { employmentDelta: 110, satisfactionDelta: 3 } },
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: 8, reason: 'Cumplimiento estricto del COUT y CAA provincial para Cat. 3' }
+          },
+          blocSupportDeltas: { gremial_ambiental: 10, oficialismo: 5, oposicion_productiva: -2 }
+        }
+      },
+      {
+        id: 'opt_cat3_audiencia_cortina',
+        label: 'Aprobar Estudio Mixto con Cortina Forestal en Borde IE (-$60M)',
+        summary: 'Solución intermedia condicionada a barrera verde y monitoreo de efluentes.',
+        effects: {
+          treasuryDelta: -60,
+          riskDelta: 1,
+          nodeEffects: { villa_gral_savio: { employmentDelta: 75 } },
+          blocSupportDeltas: { oposicion_productiva: 5, gremial_ambiental: -3 }
+        }
+      },
+      {
+        id: 'opt_cat3_excepcion_directa',
+        label: 'Otorgar Excepción COUT por Decreto (+$380M)',
+        summary: 'Ingreso fiscal inmediato, pero viola la Ley 11.459/8912 y dispara rechazo ambiental e institucional.',
+        effects: {
+          treasuryDelta: 380,
+          riskDelta: 14,
+          nodeEffects: { villa_ramallo: { satisfactionDelta: -7 } },
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: -14, reason: 'Excepción irregular para industria contaminante Cat. 3' }
+          },
+          blocSupportDeltas: { gremial_ambiental: -15, vecinalismo: -6, oposicion_productiva: 6 }
+        }
+      }
+    ]
+  },
+  {
     id: 'exp_paritaria_salud',
     triggerMonth: 6,
     category: 'Gremial y Salud Pública',
@@ -489,6 +573,54 @@ export const DOSSIER_CATALOG = [
           riskDelta: 7,
           nodeEffects: { perez_millan: { employmentDelta: -120, satisfactionDelta: -8 } },
           blocSupportDeltas: { vecinalismo: -14, gremial_ambiental: -8 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_cout_loteo_rural_5133',
+    triggerMonth: 11,
+    category: 'COUT · Suelo Rural y Ord. 5133/15',
+    title: 'Presión Inmobiliaria para Lotear Suelo Agrícola (Franja 300 m)',
+    actors: 'Desarrolladores · Sociedad Rural · Vecinalismo · Escuelas Rurales',
+    summary:
+      'Un grupo inmobiliario propone fraccionar un campo productivo clasificado como Área Rural (R) entre Villa Ramallo y Paraje Zino. Los chacareros advierten que generará una nueva zona de exclusión de agroquímicos de 300 m.',
+    options: [
+      {
+        id: 'opt_loteo_redirigir_complementaria',
+        label: 'Rechazar Loteo Rural y Redirigir a Área Complementaria (C)',
+        summary: 'Preserva la Zona Núcleo agrícola y encauza la expansión urbana donde ya existe infraestructura.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: -3,
+          agentEffects: {
+            productores_rurales: { moodDelta: 10, reason: 'Defensa del Área Rural Productiva en el COUT' }
+          },
+          blocSupportDeltas: { vecinalismo: 10, oficialismo: 3 }
+        }
+      },
+      {
+        id: 'opt_loteo_cortina_especial',
+        label: 'Exigir Cortina Forestal de 100 m y Servicios al Desarrollador (-$110M)',
+        summary: 'Habilita crecimiento acotado con mitigación ambiental y resguardo fitosanitario.',
+        effects: {
+          treasuryDelta: -110,
+          riskDelta: 1,
+          nodeEffects: { villa_ramallo: { satisfactionDelta: 3 } },
+          blocSupportDeltas: { oposicion_productiva: 5, vecinalismo: -3 }
+        }
+      },
+      {
+        id: 'opt_loteo_habilitar_rural',
+        label: 'Habilitar Loteo Disperso por Excepción (+$240M)',
+        summary: 'Suma recaudación inmediata pero fragmenta la Zona Núcleo y enfrenta al agro.',
+        effects: {
+          treasuryDelta: 240,
+          riskDelta: 9,
+          agentEffects: {
+            productores_rurales: { moodDelta: -13, activityDelta: -6, reason: 'Loteos en Área Rural recortan hectáreas productivas por Ord. 5133/15' }
+          },
+          blocSupportDeltas: { vecinalismo: -12, gremial_ambiental: -5, oposicion_productiva: 6 }
         }
       }
     ]

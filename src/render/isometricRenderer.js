@@ -1,4 +1,5 @@
 import { GRID_SIZE, TILE_TYPES, FLOW_ROUTES } from '../data/mapData.js';
+import { COUT_ZONES } from '../data/coutData.js';
 import { SpriteAtlas } from './spriteAtlas.js';
 
 export class IsometricRenderer {
@@ -24,6 +25,7 @@ export class IsometricRenderer {
     };
 
     this.hoveredCell = null;
+    this.selectedCell = { x: 22, y: 12 };
     this.selectedNodeId = 'ramallo';
     this.overlayMode = 'territorio'; // 'territorio' | 'sinergias' | 'vial_ambiental'
     this.trafficMode = 'etiquetas'; // 'etiquetas' | 'iconos' | 'oculto'
@@ -167,12 +169,20 @@ export class IsometricRenderer {
 
       if (cell.nodeId) {
         this.selectedNodeId = cell.nodeId;
+        this.selectedCell = { x: cell.x, y: cell.y };
         if (this.onSelectNode) this.onSelectNode(cell.nodeId, cell);
       } else {
-        // Buscar el nodo más cercano si hizo clic cerca de una etiqueta
+        // Buscar el nodo más cercano si hizo clic cerca de una etiqueta o sobre parcela rural/COUT
         const nearest = this.findNearestNode(cell.x, cell.y);
-        if (nearest && nearest.dist <= 4.0) {
+        if (cell.coutZone) {
+          this.selectedCell = { x: cell.x, y: cell.y };
+          if (nearest && nearest.dist <= 8.0) {
+            this.selectedNodeId = nearest.id;
+          }
+          if (this.onSelectNode) this.onSelectNode(this.selectedNodeId, cell);
+        } else if (nearest && nearest.dist <= 4.0) {
           this.selectedNodeId = nearest.id;
+          this.selectedCell = { x: cell.x, y: cell.y };
           if (this.onSelectNode) this.onSelectNode(nearest.id, cell);
         }
       }
@@ -293,6 +303,15 @@ export class IsometricRenderer {
   }
 
   getTilePalette(cell) {
+    if (this.overlayMode === 'cout') {
+      if (cell.coutZone && COUT_ZONES[cell.coutZone]) {
+        return COUT_ZONES[cell.coutZone].palette;
+      }
+      if (cell.type === TILE_TYPES.NEIGHBOR_LAND) {
+        return { top: '#1e293b', left: '#0f172a', right: '#020617' };
+      }
+    }
+
     if (this.overlayMode === 'vial_ambiental') {
       if (cell.type === TILE_TYPES.WETLAND) {
         return { top: '#10b981', left: '#059669', right: '#047857' };
@@ -567,7 +586,7 @@ export class IsometricRenderer {
       ctx.restore();
     }
 
-    // Resaltar nodo seleccionado o celda bajo el cursor
+    // Resaltar nodo seleccionado, parcela seleccionada, excepciones COUT o celda bajo el cursor
     if (cell.nodeId && cell.nodeId === this.selectedNodeId) {
       ctx.beginPath();
       ctx.moveTo(pTop.x, pTop.y);
@@ -581,9 +600,9 @@ export class IsometricRenderer {
     }
 
     if (
-      this.hoveredCell &&
-      this.hoveredCell.x === cell.x &&
-      this.hoveredCell.y === cell.y
+      this.overlayMode === 'cout' &&
+      ((cell.playerBuilt && this.sim.playerStructures?.some((s) => s.x === cell.x && s.y === cell.y && s.coutViolation)) ||
+        (cell.synergyId && this.sim.synergyProjects?.some((p) => p.active && p.gridCoords?.x === cell.x && p.gridCoords?.y === cell.y && p.coutViolation)))
     ) {
       ctx.beginPath();
       ctx.moveTo(pTop.x, pTop.y);
@@ -591,7 +610,46 @@ export class IsometricRenderer {
       ctx.lineTo(pBottom.x, pBottom.y);
       ctx.lineTo(pLeft.x, pLeft.y);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    if (this.selectedCell && this.selectedCell.x === cell.x && this.selectedCell.y === cell.y) {
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+    }
+
+    if (
+      this.hoveredCell &&
+      this.hoveredCell.x === cell.x &&
+      this.hoveredCell.y === cell.y
+    ) {
+      let hoverFill = 'rgba(255, 255, 255, 0.32)';
+      if (this.activeTool !== 'inspect') {
+        const check = this.sim.canBuildAt(this.activeTool, cell.x, cell.y, this.pendingSynergyId);
+        if (!check.valid) {
+          hoverFill = 'rgba(239, 68, 68, 0.48)';
+        } else if (check.coutCompliance && !check.coutCompliance.compliant) {
+          hoverFill = 'rgba(245, 158, 11, 0.52)';
+        } else {
+          hoverFill = 'rgba(34, 197, 94, 0.45)';
+        }
+      }
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fillStyle = hoverFill;
       ctx.fill();
     }
 

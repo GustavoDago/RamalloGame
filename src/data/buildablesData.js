@@ -22,7 +22,8 @@ export const BUILD_TOOLS = [
     revenueType: 'tsu',
     baseRevenue: 14,
     allowedTerrains: ['pampa', 'barranca'],
-    description: 'Barrio urbano/suburbano. +25% rendimiento junto a caminos; -3 satisfacción si linda con industria pesada.'
+    allowedCoutZones: ['U', 'C'],
+    description: 'COUT: Área Urbana (U) o Complementaria (C). +25% TSU junto a caminos; en Rural (R) activa franja fitosanitaria de 300 m.'
   },
   {
     id: 'zone_comercial',
@@ -36,11 +37,29 @@ export const BUILD_TOOLS = [
     revenueType: 'comercial',
     baseRevenue: 22,
     allowedTerrains: ['pampa', 'barranca', 'urban'],
-    description: 'Locales y servicios SIATSEH. +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+    allowedCoutZones: ['U', 'C', 'ZP'],
+    description: 'COUT: Urbana (U), Complementaria (C) o Portuaria (ZP). +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+  },
+  {
+    id: 'zone_industrial_cat1',
+    name: 'Ind. Cat. 1 (Liviana)',
+    icon: '🏢',
+    category: 'zonificacion',
+    cost: 180,
+    monthlyMaintenance: 5,
+    population: 0,
+    jobs: 60,
+    revenueType: 'industrial',
+    baseRevenue: 24,
+    ncaCategory: 1,
+    ncaScore: 10,
+    allowedTerrains: ['pampa', 'barranca', 'urban', 'industrial'],
+    allowedCoutZones: ['U', 'C', 'IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 1 (NCA ≤ 15): PyME liviana/IT/depósito limpio. Apta en Urbana (U), Complementaria (C), IE y ZP.'
   },
   {
     id: 'zone_industrial',
-    name: 'Parcela Industrial PyME',
+    name: 'Ind. Cat. 2 (Mediana)',
     icon: '🏭',
     category: 'zonificacion',
     cost: 260,
@@ -49,8 +68,28 @@ export const BUILD_TOOLS = [
     jobs: 95,
     revenueType: 'industrial',
     baseRevenue: 34,
-    allowedTerrains: ['pampa', 'barranca', 'wetland'],
-    description: 'Nave industrial/logística. +30% cerca de COMIRSA/Ternium/Bunge/ArreBeef. Evitar humedal El Tonelero y viviendas.'
+    ncaCategory: 2,
+    ncaScore: 20,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban', 'industrial'],
+    allowedCoutZones: ['C', 'IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 2 (NCA 15–25): metalmecánica/agroindustria. Apta en C, IE y ZP. Requiere cortina verde junto a viviendas.'
+  },
+  {
+    id: 'zone_industrial_cat3',
+    name: 'Ind. Cat. 3 (Pesada)',
+    icon: '⚗️',
+    category: 'zonificacion',
+    cost: 390,
+    monthlyMaintenance: 14,
+    population: 0,
+    jobs: 165,
+    revenueType: 'industrial',
+    baseRevenue: 62,
+    ncaCategory: 3,
+    ncaScore: 32,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban', 'industrial'],
+    allowedCoutZones: ['IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 3 (NCA > 25): industria pesada/química de alto impacto. Solo conforme en IE o ZP; requiere CAA y cortina forestal.'
   },
   {
     id: 'infra_camino_escoria',
@@ -94,7 +133,8 @@ export const BUILD_TOOLS = [
     baseRevenue: 48,
     requiresRiverAdjacency: true,
     allowedTerrains: ['barranca', 'pampa', 'wetland'],
-    description: 'Terminal fluvial menor sobre la costa del Paraná (requiere celda lindera al río). Evitar humedal El Tonelero.'
+    allowedCoutZones: ['ZP', 'IE'],
+    description: 'COUT: Zona Portuaria (ZP) o IE costera (requiere celda lindera al río). Evitar humedal El Tonelero (PA).'
   },
   {
     id: 'srv_caps_escuela',
@@ -110,7 +150,8 @@ export const BUILD_TOOLS = [
     revenueType: null,
     baseRevenue: 0,
     allowedTerrains: ['pampa', 'barranca', 'urban'],
-    description: 'Atención primaria de salud o aula rural. Descomprime el Hospital Gomendio y mejora gobernabilidad.'
+    allowedCoutZones: ['U', 'C', 'R'],
+    description: 'COUT: Urbana (U), Complementaria (C) o Rural (R). Descomprime el Hospital Gomendio y mejora gobernabilidad.'
   },
   {
     id: 'srv_reserva_parque',
@@ -126,7 +167,8 @@ export const BUILD_TOOLS = [
     revenueType: null,
     baseRevenue: 0,
     allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban'],
-    description: 'Área verde y cortina arbórea. Mitiga la polución industrial adyacente y protege barrancas/humedales.'
+    allowedCoutZones: ['U', 'C', 'IE', 'ZP', 'R', 'PA'],
+    description: 'COUT: Conforme en todas las zonas (especialmente PA e IE). Amortigua industrias Cat. 2/3 y protege humedales.'
   },
   {
     id: 'tool_demolish',

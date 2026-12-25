@@ -58,6 +58,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_escoria_premoldeados',
     name: 'Planta de Premoldeados y Pavimento de Escoria Siderúrgica',
     category: 'Economía Circular / Construcción',
+    ncaCategory: 2,
+    ncaScore: 21,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 15, y: 15 },
     fromCoords: { x: 12, y: 12 }, // Ternium
@@ -77,6 +79,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_silos_steel_framing',
     name: 'Polo Metalmecánico de Silos, Acoplados y Vivienda Modular',
     category: 'Sidero-Metalmecánica y Madera',
+    ncaCategory: 2,
+    ncaScore: 18,
     targetLocalityId: 'villa_ramallo',
     gridCoords: { x: 20, y: 22 },
     fromCoords: { x: 12, y: 12 }, // Ternium
@@ -95,6 +99,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_balanceado_proteina',
     name: 'Complejo Cooperativo de Alimentos Balanceados y Feedlot Integrado',
     category: 'Cadena Agro-Proteica',
+    ncaCategory: 2,
+    ncaScore: 20,
     targetLocalityId: 'perez_millan',
     gridCoords: { x: 33, y: 41 },
     fromCoords: { x: 22, y: 24 }, // Acopio ACA/AFA y Bunge
@@ -114,6 +120,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_biodiesel_oleoquimica',
     name: 'Planta de Biodiésel Local y Oleoquímica de Coadyuvantes',
     category: 'Bioenergía y Química',
+    ncaCategory: 3,
+    ncaScore: 31,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 11, y: 15 },
     fromCoords: { x: 22, y: 10 }, // Bunge
@@ -133,6 +141,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_petfood_opoterapia',
     name: 'Planta de Pet Food Premium de Exportación y Colágeno Bovino',
     category: 'Alimentos de Alto Valor y Biotecnología',
+    ncaCategory: 2,
+    ncaScore: 22,
     targetLocalityId: 'perez_millan',
     gridCoords: { x: 32, y: 42 },
     fromCoords: { x: 29, y: 41 }, // ArreBeef
@@ -151,6 +161,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_biofertilizantes',
     name: 'Fábrica de Fertilizantes Órgano-Minerales Peletizados',
     category: 'Economía Circular / Bioinsumos',
+    ncaCategory: 2,
+    ncaScore: 19,
     targetLocalityId: 'paraje_zino',
     gridCoords: { x: 27, y: 33 },
     fromCoords: { x: 29, y: 41 }, // Biodigestor ArreBeef Energía
@@ -169,6 +181,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_datacenter_500kv',
     name: 'Campus Data Center Regional & Nube Soberana (Nodo 500 kV)',
     category: 'Infraestructura IT / Hyperscale Edge',
+    ncaCategory: 1,
+    ncaScore: 11,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 13, y: 14 },
     fromCoords: { x: 12, y: 12 },
@@ -187,6 +201,8 @@ export const SYNERGY_PROJECTS = [
     id: 'syn_cluster_indtech_logtech',
     name: 'Polo IndTech, Smart Port & Trazabilidad Agroexportadora',
     category: 'Cluster de Software Industrial (OT/IT y AgTech)',
+    ncaCategory: 1,
+    ncaScore: 8,
     targetLocalityId: 'ramallo',
     gridCoords: { x: 24, y: 12 },
     fromCoords: { x: 5, y: 12 },  // UTN San Nicolás

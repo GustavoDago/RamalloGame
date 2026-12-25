@@ -1,6 +1,360 @@
 // Bundle autogenerado para ejecución directa en navegador (file:// o http://)
 (function () {
 
+// --- src/data/coutData.js ---
+// Datos del Código de Ordenamiento Urbano y Territorial (COUT 2024 - Decreto-Ley 8912/77)
+// y Categorización Industrial por Nivel de Complejidad Ambiental (NCA - Ley Provincial 11.459)
+
+const COUT_ZONES = {
+  U: {
+    id: 'U',
+    code: 'U',
+    name: 'Área Urbana',
+    shortName: 'Urbana',
+    color: '#3b82f6',
+    palette: { top: '#3b82f6', left: '#2563eb', right: '#1d4ed8' },
+    indicators: 'FOS 0,6 · FOT 1,8',
+    summary: 'Vivienda, comercio, servicios e industrias Cat. 1 (bajo impacto).'
+  },
+  C: {
+    id: 'C',
+    code: 'C',
+    name: 'Área Complementaria',
+    shortName: 'Complementaria',
+    color: '#eab308',
+    palette: { top: '#eab308', left: '#ca8a04', right: '#a16207' },
+    indicators: 'FOS 0,4 · FOT 0,8',
+    summary: 'Transición y expansión urbana ordenada; apta Cat. 1 y Cat. 2 con resguardo.'
+  },
+  IE: {
+    id: 'IE',
+    code: 'IE',
+    name: 'Zona Industrial Exclusiva',
+    shortName: 'Industrial (IE)',
+    color: '#ef4444',
+    palette: { top: '#ef4444', left: '#dc2626', right: '#991b1b' },
+    indicators: 'FOS 0,5 · FOT 1,0 · Cat. 1, 2 y 3',
+    summary: 'COMIRSA, Savio y polos productivos. Única zona habilitada para industrias Cat. 3 (NCA > 25).'
+  },
+  ZP: {
+    id: 'ZP',
+    code: 'ZP',
+    name: 'Zona Portuaria y Logística',
+    shortName: 'Portuaria (ZP)',
+    color: '#06b6d4',
+    palette: { top: '#06b6d4', left: '#0891b2', right: '#0e7490' },
+    indicators: 'FOS 0,5 · Terminal Fluvial / Logística',
+    summary: 'Tramos costeros habilitados sobre el Paraná para muelles y logística portuaria.'
+  },
+  R: {
+    id: 'R',
+    code: 'R',
+    name: 'Área Rural Productiva',
+    shortName: 'Rural (Zona Núcleo)',
+    color: '#84cc16',
+    palette: { top: '#65a30d', left: '#4d7c0f', right: '#3f6212' },
+    indicators: 'Suelo Argiudol · Ord. 5133/15',
+    summary: 'Producción agropecuaria y escuelas rurales. Evitar loteos dispersos (franja fitosanitaria 300 m).'
+  },
+  PA: {
+    id: 'PA',
+    code: 'PA',
+    name: 'Protección Ambiental y Reserva',
+    shortName: 'Protección Amb. (PA)',
+    color: '#10b981',
+    palette: { top: '#10b981', left: '#059669', right: '#047857' },
+    indicators: 'Bosque Nativo / Humedal / Arroyo',
+    summary: 'Paso El Tonelero, barrancas protegidas y arroyos. Solo parques y cortinas forestales.'
+  }
+};
+
+const COUT_ZONE_LIST = Object.values(COUT_ZONES);
+
+const NCA_CATEGORIES = {
+  1: {
+    category: 1,
+    label: 'Cat. 1 · Bajo Impacto',
+    ncaRange: 'NCA ≤ 15',
+    authority: 'Municipal',
+    color: '#38bdf8',
+    allowedCoutZones: ['U', 'C', 'IE', 'ZP']
+  },
+  2: {
+    category: 2,
+    label: 'Cat. 2 · Mediano Impacto',
+    ncaRange: 'NCA 15–25',
+    authority: 'Municipal / PBA',
+    color: '#f59e0b',
+    allowedCoutZones: ['C', 'IE', 'ZP']
+  },
+  3: {
+    category: 3,
+    label: 'Cat. 3 · Alto Impacto (CAA)',
+    ncaRange: 'NCA > 25',
+    authority: 'Ministerio de Ambiente PBA',
+    color: '#ef4444',
+    allowedCoutZones: ['IE', 'ZP']
+  }
+};
+
+const COUT_REZONE_COST = 140;
+
+const COUT_TOOL_ALLOWED_ZONES = {
+  zone_residencial: ['U', 'C'],
+  zone_comercial: ['U', 'C', 'ZP'],
+  zone_industrial_cat1: ['U', 'C', 'IE', 'ZP'],
+  zone_industrial: ['C', 'IE', 'ZP'],
+  zone_industrial_cat3: ['IE', 'ZP'],
+  infra_muelle_logistico: ['ZP', 'IE'],
+  srv_caps_escuela: ['U', 'C', 'R'],
+  srv_reserva_parque: ['U', 'C', 'IE', 'ZP', 'R', 'PA'],
+  infra_camino_escoria: ['U', 'C', 'IE', 'ZP', 'R', 'PA'],
+  infra_desvio_ferro: ['U', 'C', 'IE', 'ZP', 'R', 'PA']
+};
+
+const COMIRSA_EXPANSION_CELLS = [
+  { x: 16, y: 12 }, { x: 17, y: 12 }, { x: 18, y: 12 },
+  { x: 16, y: 13 }, { x: 17, y: 13 }, { x: 18, y: 13 },
+  { x: 16, y: 14 }, { x: 17, y: 14 }, { x: 18, y: 14 },
+  { x: 16, y: 15 }, { x: 17, y: 15 }, { x: 18, y: 15 },
+  { x: 16, y: 16 }, { x: 17, y: 16 }, { x: 18, y: 16 },
+  { x: 16, y: 17 }, { x: 17, y: 17 }, { x: 18, y: 17 }
+];
+
+function evaluateCoutCompliance(toolId, coutZone, ncaCategory = null) {
+  const okResult = {
+    compliant: true,
+    severity: 'none',
+    riskDelta: 0,
+    satisfactionDelta: 0,
+    blocDeltas: {},
+    agentDeltas: {},
+    warning: ''
+  };
+
+  if (!coutZone) return okResult;
+
+  // Sinergias productivas se evalúan según su categoría NCA (1, 2 o 3)
+  let effectiveKey = toolId;
+  const isSynergy = toolId === 'place_synergy';
+  if (isSynergy) {
+    if (ncaCategory === 3) effectiveKey = 'zone_industrial_cat3';
+    else if (ncaCategory === 1) effectiveKey = 'zone_industrial_cat1';
+    else effectiveKey = 'zone_industrial';
+  }
+
+  const allowedZones = COUT_TOOL_ALLOWED_ZONES[effectiveKey];
+  if (!allowedZones || allowedZones.includes(coutZone)) {
+    return okResult;
+  }
+
+  const zoneMeta = COUT_ZONES[coutZone];
+  const zoneLabel = zoneMeta ? `${zoneMeta.code} (${zoneMeta.shortName})` : coutZone;
+
+  if (effectiveKey === 'zone_residencial') {
+    if (coutZone === 'R') {
+      return {
+        compliant: false,
+        severity: 'moderada',
+        riskDelta: 5,
+        satisfactionDelta: 0,
+        blocDeltas: { vecinalismo: -4 },
+        agentDeltas: { productores_rurales: -6 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: loteo rural activa franja fitosanitaria 300 m (Ord. 5133/15)`
+      };
+    }
+    if (coutZone === 'IE' || coutZone === 'ZP') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 7,
+        satisfactionDelta: -5,
+        blocDeltas: { gremial_ambiental: -5 },
+        agentDeltas: {},
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: vivienda en zona industrial/portuaria`
+      };
+    }
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 12,
+        satisfactionDelta: -6,
+        blocDeltas: { gremial_ambiental: -10 },
+        agentDeltas: { pescadores_ambiental: -10 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: ocupación residencial sobre área protegida`
+      };
+    }
+  }
+
+  if (effectiveKey === 'zone_comercial') {
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 10,
+        satisfactionDelta: 0,
+        blocDeltas: { gremial_ambiental: -8 },
+        agentDeltas: { pescadores_ambiental: -6 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: comercio sobre reserva ambiental`
+      };
+    }
+    return {
+      compliant: false,
+      severity: 'leve',
+      riskDelta: 3,
+      satisfactionDelta: 0,
+      blocDeltas: {},
+      agentDeltas: {},
+      warning: `⚠️ Excepción COUT en ${zoneLabel}: actividad comercial fuera de zonas U/C/ZP`
+    };
+  }
+
+  if (effectiveKey === 'zone_industrial_cat1') {
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: isSynergy ? 12 : 8,
+        satisfactionDelta: 0,
+        blocDeltas: { gremial_ambiental: -8 },
+        agentDeltas: { pescadores_ambiental: -8 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: invade área de protección ambiental (+${isSynergy ? 12 : 8}% riesgo)`
+      };
+    }
+    return {
+      compliant: false,
+      severity: 'leve',
+      riskDelta: 4,
+      satisfactionDelta: 0,
+      blocDeltas: { vecinalismo: -3 },
+      agentDeltas: {},
+      warning: `⚠️ Excepción COUT en ${zoneLabel}: industria Cat. 1 sobre suelo rural (+4% riesgo)`
+    };
+  }
+
+  if (effectiveKey === 'zone_industrial') {
+    if (coutZone === 'U') {
+      return {
+        compliant: false,
+        severity: 'moderada',
+        riskDelta: 6,
+        satisfactionDelta: -4,
+        blocDeltas: { gremial_ambiental: -6 },
+        agentDeltas: {},
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: industria Cat. 2 en ejido urbano (+6% riesgo)`
+      };
+    }
+    if (coutZone === 'R') {
+      return {
+        compliant: false,
+        severity: 'moderada',
+        riskDelta: 6,
+        satisfactionDelta: 0,
+        blocDeltas: { vecinalismo: -5 },
+        agentDeltas: { productores_rurales: -5 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: industria Cat. 2 sobre suelo agrícola (+6% riesgo)`
+      };
+    }
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 12,
+        satisfactionDelta: 0,
+        blocDeltas: { gremial_ambiental: -10 },
+        agentDeltas: { pescadores_ambiental: -10 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: invade humedal/reserva (+12% Riesgo de Intervención)`
+      };
+    }
+  }
+
+  if (effectiveKey === 'zone_industrial_cat3') {
+    if (coutZone === 'C') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 10,
+        satisfactionDelta: -5,
+        blocDeltas: { gremial_ambiental: -8 },
+        agentDeltas: { pescadores_ambiental: -6 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: Cat. 3 (NCA > 25) solo permitida en IE/ZP (+10% riesgo)`
+      };
+    }
+    if (coutZone === 'R') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 11,
+        satisfactionDelta: 0,
+        blocDeltas: { vecinalismo: -8, gremial_ambiental: -6 },
+        agentDeltas: { productores_rurales: -8 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: industria pesada Cat. 3 sobre Zona Núcleo rural (+11% riesgo)`
+      };
+    }
+    if (coutZone === 'U') {
+      return {
+        compliant: false,
+        severity: 'critica',
+        riskDelta: 16,
+        satisfactionDelta: -10,
+        blocDeltas: { gremial_ambiental: -14 },
+        agentDeltas: { pescadores_ambiental: -10 },
+        warning: `⚠️ Excepción CRÍTICA COUT en ${zoneLabel}: Cat. 3 contaminante en área urbana (+16% riesgo)`
+      };
+    }
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'critica',
+        riskDelta: 18,
+        satisfactionDelta: -10,
+        blocDeltas: { gremial_ambiental: -16 },
+        agentDeltas: { pescadores_ambiental: -15 },
+        warning: `⚠️ Excepción CRÍTICA COUT en ${zoneLabel}: Cat. 3 sobre área protegida (+18% riesgo)`
+      };
+    }
+  }
+
+  if (effectiveKey === 'infra_muelle_logistico') {
+    if (coutZone === 'PA') {
+      return {
+        compliant: false,
+        severity: 'grave',
+        riskDelta: 12,
+        satisfactionDelta: 0,
+        blocDeltas: { gremial_ambiental: -12 },
+        agentDeltas: { pescadores_ambiental: -12 },
+        warning: `⚠️ Excepción COUT en ${zoneLabel}: muelle invade reserva ribereña/humedal (+12% riesgo)`
+      };
+    }
+    return {
+      compliant: false,
+      severity: 'moderada',
+      riskDelta: 6,
+      satisfactionDelta: 0,
+      blocDeltas: {},
+      agentDeltas: { turismo_comercio: -6 },
+      warning: `⚠️ Excepción COUT en ${zoneLabel}: muelle fuera de Zona Portuaria ZP (+6% riesgo)`
+    };
+  }
+
+  if (effectiveKey === 'srv_caps_escuela') {
+    return {
+      compliant: false,
+      severity: 'moderada',
+      riskDelta: 5,
+      satisfactionDelta: -3,
+      blocDeltas: {},
+      agentDeltas: {},
+      warning: `⚠️ Excepción COUT en ${zoneLabel}: equipamiento social fuera de U/C/R`
+    };
+  }
+
+  return okResult;
+}
+
+
 // --- src/data/mapData.js ---
 // Datos geográficos, localidades, parajes, corredores y partidos vecinos del Partido de Ramallo (Grilla 56x56)
 
@@ -782,6 +1136,8 @@ function buildInitialGrid() {
         rail,
         creek,
         borderLine,
+        coutZone: null,
+        originalCoutZone: null,
         nodeId: null,
         nodeKind: null,
         building: null,
@@ -864,6 +1220,120 @@ function buildInitialGrid() {
     }
   }
 
+  // Asignación oficial de Zonificación COUT 2024 sobre todas las parcelas dentro de Ramallo
+  const isRamalloLand = (c) =>
+    c &&
+    c.type !== TILE_TYPES.RIVER &&
+    c.type !== TILE_TYPES.ISLAND &&
+    c.type !== TILE_TYPES.CREEK &&
+    c.type !== TILE_TYPES.NEIGHBOR_LAND;
+
+  // 1. Base: Área Rural Productiva (R) y Área Urbana (U) en ejidos
+  const urbanCoords = [];
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const cell = grid[y][x];
+      if (!isRamalloLand(cell)) continue;
+      if (cell.type === TILE_TYPES.URBAN) {
+        cell.coutZone = 'U';
+        urbanCoords.push({ x, y });
+      } else {
+        cell.coutZone = 'R';
+      }
+    }
+  }
+
+  // 2. Área Complementaria (C): anillo de expansión radio 2 alrededor de ejidos urbanos + corredor RP 51 + Zino
+  for (const uc of urbanCoords) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const nx = uc.x + dx;
+        const ny = uc.y + dy;
+        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
+        const c = grid[ny][nx];
+        if (isRamalloLand(c) && c.coutZone === 'R') {
+          c.coutZone = 'C';
+        }
+      }
+    }
+  }
+
+  // Corredor RP 51 entre Ramallo y Villa Ramallo (y = 13..26)
+  for (let y = 13; y <= 26; y++) {
+    for (let x = 21; x <= 23; x++) {
+      const c = grid[y]?.[x];
+      if (isRamalloLand(c) && c.coutZone === 'R') {
+        c.coutZone = 'C';
+      }
+    }
+  }
+
+  // Polo de servicios agro-cooperativos en Paraje Zino y bordes productivos para sedes sugeridas
+  for (const pt of [
+    { x: 26, y: 33 },
+    { x: 27, y: 33 },
+    { x: 20, y: 22 },
+    { x: 33, y: 41 },
+    { x: 32, y: 42 }
+  ]) {
+    const c = grid[pt.y]?.[pt.x];
+    if (isRamalloLand(c)) {
+      c.coutZone = 'C';
+    }
+  }
+
+  // 3. Zona Industrial Exclusiva (IE): Savio/Ternium/COMIRSA, Fiplasto, ACA/AFA y ArreBeef
+  const markIndustrialBox = (x0, x1, y0, y1) => {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const c = grid[y]?.[x];
+        if (isRamalloLand(c) && c.type !== TILE_TYPES.WETLAND) {
+          c.coutZone = 'IE';
+        }
+      }
+    }
+  };
+  markIndustrialBox(10, 15, 11, 16); // Savio + Ternium + COMIRSA
+  markIndustrialBox(24, 25, 10, 11); // Fiplasto Ramallo Este
+  markIndustrialBox(21, 23, 24, 25); // Acopio ACA/AFA Villa Ramallo Sur
+  markIndustrialBox(28, 30, 40, 42); // ArreBeef Pérez Millán Oeste
+
+  // 4. Zona Portuaria (ZP): franjas costeras habilitadas linderas al Río Paraná
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const c = grid[y][x];
+      if (!isRamalloLand(c) || c.type === TILE_TYPES.WETLAND) continue;
+      const touchesRiver =
+        grid[y - 1]?.[x]?.type === TILE_TYPES.RIVER ||
+        grid[y + 1]?.[x]?.type === TILE_TYPES.RIVER ||
+        grid[y]?.[x - 1]?.type === TILE_TYPES.RIVER ||
+        grid[y]?.[x + 1]?.type === TILE_TYPES.RIVER;
+      if (!touchesRiver) continue;
+      if ((x >= 11 && x <= 14) || (x >= 21 && x <= 23) || (x >= 27 && x <= 31)) {
+        c.coutZone = 'ZP';
+      }
+    }
+  }
+
+  // 5. Protección Ambiental (PA): Humedal El Tonelero, barrancas protegidas y Arroyo Las Hermanas
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const c = grid[y][x];
+      if (!isRamalloLand(c)) continue;
+      if (c.type === TILE_TYPES.WETLAND) {
+        c.coutZone = 'PA';
+      } else if (
+        c.type === TILE_TYPES.BARRANCA &&
+        ((x >= 15 && x <= 20) || (x >= 32 && x <= 46))
+      ) {
+        c.coutZone = 'PA';
+      } else if (c.creek && c.coutZone !== 'U' && c.coutZone !== 'IE') {
+        c.coutZone = 'PA';
+      }
+      c.originalCoutZone = c.coutZone;
+    }
+  }
+
   return grid;
 }
 
@@ -929,6 +1399,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_escoria_premoldeados',
     name: 'Planta de Premoldeados y Pavimento de Escoria Siderúrgica',
     category: 'Economía Circular / Construcción',
+    ncaCategory: 2,
+    ncaScore: 21,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 15, y: 15 },
     fromCoords: { x: 12, y: 12 }, // Ternium
@@ -948,6 +1420,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_silos_steel_framing',
     name: 'Polo Metalmecánico de Silos, Acoplados y Vivienda Modular',
     category: 'Sidero-Metalmecánica y Madera',
+    ncaCategory: 2,
+    ncaScore: 18,
     targetLocalityId: 'villa_ramallo',
     gridCoords: { x: 20, y: 22 },
     fromCoords: { x: 12, y: 12 }, // Ternium
@@ -966,6 +1440,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_balanceado_proteina',
     name: 'Complejo Cooperativo de Alimentos Balanceados y Feedlot Integrado',
     category: 'Cadena Agro-Proteica',
+    ncaCategory: 2,
+    ncaScore: 20,
     targetLocalityId: 'perez_millan',
     gridCoords: { x: 33, y: 41 },
     fromCoords: { x: 22, y: 24 }, // Acopio ACA/AFA y Bunge
@@ -985,6 +1461,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_biodiesel_oleoquimica',
     name: 'Planta de Biodiésel Local y Oleoquímica de Coadyuvantes',
     category: 'Bioenergía y Química',
+    ncaCategory: 3,
+    ncaScore: 31,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 11, y: 15 },
     fromCoords: { x: 22, y: 10 }, // Bunge
@@ -1004,6 +1482,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_petfood_opoterapia',
     name: 'Planta de Pet Food Premium de Exportación y Colágeno Bovino',
     category: 'Alimentos de Alto Valor y Biotecnología',
+    ncaCategory: 2,
+    ncaScore: 22,
     targetLocalityId: 'perez_millan',
     gridCoords: { x: 32, y: 42 },
     fromCoords: { x: 29, y: 41 }, // ArreBeef
@@ -1022,6 +1502,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_biofertilizantes',
     name: 'Fábrica de Fertilizantes Órgano-Minerales Peletizados',
     category: 'Economía Circular / Bioinsumos',
+    ncaCategory: 2,
+    ncaScore: 19,
     targetLocalityId: 'paraje_zino',
     gridCoords: { x: 27, y: 33 },
     fromCoords: { x: 29, y: 41 }, // Biodigestor ArreBeef Energía
@@ -1040,6 +1522,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_datacenter_500kv',
     name: 'Campus Data Center Regional & Nube Soberana (Nodo 500 kV)',
     category: 'Infraestructura IT / Hyperscale Edge',
+    ncaCategory: 1,
+    ncaScore: 11,
     targetLocalityId: 'villa_gral_savio',
     gridCoords: { x: 13, y: 14 },
     fromCoords: { x: 12, y: 12 },
@@ -1058,6 +1542,8 @@ const SYNERGY_PROJECTS = [
     id: 'syn_cluster_indtech_logtech',
     name: 'Polo IndTech, Smart Port & Trazabilidad Agroexportadora',
     category: 'Cluster de Software Industrial (OT/IT y AgTech)',
+    ncaCategory: 1,
+    ncaScore: 8,
     targetLocalityId: 'ramallo',
     gridCoords: { x: 24, y: 12 },
     fromCoords: { x: 5, y: 12 },  // UTN San Nicolás
@@ -1100,7 +1586,8 @@ const BUILD_TOOLS = [
     revenueType: 'tsu',
     baseRevenue: 14,
     allowedTerrains: ['pampa', 'barranca'],
-    description: 'Barrio urbano/suburbano. +25% rendimiento junto a caminos; -3 satisfacción si linda con industria pesada.'
+    allowedCoutZones: ['U', 'C'],
+    description: 'COUT: Área Urbana (U) o Complementaria (C). +25% TSU junto a caminos; en Rural (R) activa franja fitosanitaria de 300 m.'
   },
   {
     id: 'zone_comercial',
@@ -1114,11 +1601,29 @@ const BUILD_TOOLS = [
     revenueType: 'comercial',
     baseRevenue: 22,
     allowedTerrains: ['pampa', 'barranca', 'urban'],
-    description: 'Locales y servicios SIATSEH. +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+    allowedCoutZones: ['U', 'C', 'ZP'],
+    description: 'COUT: Urbana (U), Complementaria (C) o Portuaria (ZP). +35% junto a rutas/vías o cerca de Villa Ramallo y Ramallo.'
+  },
+  {
+    id: 'zone_industrial_cat1',
+    name: 'Ind. Cat. 1 (Liviana)',
+    icon: '🏢',
+    category: 'zonificacion',
+    cost: 180,
+    monthlyMaintenance: 5,
+    population: 0,
+    jobs: 60,
+    revenueType: 'industrial',
+    baseRevenue: 24,
+    ncaCategory: 1,
+    ncaScore: 10,
+    allowedTerrains: ['pampa', 'barranca', 'urban', 'industrial'],
+    allowedCoutZones: ['U', 'C', 'IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 1 (NCA ≤ 15): PyME liviana/IT/depósito limpio. Apta en Urbana (U), Complementaria (C), IE y ZP.'
   },
   {
     id: 'zone_industrial',
-    name: 'Parcela Industrial PyME',
+    name: 'Ind. Cat. 2 (Mediana)',
     icon: '🏭',
     category: 'zonificacion',
     cost: 260,
@@ -1127,8 +1632,28 @@ const BUILD_TOOLS = [
     jobs: 95,
     revenueType: 'industrial',
     baseRevenue: 34,
-    allowedTerrains: ['pampa', 'barranca', 'wetland'],
-    description: 'Nave industrial/logística. +30% cerca de COMIRSA/Ternium/Bunge/ArreBeef. Evitar humedal El Tonelero y viviendas.'
+    ncaCategory: 2,
+    ncaScore: 20,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban', 'industrial'],
+    allowedCoutZones: ['C', 'IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 2 (NCA 15–25): metalmecánica/agroindustria. Apta en C, IE y ZP. Requiere cortina verde junto a viviendas.'
+  },
+  {
+    id: 'zone_industrial_cat3',
+    name: 'Ind. Cat. 3 (Pesada)',
+    icon: '⚗️',
+    category: 'zonificacion',
+    cost: 390,
+    monthlyMaintenance: 14,
+    population: 0,
+    jobs: 165,
+    revenueType: 'industrial',
+    baseRevenue: 62,
+    ncaCategory: 3,
+    ncaScore: 32,
+    allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban', 'industrial'],
+    allowedCoutZones: ['IE', 'ZP'],
+    description: 'Ley 11.459 Cat. 3 (NCA > 25): industria pesada/química de alto impacto. Solo conforme en IE o ZP; requiere CAA y cortina forestal.'
   },
   {
     id: 'infra_camino_escoria',
@@ -1172,7 +1697,8 @@ const BUILD_TOOLS = [
     baseRevenue: 48,
     requiresRiverAdjacency: true,
     allowedTerrains: ['barranca', 'pampa', 'wetland'],
-    description: 'Terminal fluvial menor sobre la costa del Paraná (requiere celda lindera al río). Evitar humedal El Tonelero.'
+    allowedCoutZones: ['ZP', 'IE'],
+    description: 'COUT: Zona Portuaria (ZP) o IE costera (requiere celda lindera al río). Evitar humedal El Tonelero (PA).'
   },
   {
     id: 'srv_caps_escuela',
@@ -1188,7 +1714,8 @@ const BUILD_TOOLS = [
     revenueType: null,
     baseRevenue: 0,
     allowedTerrains: ['pampa', 'barranca', 'urban'],
-    description: 'Atención primaria de salud o aula rural. Descomprime el Hospital Gomendio y mejora gobernabilidad.'
+    allowedCoutZones: ['U', 'C', 'R'],
+    description: 'COUT: Urbana (U), Complementaria (C) o Rural (R). Descomprime el Hospital Gomendio y mejora gobernabilidad.'
   },
   {
     id: 'srv_reserva_parque',
@@ -1204,7 +1731,8 @@ const BUILD_TOOLS = [
     revenueType: null,
     baseRevenue: 0,
     allowedTerrains: ['pampa', 'barranca', 'wetland', 'urban'],
-    description: 'Área verde y cortina arbórea. Mitiga la polución industrial adyacente y protege barrancas/humedales.'
+    allowedCoutZones: ['U', 'C', 'IE', 'ZP', 'R', 'PA'],
+    description: 'COUT: Conforme en todas las zonas (especialmente PA e IE). Amortigua industrias Cat. 2/3 y protege humedales.'
   },
   {
     id: 'tool_demolish',
@@ -1329,6 +1857,40 @@ const HCD_ORDINANCES = [
       riskDelta: -5,
       allParajesRoadDelta: 6,
       blocSupportDeltas: { vecinalismo: 12, gremial_ambiental: 8 }
+    }
+  },
+  {
+    id: 'ord_franja_fitosanitaria',
+    name: 'Ordenanza de Resguardo Fitosanitario y Franja Rural (Ord. 5133/15)',
+    cost: 190,
+    focusBlocId: 'gremial_ambiental',
+    repeatableYearly: false,
+    description:
+      'Reglamenta zonas de exclusión de 300 m en bordes urbanos/escuelas rurales y 100 m sobre arroyos, amortiguando conflictos entre loteos y productores.',
+    effects: {
+      riskDelta: -4,
+      phytosanitaryBufferActive: true,
+      blocSupportDeltas: { gremial_ambiental: 10, vecinalismo: 8 },
+      agentEffects: {
+        productores_rurales: { moodDelta: 6, reason: 'Reglas claras en franja de 300 m entre quintas y campo' },
+        pescadores_ambiental: { moodDelta: 8, reason: 'Resguardo de 100 m sobre arroyos y cursos de agua' }
+      }
+    }
+  },
+  {
+    id: 'ord_ampliacion_comirsa_cout',
+    name: 'Actualización COUT: Ampliación Industrial COMIRSA y Cortinas Verdes',
+    cost: 280,
+    focusBlocId: 'oposicion_productiva',
+    repeatableYearly: false,
+    description:
+      'Rezonifica lotes linderos al polo Savio/COMIRSA como Zona Industrial Exclusiva (IE) bajo Ley 11.459 con barrera forestal obligatoria.',
+    effects: {
+      riskDelta: -3,
+      expandComirsaIE: true,
+      employmentNodeId: 'villa_gral_savio',
+      employmentDelta: 85,
+      blocSupportDeltas: { oposicion_productiva: 11, oficialismo: 5, gremial_ambiental: -4 }
     }
   }
 ];
@@ -1572,6 +2134,56 @@ const DOSSIER_CATALOG = [
     ]
   },
   {
+    id: 'exp_cout_industria_cat3',
+    triggerMonth: 5,
+    category: 'COUT · Ley 11.459 (NCA)',
+    title: 'Planta Química Cat. 3 (NCA 34) Solicita Excepción Fuera de COMIRSA',
+    actors: 'Inversor Químico · Ministerio de Ambiente PBA · UPVA · COMIRSA',
+    summary:
+      'Una firma química de Tercera Categoría (alto impacto ambiental) ofrece radicarse en Ramallo, pero pide una excepción al COUT sobre Área Complementaria cerca de viviendas en lugar de ir a Zona Industrial Exclusiva (IE).',
+    options: [
+      {
+        id: 'opt_cat3_redirigir_comirsa',
+        label: 'Exigir Radicación en IE COMIRSA + CAA Provincial (-$120M)',
+        summary: 'Respeta el COUT 2024 y la Ley 11.459, aporta empleo en Savio y suma respaldo ambiental.',
+        effects: {
+          treasuryDelta: -120,
+          riskDelta: -4,
+          nodeEffects: { villa_gral_savio: { employmentDelta: 110, satisfactionDelta: 3 } },
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: 8, reason: 'Cumplimiento estricto del COUT y CAA provincial para Cat. 3' }
+          },
+          blocSupportDeltas: { gremial_ambiental: 10, oficialismo: 5, oposicion_productiva: -2 }
+        }
+      },
+      {
+        id: 'opt_cat3_audiencia_cortina',
+        label: 'Aprobar Estudio Mixto con Cortina Forestal en Borde IE (-$60M)',
+        summary: 'Solución intermedia condicionada a barrera verde y monitoreo de efluentes.',
+        effects: {
+          treasuryDelta: -60,
+          riskDelta: 1,
+          nodeEffects: { villa_gral_savio: { employmentDelta: 75 } },
+          blocSupportDeltas: { oposicion_productiva: 5, gremial_ambiental: -3 }
+        }
+      },
+      {
+        id: 'opt_cat3_excepcion_directa',
+        label: 'Otorgar Excepción COUT por Decreto (+$380M)',
+        summary: 'Ingreso fiscal inmediato, pero viola la Ley 11.459/8912 y dispara rechazo ambiental e institucional.',
+        effects: {
+          treasuryDelta: 380,
+          riskDelta: 14,
+          nodeEffects: { villa_ramallo: { satisfactionDelta: -7 } },
+          agentEffects: {
+            pescadores_ambiental: { moodDelta: -14, reason: 'Excepción irregular para industria contaminante Cat. 3' }
+          },
+          blocSupportDeltas: { gremial_ambiental: -15, vecinalismo: -6, oposicion_productiva: 6 }
+        }
+      }
+    ]
+  },
+  {
     id: 'exp_paritaria_salud',
     triggerMonth: 6,
     category: 'Gremial y Salud Pública',
@@ -1712,6 +2324,54 @@ const DOSSIER_CATALOG = [
           riskDelta: 7,
           nodeEffects: { perez_millan: { employmentDelta: -120, satisfactionDelta: -8 } },
           blocSupportDeltas: { vecinalismo: -14, gremial_ambiental: -8 }
+        }
+      }
+    ]
+  },
+  {
+    id: 'exp_cout_loteo_rural_5133',
+    triggerMonth: 11,
+    category: 'COUT · Suelo Rural y Ord. 5133/15',
+    title: 'Presión Inmobiliaria para Lotear Suelo Agrícola (Franja 300 m)',
+    actors: 'Desarrolladores · Sociedad Rural · Vecinalismo · Escuelas Rurales',
+    summary:
+      'Un grupo inmobiliario propone fraccionar un campo productivo clasificado como Área Rural (R) entre Villa Ramallo y Paraje Zino. Los chacareros advierten que generará una nueva zona de exclusión de agroquímicos de 300 m.',
+    options: [
+      {
+        id: 'opt_loteo_redirigir_complementaria',
+        label: 'Rechazar Loteo Rural y Redirigir a Área Complementaria (C)',
+        summary: 'Preserva la Zona Núcleo agrícola y encauza la expansión urbana donde ya existe infraestructura.',
+        effects: {
+          treasuryDelta: 0,
+          riskDelta: -3,
+          agentEffects: {
+            productores_rurales: { moodDelta: 10, reason: 'Defensa del Área Rural Productiva en el COUT' }
+          },
+          blocSupportDeltas: { vecinalismo: 10, oficialismo: 3 }
+        }
+      },
+      {
+        id: 'opt_loteo_cortina_especial',
+        label: 'Exigir Cortina Forestal de 100 m y Servicios al Desarrollador (-$110M)',
+        summary: 'Habilita crecimiento acotado con mitigación ambiental y resguardo fitosanitario.',
+        effects: {
+          treasuryDelta: -110,
+          riskDelta: 1,
+          nodeEffects: { villa_ramallo: { satisfactionDelta: 3 } },
+          blocSupportDeltas: { oposicion_productiva: 5, vecinalismo: -3 }
+        }
+      },
+      {
+        id: 'opt_loteo_habilitar_rural',
+        label: 'Habilitar Loteo Disperso por Excepción (+$240M)',
+        summary: 'Suma recaudación inmediata pero fragmenta la Zona Núcleo y enfrenta al agro.',
+        effects: {
+          treasuryDelta: 240,
+          riskDelta: 9,
+          agentEffects: {
+            productores_rurales: { moodDelta: -13, activityDelta: -6, reason: 'Loteos en Área Rural recortan hectáreas productivas por Ord. 5133/15' }
+          },
+          blocSupportDeltas: { vecinalismo: -12, gremial_ambiental: -5, oposicion_productiva: 6 }
         }
       }
     ]
@@ -2321,6 +2981,7 @@ const MANDATE_OBJECTIVES = [
 
 
 
+
 const WEATHER_STATES = {
   soleado: {
     id: 'soleado',
@@ -2449,6 +3110,13 @@ class RamalloSimulation {
     this.playerStructures = [];
     this.nextStructureId = 1;
     this.monthsElapsed = 1;
+    this.cout = {
+      ordinanceYear: 2024,
+      phytosanitaryBufferActive: false,
+      rezoningsApproved: 0,
+      rezoningsRejected: 0,
+      rezoningHistory: []
+    };
     this.council = {
       totalSeats: 16,
       majorityNeeded: 9,
@@ -2552,6 +3220,16 @@ class RamalloSimulation {
   get averageRuralRoadCondition() {
     const sum = this.parajes.reduce((acc, p) => acc + p.roadCondition, 0);
     return Math.round(sum / this.parajes.length);
+  }
+
+  get activeCoutExceptions() {
+    const structExceptions = this.playerStructures.filter((s) => s.coutViolation);
+    const synExceptions = this.synergyProjects.filter((s) => s.active && s.coutViolation);
+    return [...structExceptions, ...synExceptions];
+  }
+
+  get activeCoutExceptionsCount() {
+    return this.activeCoutExceptions.length;
   }
 
   getNodeById(id) {
@@ -2695,8 +3373,15 @@ class RamalloSimulation {
     if (ruralAgent && ruralAgent.mood < 48) {
       ruralCompliance *= 0.85;
     }
+    // Loteos residenciales dispersos sobre Área Rural (R) reducen superficie productiva por franja fitosanitaria (Ord. 5133/15)
+    const ruralHousingSprawlCount = this.playerStructures.filter(
+      (s) => s.toolId === 'zone_residencial' && s.coutViolation && this.grid[s.y]?.[s.x]?.coutZone === 'R'
+    ).length;
+    const ruralSprawlPenalty = ruralHousingSprawlCount > 0
+      ? Math.max(0.85, 1 - ruralHousingSprawlCount * (this.cout?.phytosanitaryBufferActive ? 0.008 : 0.015))
+      : 1.0;
     const campoRedVial = Math.round(
-      (395 * ruralCompliance + playerRuralRev) * this.policies.ruralRoadTaxMultiplier
+      (395 * ruralCompliance * ruralSprawlPenalty + playerRuralRev) * this.policies.ruralRoadTaxMultiplier
     );
 
     // E. Tasa de Tránsito Pesado (Pesos y Dimensiones)
@@ -3110,7 +3795,11 @@ class RamalloSimulation {
 
       if (ag.id === 'productores_rurales') {
         const taxPenalty = (this.policies.ruralRoadTaxMultiplier - 1) * 32;
-        targetMood = avgRoad * 0.72 + 24 - taxPenalty + (this.climate.harvestFactor - 1) * 45;
+        const ruralSprawlCount = this.playerStructures.filter(
+          (s) => s.toolId === 'zone_residencial' && s.coutViolation && this.grid[s.y]?.[s.x]?.coutZone === 'R'
+        ).length;
+        const sprawlMoodPenalty = ruralSprawlCount * (this.cout?.phytosanitaryBufferActive ? 1.5 : 3);
+        targetMood = avgRoad * 0.72 + 24 - taxPenalty - sprawlMoodPenalty + (this.climate.harvestFactor - 1) * 45;
         targetActivity = 72 * this.climate.harvestFactor + (avgRoad - 65) * 0.35;
       } else if (ag.id === 'ganaderos_arrebeef') {
         const evacPenalty = (this.climate.evacuatedCattleHeads / 1000) * (this.completedWorks.has('work_corrales_emergencia_ganado') ? 0.6 : 1.5);
@@ -3124,7 +3813,13 @@ class RamalloSimulation {
       } else if (ag.id === 'pescadores_ambiental') {
         const smoke = er ? er.metrics.smokeRisk : 18;
         const tonBonus = this.policies.toneleroStatus === 'loteo_portuario_forzado' ? -28 : 8;
-        targetMood = 76 - smoke * 0.4 + tonBonus;
+        const envViolationCount = this.activeCoutExceptions.filter((ex) => {
+          const cx = ex.x ?? ex.gridCoords?.x;
+          const cy = ex.y ?? ex.gridCoords?.y;
+          const cz = this.grid[cy]?.[cx]?.coutZone;
+          return cz === 'PA' || ex.ncaCategory === 3 || ex.toolId === 'infra_muelle_logistico';
+        }).length;
+        targetMood = 76 - smoke * 0.4 + tonBonus - Math.min(18, envViolationCount * 4);
         targetActivity = 74 - smoke * 0.25;
       } else if (ag.id === 'industria_gremios') {
         const taxPenalty = this.policies.industrialTaxRegime === 'presion_fiscal' ? -18 : 6;
@@ -3528,9 +4223,12 @@ class RamalloSimulation {
       delta += 9;
     }
 
-    // 5. Conflicto ambiental en El Tonelero
+    // 5. Conflicto ambiental en El Tonelero y excepciones COUT sin regularizar
     if (this.policies.toneleroStatus === 'loteo_portuario_forzado') {
       delta += 14;
+    }
+    if (this.activeCoutExceptionsCount > 0) {
+      delta += Math.min(8, this.activeCoutExceptionsCount * 2);
     }
 
     this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + delta));
@@ -3567,6 +4265,11 @@ class RamalloSimulation {
     if (this.policies.toneleroStatus === 'loteo_portuario_forzado') {
       causes.push(
         'Fallo de la Suprema Corte bonaerense por daño ambiental en los humedales e incumbencias históricas del Paso El Tonelero.'
+      );
+    }
+    if (this.activeCoutExceptionsCount > 0) {
+      causes.push(
+        `Incumplimiento reiterado del COUT y Ley 11.459 (${this.activeCoutExceptionsCount} excepción/es urbanística/s sin regularizar en el HCD).`
       );
     }
     if (causes.length === 0) {
@@ -3661,7 +4364,10 @@ class RamalloSimulation {
       estimatedRevenue: 0,
       satisfactionDelta: 0,
       interventionRiskDelta: 0,
-      isBridge: false
+      isBridge: false,
+      coutZone: null,
+      coutCompliance: null,
+      ncaCategory: null
     });
 
     if (this.isIntervened) {
@@ -3685,7 +4391,10 @@ class RamalloSimulation {
         estimatedRevenue: 0,
         satisfactionDelta: 0,
         interventionRiskDelta: 0,
-        isBridge: false
+        isBridge: false,
+        coutZone: cell.coutZone || null,
+        coutCompliance: null,
+        ncaCategory: null
       };
     }
 
@@ -3703,7 +4412,10 @@ class RamalloSimulation {
         estimatedRevenue: 0,
         satisfactionDelta: 0,
         interventionRiskDelta: 0,
-        isBridge: false
+        isBridge: false,
+        coutZone: cell.coutZone || null,
+        coutCompliance: null,
+        ncaCategory: null
       };
     }
 
@@ -3727,11 +4439,11 @@ class RamalloSimulation {
       const discount = this.policies.industrialTaxRegime === 'promocion' ? 0.85 : 1.0;
       const effectiveCost = Math.round(project.investmentCost * discount);
       const warnings = [];
-      let interventionRiskDelta = -5;
+      const coutCompliance = evaluateCoutCompliance('place_synergy', cell.coutZone, project.ncaCategory);
+      let interventionRiskDelta = -5 + coutCompliance.riskDelta;
 
-      if (cell.type === TILE_TYPES.WETLAND) {
-        interventionRiskDelta = 12;
-        warnings.push('⚠️ Invade humedal El Tonelero (+12% Riesgo de Intervención)');
+      if (!coutCompliance.compliant && coutCompliance.warning) {
+        warnings.push(coutCompliance.warning);
       }
 
       return {
@@ -3742,9 +4454,12 @@ class RamalloSimulation {
         warnings,
         nearestNode,
         estimatedRevenue: project.monthlyTSIHBonus,
-        satisfactionDelta: 5,
+        satisfactionDelta: 5 + coutCompliance.satisfactionDelta,
         interventionRiskDelta,
-        isBridge: false
+        isBridge: false,
+        coutZone: cell.coutZone || null,
+        coutCompliance,
+        ncaCategory: project.ncaCategory || null
       };
     }
 
@@ -3802,6 +4517,9 @@ class RamalloSimulation {
       }
     }
 
+    // Evaluación de conformidad legal COUT y Ley 11.459 (NCA)
+    const coutCompliance = evaluateCoutCompliance(toolId, cell.coutZone, tool.ncaCategory || null);
+
     // Cálculo de adyacencia (bonificaciones y conflictos territoriales)
     const adj1 = this.getCellsInRadius(x, y, 1);
     const adj2 = this.getCellsInRadius(x, y, 2);
@@ -3820,6 +4538,16 @@ class RamalloSimulation {
     let estimatedRevenue = tool.baseRevenue || 0;
     let satisfactionDelta = tool.satisfactionDelta || 0;
     let interventionRiskDelta = tool.interventionRiskDelta || 0;
+
+    if (!coutCompliance.compliant) {
+      let extraRisk = coutCompliance.riskDelta;
+      if (toolId === 'zone_residencial' && cell.coutZone === 'R' && this.cout?.phytosanitaryBufferActive) {
+        extraRisk = Math.max(3, coutCompliance.riskDelta - 2);
+      }
+      interventionRiskDelta += extraRisk;
+      satisfactionDelta += coutCompliance.satisfactionDelta;
+      if (coutCompliance.warning) warnings.push(coutCompliance.warning);
+    }
 
     if (toolId === 'zone_residencial') {
       if (hasRoadOrRailAdj) {
@@ -3843,6 +4571,16 @@ class RamalloSimulation {
         estimatedRevenue = Math.round(estimatedRevenue * 1.15);
         bonuses.push('Centralidad comercial (+15%)');
       }
+    } else if (toolId === 'zone_industrial_cat1') {
+      if (nearAnchorCluster) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.3);
+        bonuses.push('Sinergia de clúster industrial (+30%)');
+      }
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.15);
+        bonuses.push('Logística vial/ferroviaria (+15%)');
+      }
+      bonuses.push('NCA Cat. 1: compatible sin fricción urbana');
     } else if (toolId === 'zone_industrial') {
       if (nearAnchorCluster) {
         estimatedRevenue = Math.round(estimatedRevenue * 1.3);
@@ -3856,18 +4594,30 @@ class RamalloSimulation {
         satisfactionDelta -= 3;
         warnings.push('Conflicto por ruido/tránsito junto a viviendas (-3 satisf.)');
       }
-      if (cell.type === TILE_TYPES.WETLAND) {
-        interventionRiskDelta += 12;
-        warnings.push('⚠️ Daño al humedal Paso El Tonelero (+12% Riesgo de Intervención)');
+    } else if (toolId === 'zone_industrial_cat3') {
+      if (nearAnchorCluster) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.3);
+        bonuses.push('Sinergia de clúster pesado (+30%)');
+      }
+      if (hasRoadOrRailAdj) {
+        estimatedRevenue = Math.round(estimatedRevenue * 1.15);
+        bonuses.push('Logística vial/ferroviaria (+15%)');
+      }
+      if (hasParkBuffer) {
+        bonuses.push('Cortina forestal de amortiguación CAA activa');
+      } else {
+        satisfactionDelta -= 2;
+        warnings.push('Requiere cortina forestal de amortiguación CAA (-2 satisf.)');
+        if (hasResidentialNearby) {
+          satisfactionDelta -= 4;
+          interventionRiskDelta += 4;
+          warnings.push('Industria Cat. 3 junto a viviendas sin barrera verde (+4% riesgo)');
+        }
       }
     } else if (toolId === 'infra_muelle_logistico') {
       if (hasRoadOrRailAdj) {
         estimatedRevenue = Math.round(estimatedRevenue * 1.2);
         bonuses.push('Conexión terrestre al muelle (+20%)');
-      }
-      if (cell.type === TILE_TYPES.WETLAND) {
-        interventionRiskDelta += 12;
-        warnings.push('⚠️ Daño al humedal Paso El Tonelero (+12% Riesgo de Intervención)');
       }
     } else if (toolId === 'infra_desvio_ferro') {
       if (nearAnchorCluster) {
@@ -3875,7 +4625,7 @@ class RamalloSimulation {
         bonuses.push('Carga ferroviaria junto a polo industrial (+25%)');
       }
     } else if (toolId === 'srv_reserva_parque') {
-      if (cell.type === TILE_TYPES.WETLAND) {
+      if (cell.type === TILE_TYPES.WETLAND || cell.coutZone === 'PA') {
         interventionRiskDelta -= 2;
         bonuses.push('Protección ambiental en humedal/barranca');
       }
@@ -3891,7 +4641,10 @@ class RamalloSimulation {
       estimatedRevenue,
       satisfactionDelta,
       interventionRiskDelta,
-      isBridge
+      isBridge,
+      coutZone: cell.coutZone || null,
+      coutCompliance,
+      ncaCategory: tool.ncaCategory || null
     };
   }
 
@@ -3942,7 +4695,11 @@ class RamalloSimulation {
 
       if (toolId === 'zone_residencial') {
         cell.type = TILE_TYPES.URBAN;
-      } else if (toolId === 'zone_industrial') {
+      } else if (
+        toolId === 'zone_industrial' ||
+        toolId === 'zone_industrial_cat1' ||
+        toolId === 'zone_industrial_cat3'
+      ) {
         cell.type = TILE_TYPES.INDUSTRIAL;
       } else if (toolId === 'infra_muelle_logistico') {
         cell.type = TILE_TYPES.PORT;
@@ -3954,6 +4711,7 @@ class RamalloSimulation {
       }
     }
 
+    const isCoutViolation = Boolean(check.coutCompliance && !check.coutCompliance.compliant);
     const structure = {
       id: `str_${this.nextStructureId++}`,
       toolId,
@@ -3968,9 +4726,17 @@ class RamalloSimulation {
       revenueType: tool.revenueType,
       monthlyRevenue: check.estimatedRevenue,
       satisfactionDelta: check.satisfactionDelta,
-      roadBoost: tool.roadBoost || 0
+      roadBoost: tool.roadBoost || 0,
+      ncaCategory: tool.ncaCategory || null,
+      coutZoneAtBuild: cell.coutZone || null,
+      coutViolation: isCoutViolation,
+      coutViolationSeverity: check.coutCompliance ? check.coutCompliance.severity : 'none'
     };
     this.playerStructures.push(structure);
+
+    if (isCoutViolation && check.coutCompliance) {
+      this._applyCoutViolationPolitics(check.coutCompliance, `${tool.name} fuera de norma COUT en (${x}, ${y})`);
+    }
 
     const targetNode = this.getNodeById(structure.nodeId);
     if (targetNode) {
@@ -4114,8 +4880,12 @@ class RamalloSimulation {
     }
 
     const { x, y } = project.gridCoords;
+    let coutCompliance = check ? check.coutCompliance : null;
     if (this.grid[y] && this.grid[y][x]) {
       const cell = this.grid[y][x];
+      if (!coutCompliance) {
+        coutCompliance = evaluateCoutCompliance('place_synergy', cell.coutZone, project.ncaCategory);
+      }
       cell.originalType ??= cell.type;
       cell.originalBuilding ??= cell.building;
       cell.originalNodeId ??= cell.nodeId;
@@ -4129,15 +4899,23 @@ class RamalloSimulation {
       }
     }
 
-    const riskDelta = check ? check.interventionRiskDelta : -5;
+    project.coutViolation = Boolean(coutCompliance && !coutCompliance.compliant);
+    project.coutViolationSeverity = coutCompliance ? coutCompliance.severity : 'none';
+
+    const riskDelta = check ? check.interventionRiskDelta : -5 + (coutCompliance ? coutCompliance.riskDelta : 0);
     this.interventionRisk = Math.max(0, Math.min(100, this.interventionRisk + riskDelta));
+
+    if (project.coutViolation && coutCompliance) {
+      this._applyCoutViolationPolitics(coutCompliance, `${project.name} radicada por excepción COUT`);
+    }
+
     this.lastBudgetBreakdown = this.calculateMonthlyBudget();
     this.checkMandateObjectives();
 
     this.logEvent(
-      check && check.warnings.length > 0 ? 'warning' : 'success',
+      (check && check.warnings.length > 0) || project.coutViolation ? 'warning' : 'success',
       `Nueva Sinergia Productiva Activa: ${project.name}`,
-      `Se invirtieron $${effectiveCost}M en (${x}, ${y}). Genera +${project.jobsCreated} empleos directos en ${targetNode ? targetNode.name : 'el partido'} y +$${project.monthlyTSIHBonus}M/mes en recaudación TSIH.${check && check.warnings.length ? ` ${check.warnings.join(' · ')}` : ''}`
+      `Se invirtieron $${effectiveCost}M en (${x}, ${y}). Genera +${project.jobsCreated} empleos en ${targetNode ? targetNode.name : 'el partido'} y +$${project.monthlyTSIHBonus}M/mes en TSIH.${check && check.warnings.length ? ` ${check.warnings.join(' · ')}` : project.coutViolation && coutCompliance?.warning ? ` ${coutCompliance.warning}` : ''}`
     );
 
     if (this.interventionRisk >= 100 && !this.isIntervened) {
@@ -4472,6 +5250,25 @@ class RamalloSimulation {
     if (eff.toneleroStatus) {
       this.policies.toneleroStatus = eff.toneleroStatus;
     }
+    if (eff.phytosanitaryBufferActive && this.cout) {
+      this.cout.phytosanitaryBufferActive = true;
+    }
+    if (eff.expandComirsaIE) {
+      for (const pt of COMIRSA_EXPANSION_CELLS) {
+        const c = this.grid[pt.y]?.[pt.x];
+        if (
+          c &&
+          c.coutZone &&
+          c.type !== TILE_TYPES.WETLAND &&
+          c.type !== TILE_TYPES.RIVER &&
+          c.type !== TILE_TYPES.CREEK &&
+          c.type !== TILE_TYPES.NEIGHBOR_LAND
+        ) {
+          c.coutZone = 'IE';
+          this._recheckCoutComplianceAt(pt.x, pt.y);
+        }
+      }
+    }
     if (eff.nodeSatisfactionDeltas) {
       for (const [nodeId, delta] of Object.entries(eff.nodeSatisfactionDeltas)) {
         const node = this.getNodeById(nodeId);
@@ -4762,6 +5559,224 @@ class RamalloSimulation {
       `Resolución adoptada: ${option.label}`
     );
     return { ok: true, dossier, option };
+  }
+
+  _applyCoutViolationPolitics(compliance, reasonText) {
+    if (!compliance) return;
+    if (compliance.blocDeltas && this.council?.blocs) {
+      for (const [bId, delta] of Object.entries(compliance.blocDeltas)) {
+        const bloc = this.council.blocs.find((b) => b.id === bId);
+        if (bloc) bloc.support = Math.max(5, Math.min(100, bloc.support + delta));
+      }
+    }
+    if (compliance.agentDeltas && Array.isArray(this.agents)) {
+      for (const [agId, delta] of Object.entries(compliance.agentDeltas)) {
+        const agent = this.agents.find((a) => a.id === agId);
+        if (agent) {
+          agent.mood = Math.max(10, Math.min(98, agent.mood + delta));
+          agent.lastReason = reasonText;
+        }
+      }
+    }
+  }
+
+  _recheckCoutComplianceAt(x, y) {
+    const cell = this.grid[y]?.[x];
+    if (!cell || !cell.coutZone) return;
+    for (const st of this.playerStructures) {
+      if (st.x !== x || st.y !== y) continue;
+      const comp = evaluateCoutCompliance(st.toolId, cell.coutZone, st.ncaCategory);
+      st.coutViolation = !comp.compliant;
+      st.coutViolationSeverity = comp.severity;
+    }
+    for (const proj of this.synergyProjects) {
+      if (!proj.active || !proj.gridCoords) continue;
+      if (proj.gridCoords.x === x && proj.gridCoords.y === y) {
+        const comp = evaluateCoutCompliance('place_synergy', cell.coutZone, proj.ncaCategory);
+        proj.coutViolation = !comp.compliant;
+        proj.coutViolationSeverity = comp.severity;
+      }
+    }
+  }
+
+  getRezoneVoteProjection(x, y, targetZone) {
+    const invalid = (reason) => ({
+      valid: false,
+      reason,
+      fromZone: null,
+      targetZone,
+      cost: COUT_REZONE_COST,
+      votesFor: 0,
+      votesAgainst: 16,
+      majorityNeeded: 9,
+      willPass: false,
+      breakdown: []
+    });
+
+    if (this.isIntervened) return invalid('El municipio está intervenido.');
+    if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) {
+      return invalid('Coordenadas fuera del mapa.');
+    }
+    const cell = this.grid[y][x];
+    if (!cell || !cell.coutZone) {
+      return invalid('La parcela no posee zonificación COUT editable.');
+    }
+    if (!COUT_ZONES[targetZone]) {
+      return invalid('Zona COUT de destino desconocida.');
+    }
+    if (this.isProtectedCoreCell(cell)) {
+      return invalid('No se pueden rezonificar edificios históricos o centros urbanos base.');
+    }
+    if (cell.coutZone === targetZone) {
+      return invalid(`La parcela ya pertenece a ${COUT_ZONES[targetZone].name}.`);
+    }
+
+    const fromZone = cell.coutZone;
+    const blocModifiers = {
+      oficialismo: 4,
+      vecinalismo: 0,
+      oposicion_productiva: 0,
+      gremial_ambiental: 0
+    };
+
+    if (targetZone === 'PA') {
+      blocModifiers.gremial_ambiental += 14;
+      blocModifiers.vecinalismo += 4;
+      blocModifiers.oposicion_productiva -= 6;
+    } else if (fromZone === 'PA') {
+      blocModifiers.gremial_ambiental -= 22;
+      blocModifiers.vecinalismo -= 6;
+      blocModifiers.oposicion_productiva += 6;
+    } else if (targetZone === 'IE' || targetZone === 'ZP') {
+      blocModifiers.oposicion_productiva += 12;
+      blocModifiers.gremial_ambiental -= 8;
+      if (fromZone === 'R') blocModifiers.vecinalismo -= 6;
+      if (fromZone === 'U') blocModifiers.gremial_ambiental -= 10;
+    } else if (targetZone === 'C' || targetZone === 'U') {
+      blocModifiers.oficialismo += 4;
+      blocModifiers.oposicion_productiva += 5;
+      if (fromZone === 'R') blocModifiers.vecinalismo -= 4;
+    } else if (targetZone === 'R') {
+      blocModifiers.vecinalismo += 10;
+      blocModifiers.gremial_ambiental += 4;
+    }
+
+    let votesFor = 0;
+    let votesAgainst = 0;
+    const breakdown = (this.council?.blocs || []).map((bloc) => {
+      const mod = blocModifiers[bloc.id] || 0;
+      const effectiveSupport = Math.min(100, Math.max(0, Math.round(bloc.support + mod)));
+      const inFavor = effectiveSupport >= 55;
+      if (inFavor) votesFor += bloc.seats;
+      else votesAgainst += bloc.seats;
+      return {
+        id: bloc.id,
+        name: bloc.name,
+        seats: bloc.seats,
+        color: bloc.color,
+        support: bloc.support,
+        effectiveSupport,
+        inFavor
+      };
+    });
+
+    const majorityNeeded = this.council?.majorityNeeded || 9;
+    return {
+      valid: true,
+      reason: '',
+      fromZone,
+      targetZone,
+      cost: COUT_REZONE_COST,
+      votesFor,
+      votesAgainst,
+      majorityNeeded,
+      willPass: votesFor >= majorityNeeded,
+      breakdown
+    };
+  }
+
+  proposeRezoneCell(x, y, targetZone) {
+    const proj = this.getRezoneVoteProjection(x, y, targetZone);
+    if (!proj.valid) {
+      return { ok: false, message: proj.reason };
+    }
+    if (this.treasury < proj.cost) {
+      return { ok: false, message: `Tesorería insuficiente (se requieren $${proj.cost} M).` };
+    }
+
+    const fromMeta = COUT_ZONES[proj.fromZone];
+    const toMeta = COUT_ZONES[targetZone];
+
+    if (!proj.willPass) {
+      this.cout.rezoningsRejected += 1;
+      this.interventionRisk = Math.min(100, this.interventionRisk + 2);
+      const message = `El HCD rechazó rezonificar (${x}, ${y}) de ${fromMeta.code} a ${toMeta.code} (${proj.votesFor}/16 votos, requiere 9).`;
+      this.logEvent('warning', 'Rezonificación COUT Rechazada en HCD', message);
+      return {
+        ok: false,
+        rejected: true,
+        votesFor: proj.votesFor,
+        votesAgainst: proj.votesAgainst,
+        message
+      };
+    }
+
+    this.treasury -= proj.cost;
+    const cell = this.grid[y][x];
+    cell.coutZone = targetZone;
+    this.cout.rezoningsApproved += 1;
+    this.cout.rezoningHistory.unshift({
+      x,
+      y,
+      fromZone: proj.fromZone,
+      targetZone,
+      month: this.month,
+      year: this.year
+    });
+
+    const hadViolationBefore =
+      this.playerStructures.some((s) => s.x === x && s.y === y && s.coutViolation) ||
+      this.synergyProjects.some((p) => p.active && p.gridCoords?.x === x && p.gridCoords?.y === y && p.coutViolation);
+
+    this._recheckCoutComplianceAt(x, y);
+
+    const hasViolationAfter =
+      this.playerStructures.some((s) => s.x === x && s.y === y && s.coutViolation) ||
+      this.synergyProjects.some((p) => p.active && p.gridCoords?.x === x && p.gridCoords?.y === y && p.coutViolation);
+
+    const regularized = hadViolationBefore && !hasViolationAfter;
+    if (regularized) {
+      this.interventionRisk = Math.max(0, this.interventionRisk - 4);
+    }
+
+    // Repercusión política leve por cambio de uso del suelo
+    if (targetZone === 'PA') {
+      const grem = this.council.blocs.find((b) => b.id === 'gremial_ambiental');
+      if (grem) grem.support = Math.min(100, grem.support + 5);
+    } else if (proj.fromZone === 'PA') {
+      const grem = this.council.blocs.find((b) => b.id === 'gremial_ambiental');
+      if (grem) grem.support = Math.max(5, grem.support - 8);
+    } else if (targetZone === 'IE' || targetZone === 'ZP') {
+      const opo = this.council.blocs.find((b) => b.id === 'oposicion_productiva');
+      if (opo) opo.support = Math.min(100, opo.support + 4);
+    }
+
+    this.lastBudgetBreakdown = this.calculateMonthlyBudget();
+    this.logEvent(
+      'success',
+      `HCD Aprobó Rezonificación COUT (${x}, ${y})`,
+      `Parcela pasó de ${fromMeta.name} (${fromMeta.code}) a ${toMeta.name} (${toMeta.code}) por ${proj.votesFor}/16 votos.${regularized ? ' Se regularizó la excepción COUT existente (-4% riesgo).' : ''}`
+    );
+
+    return {
+      ok: true,
+      passed: true,
+      fromZone: proj.fromZone,
+      targetZone,
+      votesFor: proj.votesFor,
+      votesAgainst: proj.votesAgainst,
+      regularized
+    };
   }
 
   logEvent(type, title, text) {
@@ -5143,12 +6158,36 @@ class SpriteAtlas {
     );
 
     this.cache.set(
+      'zone_industrial_cat1',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 18, 9, '#7dd3fc', '#0284c7', '#0369a1');
+        this.gabledRoof(ctx, cx, cy + 1, 18, 9, 2.6, '#e2e8f0', '#94a3b8');
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 5, cy - 6, 4, 2);
+      })
+    );
+
+    this.cache.set(
       'zone_industrial',
       this.createSpriteCanvas((ctx, cx, cy) => {
         this.isoBox(ctx, cx - 1, cy + 1, 20, 11, '#fbbf24', '#d97706', '#92400e');
         this.gabledRoof(ctx, cx - 1, cy + 1, 20, 11, 3.5, '#94a3b8', '#64748b');
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(cx + 6, cy - 23, 2.8, 12);
+      })
+    );
+
+    this.cache.set(
+      'zone_industrial_cat3',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 2, cy + 1, 22, 12, '#f87171', '#b91c1c', '#7f1d1d');
+        this.cylinder(ctx, cx + 8, cy + 1, 4.2, 11, '#e2e8f0', '#94a3b8', '#64748b');
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(cx - 7, cy - 26, 2.8, 14);
+        ctx.fillRect(cx - 1, cy - 28, 2.8, 16);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx - 7, cy - 24, 2.8, 2);
+        ctx.fillRect(cx - 1, cy - 26, 2.8, 2);
       })
     );
 
@@ -5254,6 +6293,7 @@ class SpriteAtlas {
 // --- src/render/isometricRenderer.js ---
 
 
+
 class IsometricRenderer {
   constructor(canvas, simulation, onSelectNode, onCellAction = null, onCancelTool = null) {
     this.canvas = canvas;
@@ -5277,6 +6317,7 @@ class IsometricRenderer {
     };
 
     this.hoveredCell = null;
+    this.selectedCell = { x: 22, y: 12 };
     this.selectedNodeId = 'ramallo';
     this.overlayMode = 'territorio'; // 'territorio' | 'sinergias' | 'vial_ambiental'
     this.trafficMode = 'etiquetas'; // 'etiquetas' | 'iconos' | 'oculto'
@@ -5420,12 +6461,20 @@ class IsometricRenderer {
 
       if (cell.nodeId) {
         this.selectedNodeId = cell.nodeId;
+        this.selectedCell = { x: cell.x, y: cell.y };
         if (this.onSelectNode) this.onSelectNode(cell.nodeId, cell);
       } else {
-        // Buscar el nodo más cercano si hizo clic cerca de una etiqueta
+        // Buscar el nodo más cercano si hizo clic cerca de una etiqueta o sobre parcela rural/COUT
         const nearest = this.findNearestNode(cell.x, cell.y);
-        if (nearest && nearest.dist <= 4.0) {
+        if (cell.coutZone) {
+          this.selectedCell = { x: cell.x, y: cell.y };
+          if (nearest && nearest.dist <= 8.0) {
+            this.selectedNodeId = nearest.id;
+          }
+          if (this.onSelectNode) this.onSelectNode(this.selectedNodeId, cell);
+        } else if (nearest && nearest.dist <= 4.0) {
           this.selectedNodeId = nearest.id;
+          this.selectedCell = { x: cell.x, y: cell.y };
           if (this.onSelectNode) this.onSelectNode(nearest.id, cell);
         }
       }
@@ -5546,6 +6595,15 @@ class IsometricRenderer {
   }
 
   getTilePalette(cell) {
+    if (this.overlayMode === 'cout') {
+      if (cell.coutZone && COUT_ZONES[cell.coutZone]) {
+        return COUT_ZONES[cell.coutZone].palette;
+      }
+      if (cell.type === TILE_TYPES.NEIGHBOR_LAND) {
+        return { top: '#1e293b', left: '#0f172a', right: '#020617' };
+      }
+    }
+
     if (this.overlayMode === 'vial_ambiental') {
       if (cell.type === TILE_TYPES.WETLAND) {
         return { top: '#10b981', left: '#059669', right: '#047857' };
@@ -5820,7 +6878,7 @@ class IsometricRenderer {
       ctx.restore();
     }
 
-    // Resaltar nodo seleccionado o celda bajo el cursor
+    // Resaltar nodo seleccionado, parcela seleccionada, excepciones COUT o celda bajo el cursor
     if (cell.nodeId && cell.nodeId === this.selectedNodeId) {
       ctx.beginPath();
       ctx.moveTo(pTop.x, pTop.y);
@@ -5834,9 +6892,9 @@ class IsometricRenderer {
     }
 
     if (
-      this.hoveredCell &&
-      this.hoveredCell.x === cell.x &&
-      this.hoveredCell.y === cell.y
+      this.overlayMode === 'cout' &&
+      ((cell.playerBuilt && this.sim.playerStructures?.some((s) => s.x === cell.x && s.y === cell.y && s.coutViolation)) ||
+        (cell.synergyId && this.sim.synergyProjects?.some((p) => p.active && p.gridCoords?.x === cell.x && p.gridCoords?.y === cell.y && p.coutViolation)))
     ) {
       ctx.beginPath();
       ctx.moveTo(pTop.x, pTop.y);
@@ -5844,7 +6902,46 @@ class IsometricRenderer {
       ctx.lineTo(pBottom.x, pBottom.y);
       ctx.lineTo(pLeft.x, pLeft.y);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    if (this.selectedCell && this.selectedCell.x === cell.x && this.selectedCell.y === cell.y) {
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+    }
+
+    if (
+      this.hoveredCell &&
+      this.hoveredCell.x === cell.x &&
+      this.hoveredCell.y === cell.y
+    ) {
+      let hoverFill = 'rgba(255, 255, 255, 0.32)';
+      if (this.activeTool !== 'inspect') {
+        const check = this.sim.canBuildAt(this.activeTool, cell.x, cell.y, this.pendingSynergyId);
+        if (!check.valid) {
+          hoverFill = 'rgba(239, 68, 68, 0.48)';
+        } else if (check.coutCompliance && !check.coutCompliance.compliant) {
+          hoverFill = 'rgba(245, 158, 11, 0.52)';
+        } else {
+          hoverFill = 'rgba(34, 197, 94, 0.45)';
+        }
+      }
+      ctx.beginPath();
+      ctx.moveTo(pTop.x, pTop.y);
+      ctx.lineTo(pRight.x, pRight.y);
+      ctx.lineTo(pBottom.x, pBottom.y);
+      ctx.lineTo(pLeft.x, pLeft.y);
+      ctx.closePath();
+      ctx.fillStyle = hoverFill;
       ctx.fill();
     }
 
@@ -6621,6 +7718,7 @@ function renderHistoryChartSvg(history) {
 
 
 
+
 function randomSessionSeed() {
   return Math.floor(Date.now() % 1000000000) + Math.floor(Math.random() * 100000);
 }
@@ -6629,6 +7727,7 @@ const sim = new RamalloSimulation({ seed: randomSessionSeed() });
 const canvas = document.getElementById('iso-canvas');
 
 let selectedNodeId = 'ramallo';
+let selectedCellCoords = { x: 22, y: 12 };
 let autoPlayInterval = null;
 let activeToolId = 'inspect';
 let pendingSynergyId = null;
@@ -6636,8 +7735,11 @@ let pendingSynergyId = null;
 const renderer = new IsometricRenderer(
   canvas,
   sim,
-  (nodeId) => {
-    selectNode(nodeId);
+  (nodeId, cell = null) => {
+    if (cell) {
+      selectedCellCoords = { x: cell.x, y: cell.y };
+    }
+    selectNode(nodeId, Boolean(cell));
   },
   (cell, toolId, synergyId) => {
     handleGridBuildAction(cell, toolId, synergyId);
@@ -6753,9 +7855,16 @@ function showToast(msg, isError = false) {
   }, 3600);
 }
 
-function selectNode(nodeId) {
+function selectNode(nodeId, keepCell = false) {
   selectedNodeId = nodeId;
   renderer.selectedNodeId = nodeId;
+  if (!keepCell) {
+    const n = sim.getNodeById(nodeId);
+    if (n && n.coords) {
+      selectedCellCoords = { x: n.coords.x, y: n.coords.y };
+      renderer.selectedCell = { ...selectedCellCoords };
+    }
+  }
   renderNodePills();
   renderInspectorTab();
 }
@@ -7016,6 +8125,8 @@ function renderInspectorTab() {
       }
     </div>
 
+    ${renderSelectedCellCoutHtml()}
+
     <div class="panel-section">
       <h3>Rasgos Estructurales y Corredores</h3>
       <p class="panel-subtitle">${node.corridors.join(' · ')}</p>
@@ -7041,6 +8152,115 @@ function renderInspectorTab() {
       }
     });
   });
+
+  bindCoutInspectorEvents(container);
+}
+
+function renderSelectedCellCoutHtml() {
+  const cell = sim.grid[selectedCellCoords.y]?.[selectedCellCoords.x];
+  if (!cell || !cell.coutZone || !COUT_ZONES[cell.coutZone]) {
+    return `
+      <div class="panel-section">
+        <h3><span>Parcela y Zonificación COUT</span><span class="badge-kind">Ley 8912/77</span></h3>
+        <p class="work-desc">Hacé clic sobre cualquier parcela dentro del Partido de Ramallo para ver su zona COUT (U, C, IE, ZP, R, PA) o proponer su rezonificación en el HCD.</p>
+      </div>
+    `;
+  }
+
+  const zMeta = COUT_ZONES[cell.coutZone];
+  const structViolation = sim.playerStructures.find(
+    (s) => s.x === cell.x && s.y === cell.y && s.coutViolation
+  );
+  const synViolation = sim.synergyProjects.find(
+    (p) => p.active && p.gridCoords?.x === cell.x && p.gridCoords?.y === cell.y && p.coutViolation
+  );
+  const hasViolation = Boolean(structViolation || synViolation);
+  const isProtectedCore = sim.isProtectedCoreCell(cell);
+
+  const targetOptions = COUT_ZONE_LIST.filter((z) => z.id !== cell.coutZone);
+  const defaultTarget = targetOptions[0]?.id || 'C';
+  const defaultProj = !isProtectedCore
+    ? sim.getRezoneVoteProjection(cell.x, cell.y, defaultTarget)
+    : null;
+
+  return `
+    <div class="panel-section">
+      <h3>
+        <span>Parcela (${cell.x}, ${cell.y}) · COUT 2024</span>
+        <span class="cout-zone-pill" style="background:${zMeta.color};">${zMeta.code} · ${zMeta.shortName}</span>
+      </h3>
+      <div class="cout-parcel-card">
+        <div style="font-size:11px;color:#e2e8f0;font-weight:700;">${zMeta.name}</div>
+        <div style="font-size:10.5px;color:#93c5fd;margin-top:2px;">Indicadores: ${zMeta.indicators}</div>
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">${zMeta.summary}</div>
+        ${
+          hasViolation
+            ? `<div style="margin-top:6px;padding:5px 7px;border-radius:6px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;font-size:10.5px;">
+                ⚠️ <strong>Excepción COUT sin regularizar:</strong> la obra en esta parcela viola el uso vigente. Podés rezonificarla en el HCD o demolerla.
+              </div>`
+            : ''
+        }
+        ${
+          isProtectedCore
+            ? `<div style="margin-top:6px;font-size:10.5px;color:#94a3b8;">Parcela con equipamiento o edificio base protegido (no rezonificable).</div>`
+            : `<div style="margin-top:8px;border-top:1px solid rgba(148,163,184,0.2);padding-top:7px;">
+                <label for="sel-rezone-target" style="display:block;font-size:10.5px;color:#cbd5e1;margin-bottom:4px;">Proponer Rezonificación en HCD ($${COUT_REZONE_COST} M · Ley 8912):</label>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <select id="sel-rezone-target" style="flex:1;min-width:140px;font-size:11px;padding:4px 6px;border-radius:5px;background:#1e293b;color:#f8fafc;border:1px solid #475569;">
+                    ${targetOptions
+                      .map((z) => `<option value="${z.id}">${z.code} — ${z.name}</option>`)
+                      .join('')}
+                  </select>
+                  <span id="rezone-vote-badge" class="badge-kind" style="background:${defaultProj?.willPass ? '#0284c7' : '#b45309'};color:#fff;">
+                    ${defaultProj ? `${defaultProj.votesFor}/16 votos` : ''}
+                  </span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button id="btn-propose-rezone" class="btn-primary" style="flex:1;font-size:11px;" ${sim.isIntervened ? 'disabled' : ''}>
+                    Proponer Rezonificación ($${COUT_REZONE_COST} M)
+                  </button>
+                  <button id="btn-view-cout-map" class="btn-secondary" style="font-size:11px;">🗺️ Ver Mapa COUT</button>
+                </div>
+              </div>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function bindCoutInspectorEvents(container) {
+  const sel = container.querySelector('#sel-rezone-target');
+  const badge = container.querySelector('#rezone-vote-badge');
+  const btnRezone = container.querySelector('#btn-propose-rezone');
+  const btnMap = container.querySelector('#btn-view-cout-map');
+
+  if (sel && badge) {
+    sel.addEventListener('change', () => {
+      const proj = sim.getRezoneVoteProjection(selectedCellCoords.x, selectedCellCoords.y, sel.value);
+      badge.textContent = `${proj.votesFor}/16 votos`;
+      badge.style.background = proj.willPass ? '#0284c7' : '#b45309';
+    });
+  }
+
+  if (btnRezone && sel) {
+    btnRezone.addEventListener('click', () => {
+      const res = sim.proposeRezoneCell(selectedCellCoords.x, selectedCellCoords.y, sel.value);
+      if (res.ok) {
+        const regTxt = res.regularized ? ' · Excepción regularizada ✓' : '';
+        showToast(`Rezonificación (${selectedCellCoords.x}, ${selectedCellCoords.y}) → ${res.targetZone} aprobada (${res.votesFor}/16)${regTxt}`);
+      } else {
+        showToast(res.message, true);
+      }
+      refreshAllUI();
+    });
+  }
+
+  if (btnMap) {
+    btnMap.addEventListener('click', () => {
+      renderer.overlayMode = 'cout';
+      updateOverlayButtons();
+    });
+  }
 }
 
 function renderBudgetTab() {
@@ -7267,12 +8487,17 @@ function renderSynergiesTab() {
     .map((proj) => {
       const effCost = Math.round(proj.investmentCost * discount);
       const targetNode = sim.getNodeById(proj.targetLocalityId);
+      const ncaInfo = NCA_CATEGORIES[proj.ncaCategory || 2];
+      const allowedTxt = ncaInfo ? ncaInfo.allowedCoutZones.join(', ') : 'IE, ZP';
 
       return `
         <div class="synergy-card ${proj.active ? 'active-synergy' : ''}">
           <div class="work-header">
             <div>
               <span class="badge-kind">${proj.category} · ${targetNode ? targetNode.name : ''}</span>
+              <span class="badge-kind nca-badge-${proj.ncaCategory || 2}" title="Ley 11.459 (${ncaInfo?.ncaRange || ''}) · COUT apto: ${allowedTxt}">
+                ${ncaInfo ? `NCA Cat. ${ncaInfo.category}` : 'NCA Cat. 2'} (${allowedTxt})
+              </span>
               <h4 style="margin-top:3px;">${proj.name}</h4>
             </div>
             <span class="cost-pill">${proj.active ? 'Activa ✓' : `$${effCost} M`}</span>
@@ -7582,6 +8807,17 @@ function renderCouncilTab() {
     </div>
     ${activeDossierHtml}
     <div class="panel-section">
+      <h3>Control Territorial COUT 2024 <span class="badge-kind">${sim.activeCoutExceptionsCount} excep.</span></h3>
+      <div class="stats-grid-2">
+        <div class="stat-box"><span>Excepciones sin Regularizar</span><strong style="color:${sim.activeCoutExceptionsCount > 0 ? '#fca5a5' : '#4ade80'};">${sim.activeCoutExceptionsCount}</strong></div>
+        <div class="stat-box"><span>Rezonificaciones HCD</span><strong>${sim.cout?.rezoningsApproved || 0} aprob.</strong></div>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:5px;">
+        Resguardo Fitosanitario Ord. 5133/15: <strong>${sim.cout?.phytosanitaryBufferActive ? 'Reglamentado ✓' : 'Pendiente en HCD'}</strong>
+      </div>
+      <button id="btn-council-cout-map" class="btn-secondary" style="width:100%;margin-top:6px;font-size:11px;">🗺️ Ver Mapa de Zonificación COUT</button>
+    </div>
+    <div class="panel-section">
       <h3>Bloques Políticos y Negociación</h3>
       ${blocsHtml}
     </div>
@@ -7598,6 +8834,14 @@ function renderCouncilTab() {
   const openDossierBtn = document.getElementById('btn-council-open-dossier');
   if (openDossierBtn) {
     openDossierBtn.addEventListener('click', openDossierModal);
+  }
+
+  const councilCoutBtn = document.getElementById('btn-council-cout-map');
+  if (councilCoutBtn) {
+    councilCoutBtn.addEventListener('click', () => {
+      renderer.overlayMode = 'cout';
+      updateOverlayButtons();
+    });
   }
 
   container.querySelectorAll('[data-negotiate-bloc]').forEach((btn) => {
@@ -7705,6 +8949,23 @@ function updateOverlayButtons() {
   document.querySelectorAll('[data-overlay]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.overlay === renderer.overlayMode);
   });
+  const legend = document.getElementById('map-legend');
+  if (legend) {
+    if (renderer.overlayMode === 'cout') {
+      legend.innerHTML = COUT_ZONE_LIST.map(
+        (z) => `<span><i class="dot" style="background:${z.color}"></i> ${z.code}: ${z.shortName}</span>`
+      ).join('');
+    } else {
+      legend.innerHTML = `
+        <span><i class="dot" style="background:#fbbf24"></i> Autopista RN 9 / RP 51</span>
+        <span><i class="dot" style="background:#cbd5e1"></i> FC Mitre</span>
+        <span><i class="dot" style="background:#fb923c"></i> FC Belgrano (Pérez Millán)</span>
+        <span><i class="dot" style="background:#38bdf8"></i> Arroyo Ramallo / Las Hermanas</span>
+        <span><i class="dot" style="background:#facc15"></i> Límite Recto El Paraíso–Gob. Castro</span>
+        <span><i class="dot" style="background:#22d3ee"></i> Sinergia Activa</span>
+      `;
+    }
+  }
 }
 
 function refreshAllUI() {
@@ -7890,12 +9151,25 @@ function updateTooltipLoop() {
       if (!check.valid) {
         tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}): <span style="color:#fca5a5;">${check.reason}</span>`;
       } else {
+        const coutBadge = check.coutZone && COUT_ZONES[check.coutZone]
+          ? check.coutCompliance && !check.coutCompliance.compliant
+            ? ` · <span style="color:#fbbf24;">⚠️ Excepción COUT [${check.coutZone}]</span>`
+            : ` · <span style="color:#4ade80;">COUT [${check.coutZone}] Conforme ✓</span>`
+          : '';
         const notes = [...check.bonuses, ...check.warnings].join(' · ');
         const rev = check.estimatedRevenue > 0 ? ` · Ingreso est.: +$${check.estimatedRevenue} M/mes` : '';
-        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}) [${check.nearestNode.name}] · Costo: <strong>$${check.effectiveCost} M</strong>${rev}${notes ? ` · ${notes}` : ''}`;
+        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}) [${check.nearestNode.name}]${coutBadge} · Costo: <strong>$${check.effectiveCost} M</strong>${rev}${notes ? ` · ${notes}` : ''}`;
       }
     } else {
       const parts = [`Celda (${c.x}, ${c.y})`];
+      if (c.coutZone && COUT_ZONES[c.coutZone]) {
+        const z = COUT_ZONES[c.coutZone];
+        parts.push(`<span style="color:${z.color};font-weight:700;">COUT [${z.code}] ${z.shortName}</span> (${z.indicators})`);
+      }
+      const hasExc =
+        sim.playerStructures.some((s) => s.x === c.x && s.y === c.y && s.coutViolation) ||
+        sim.synergyProjects.some((p) => p.active && p.gridCoords?.x === c.x && p.gridCoords?.y === c.y && p.coutViolation);
+      if (hasExc) parts.push('<span style="color:#fca5a5;font-weight:700;">⚠️ Excepción COUT activa</span>');
       if (c.label) parts.push(`<strong>${c.label}</strong>`);
       if (c.building && c.building !== c.label) parts.push(`Edificio: ${c.building}`);
       if (c.road) parts.push(`Vía: ${c.road}`);

@@ -778,6 +778,8 @@ export function buildInitialGrid() {
         rail,
         creek,
         borderLine,
+        coutZone: null,
+        originalCoutZone: null,
         nodeId: null,
         nodeKind: null,
         building: null,
@@ -857,6 +859,120 @@ export function buildInitialGrid() {
       cell.nodeKind = 'vecino';
       cell.label = nb.name;
       cell.building = nb.name;
+    }
+  }
+
+  // Asignación oficial de Zonificación COUT 2024 sobre todas las parcelas dentro de Ramallo
+  const isRamalloLand = (c) =>
+    c &&
+    c.type !== TILE_TYPES.RIVER &&
+    c.type !== TILE_TYPES.ISLAND &&
+    c.type !== TILE_TYPES.CREEK &&
+    c.type !== TILE_TYPES.NEIGHBOR_LAND;
+
+  // 1. Base: Área Rural Productiva (R) y Área Urbana (U) en ejidos
+  const urbanCoords = [];
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const cell = grid[y][x];
+      if (!isRamalloLand(cell)) continue;
+      if (cell.type === TILE_TYPES.URBAN) {
+        cell.coutZone = 'U';
+        urbanCoords.push({ x, y });
+      } else {
+        cell.coutZone = 'R';
+      }
+    }
+  }
+
+  // 2. Área Complementaria (C): anillo de expansión radio 2 alrededor de ejidos urbanos + corredor RP 51 + Zino
+  for (const uc of urbanCoords) {
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const nx = uc.x + dx;
+        const ny = uc.y + dy;
+        if (nx < 0 || nx >= GRID_SIZE || ny < 0 || ny >= GRID_SIZE) continue;
+        const c = grid[ny][nx];
+        if (isRamalloLand(c) && c.coutZone === 'R') {
+          c.coutZone = 'C';
+        }
+      }
+    }
+  }
+
+  // Corredor RP 51 entre Ramallo y Villa Ramallo (y = 13..26)
+  for (let y = 13; y <= 26; y++) {
+    for (let x = 21; x <= 23; x++) {
+      const c = grid[y]?.[x];
+      if (isRamalloLand(c) && c.coutZone === 'R') {
+        c.coutZone = 'C';
+      }
+    }
+  }
+
+  // Polo de servicios agro-cooperativos en Paraje Zino y bordes productivos para sedes sugeridas
+  for (const pt of [
+    { x: 26, y: 33 },
+    { x: 27, y: 33 },
+    { x: 20, y: 22 },
+    { x: 33, y: 41 },
+    { x: 32, y: 42 }
+  ]) {
+    const c = grid[pt.y]?.[pt.x];
+    if (isRamalloLand(c)) {
+      c.coutZone = 'C';
+    }
+  }
+
+  // 3. Zona Industrial Exclusiva (IE): Savio/Ternium/COMIRSA, Fiplasto, ACA/AFA y ArreBeef
+  const markIndustrialBox = (x0, x1, y0, y1) => {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const c = grid[y]?.[x];
+        if (isRamalloLand(c) && c.type !== TILE_TYPES.WETLAND) {
+          c.coutZone = 'IE';
+        }
+      }
+    }
+  };
+  markIndustrialBox(10, 15, 11, 16); // Savio + Ternium + COMIRSA
+  markIndustrialBox(24, 25, 10, 11); // Fiplasto Ramallo Este
+  markIndustrialBox(21, 23, 24, 25); // Acopio ACA/AFA Villa Ramallo Sur
+  markIndustrialBox(28, 30, 40, 42); // ArreBeef Pérez Millán Oeste
+
+  // 4. Zona Portuaria (ZP): franjas costeras habilitadas linderas al Río Paraná
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const c = grid[y][x];
+      if (!isRamalloLand(c) || c.type === TILE_TYPES.WETLAND) continue;
+      const touchesRiver =
+        grid[y - 1]?.[x]?.type === TILE_TYPES.RIVER ||
+        grid[y + 1]?.[x]?.type === TILE_TYPES.RIVER ||
+        grid[y]?.[x - 1]?.type === TILE_TYPES.RIVER ||
+        grid[y]?.[x + 1]?.type === TILE_TYPES.RIVER;
+      if (!touchesRiver) continue;
+      if ((x >= 11 && x <= 14) || (x >= 21 && x <= 23) || (x >= 27 && x <= 31)) {
+        c.coutZone = 'ZP';
+      }
+    }
+  }
+
+  // 5. Protección Ambiental (PA): Humedal El Tonelero, barrancas protegidas y Arroyo Las Hermanas
+  for (let y = 0; y < GRID_SIZE; y++) {
+    for (let x = 0; x < GRID_SIZE; x++) {
+      const c = grid[y][x];
+      if (!isRamalloLand(c)) continue;
+      if (c.type === TILE_TYPES.WETLAND) {
+        c.coutZone = 'PA';
+      } else if (
+        c.type === TILE_TYPES.BARRANCA &&
+        ((x >= 15 && x <= 20) || (x >= 32 && x <= 46))
+      ) {
+        c.coutZone = 'PA';
+      } else if (c.creek && c.coutZone !== 'U' && c.coutZone !== 'IE') {
+        c.coutZone = 'PA';
+      }
+      c.originalCoutZone = c.coutZone;
     }
   }
 

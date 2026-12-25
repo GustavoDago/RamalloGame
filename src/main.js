@@ -1,6 +1,7 @@
 import { RamalloSimulation } from './core/simulation.js';
 import { IsometricRenderer } from './render/isometricRenderer.js';
 import { BUILD_TOOLS, BUILD_TOOL_MAP } from './data/buildablesData.js';
+import { COUT_ZONES, COUT_ZONE_LIST, NCA_CATEGORIES, COUT_REZONE_COST } from './data/coutData.js';
 import { HCD_ORDINANCES } from './data/dossiersData.js';
 import { CLIMATE_PHASES } from './data/climateData.js';
 import {
@@ -18,6 +19,7 @@ const sim = new RamalloSimulation({ seed: randomSessionSeed() });
 const canvas = document.getElementById('iso-canvas');
 
 let selectedNodeId = 'ramallo';
+let selectedCellCoords = { x: 22, y: 12 };
 let autoPlayInterval = null;
 let activeToolId = 'inspect';
 let pendingSynergyId = null;
@@ -25,8 +27,11 @@ let pendingSynergyId = null;
 const renderer = new IsometricRenderer(
   canvas,
   sim,
-  (nodeId) => {
-    selectNode(nodeId);
+  (nodeId, cell = null) => {
+    if (cell) {
+      selectedCellCoords = { x: cell.x, y: cell.y };
+    }
+    selectNode(nodeId, Boolean(cell));
   },
   (cell, toolId, synergyId) => {
     handleGridBuildAction(cell, toolId, synergyId);
@@ -142,9 +147,16 @@ function showToast(msg, isError = false) {
   }, 3600);
 }
 
-function selectNode(nodeId) {
+function selectNode(nodeId, keepCell = false) {
   selectedNodeId = nodeId;
   renderer.selectedNodeId = nodeId;
+  if (!keepCell) {
+    const n = sim.getNodeById(nodeId);
+    if (n && n.coords) {
+      selectedCellCoords = { x: n.coords.x, y: n.coords.y };
+      renderer.selectedCell = { ...selectedCellCoords };
+    }
+  }
   renderNodePills();
   renderInspectorTab();
 }
@@ -405,6 +417,8 @@ function renderInspectorTab() {
       }
     </div>
 
+    ${renderSelectedCellCoutHtml()}
+
     <div class="panel-section">
       <h3>Rasgos Estructurales y Corredores</h3>
       <p class="panel-subtitle">${node.corridors.join(' · ')}</p>
@@ -430,6 +444,115 @@ function renderInspectorTab() {
       }
     });
   });
+
+  bindCoutInspectorEvents(container);
+}
+
+function renderSelectedCellCoutHtml() {
+  const cell = sim.grid[selectedCellCoords.y]?.[selectedCellCoords.x];
+  if (!cell || !cell.coutZone || !COUT_ZONES[cell.coutZone]) {
+    return `
+      <div class="panel-section">
+        <h3><span>Parcela y Zonificación COUT</span><span class="badge-kind">Ley 8912/77</span></h3>
+        <p class="work-desc">Hacé clic sobre cualquier parcela dentro del Partido de Ramallo para ver su zona COUT (U, C, IE, ZP, R, PA) o proponer su rezonificación en el HCD.</p>
+      </div>
+    `;
+  }
+
+  const zMeta = COUT_ZONES[cell.coutZone];
+  const structViolation = sim.playerStructures.find(
+    (s) => s.x === cell.x && s.y === cell.y && s.coutViolation
+  );
+  const synViolation = sim.synergyProjects.find(
+    (p) => p.active && p.gridCoords?.x === cell.x && p.gridCoords?.y === cell.y && p.coutViolation
+  );
+  const hasViolation = Boolean(structViolation || synViolation);
+  const isProtectedCore = sim.isProtectedCoreCell(cell);
+
+  const targetOptions = COUT_ZONE_LIST.filter((z) => z.id !== cell.coutZone);
+  const defaultTarget = targetOptions[0]?.id || 'C';
+  const defaultProj = !isProtectedCore
+    ? sim.getRezoneVoteProjection(cell.x, cell.y, defaultTarget)
+    : null;
+
+  return `
+    <div class="panel-section">
+      <h3>
+        <span>Parcela (${cell.x}, ${cell.y}) · COUT 2024</span>
+        <span class="cout-zone-pill" style="background:${zMeta.color};">${zMeta.code} · ${zMeta.shortName}</span>
+      </h3>
+      <div class="cout-parcel-card">
+        <div style="font-size:11px;color:#e2e8f0;font-weight:700;">${zMeta.name}</div>
+        <div style="font-size:10.5px;color:#93c5fd;margin-top:2px;">Indicadores: ${zMeta.indicators}</div>
+        <div style="font-size:10.5px;color:#cbd5e1;margin-top:3px;">${zMeta.summary}</div>
+        ${
+          hasViolation
+            ? `<div style="margin-top:6px;padding:5px 7px;border-radius:6px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;font-size:10.5px;">
+                ⚠️ <strong>Excepción COUT sin regularizar:</strong> la obra en esta parcela viola el uso vigente. Podés rezonificarla en el HCD o demolerla.
+              </div>`
+            : ''
+        }
+        ${
+          isProtectedCore
+            ? `<div style="margin-top:6px;font-size:10.5px;color:#94a3b8;">Parcela con equipamiento o edificio base protegido (no rezonificable).</div>`
+            : `<div style="margin-top:8px;border-top:1px solid rgba(148,163,184,0.2);padding-top:7px;">
+                <label for="sel-rezone-target" style="display:block;font-size:10.5px;color:#cbd5e1;margin-bottom:4px;">Proponer Rezonificación en HCD ($${COUT_REZONE_COST} M · Ley 8912):</label>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <select id="sel-rezone-target" style="flex:1;min-width:140px;font-size:11px;padding:4px 6px;border-radius:5px;background:#1e293b;color:#f8fafc;border:1px solid #475569;">
+                    ${targetOptions
+                      .map((z) => `<option value="${z.id}">${z.code} — ${z.name}</option>`)
+                      .join('')}
+                  </select>
+                  <span id="rezone-vote-badge" class="badge-kind" style="background:${defaultProj?.willPass ? '#0284c7' : '#b45309'};color:#fff;">
+                    ${defaultProj ? `${defaultProj.votesFor}/16 votos` : ''}
+                  </span>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button id="btn-propose-rezone" class="btn-primary" style="flex:1;font-size:11px;" ${sim.isIntervened ? 'disabled' : ''}>
+                    Proponer Rezonificación ($${COUT_REZONE_COST} M)
+                  </button>
+                  <button id="btn-view-cout-map" class="btn-secondary" style="font-size:11px;">🗺️ Ver Mapa COUT</button>
+                </div>
+              </div>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function bindCoutInspectorEvents(container) {
+  const sel = container.querySelector('#sel-rezone-target');
+  const badge = container.querySelector('#rezone-vote-badge');
+  const btnRezone = container.querySelector('#btn-propose-rezone');
+  const btnMap = container.querySelector('#btn-view-cout-map');
+
+  if (sel && badge) {
+    sel.addEventListener('change', () => {
+      const proj = sim.getRezoneVoteProjection(selectedCellCoords.x, selectedCellCoords.y, sel.value);
+      badge.textContent = `${proj.votesFor}/16 votos`;
+      badge.style.background = proj.willPass ? '#0284c7' : '#b45309';
+    });
+  }
+
+  if (btnRezone && sel) {
+    btnRezone.addEventListener('click', () => {
+      const res = sim.proposeRezoneCell(selectedCellCoords.x, selectedCellCoords.y, sel.value);
+      if (res.ok) {
+        const regTxt = res.regularized ? ' · Excepción regularizada ✓' : '';
+        showToast(`Rezonificación (${selectedCellCoords.x}, ${selectedCellCoords.y}) → ${res.targetZone} aprobada (${res.votesFor}/16)${regTxt}`);
+      } else {
+        showToast(res.message, true);
+      }
+      refreshAllUI();
+    });
+  }
+
+  if (btnMap) {
+    btnMap.addEventListener('click', () => {
+      renderer.overlayMode = 'cout';
+      updateOverlayButtons();
+    });
+  }
 }
 
 function renderBudgetTab() {
@@ -656,12 +779,17 @@ function renderSynergiesTab() {
     .map((proj) => {
       const effCost = Math.round(proj.investmentCost * discount);
       const targetNode = sim.getNodeById(proj.targetLocalityId);
+      const ncaInfo = NCA_CATEGORIES[proj.ncaCategory || 2];
+      const allowedTxt = ncaInfo ? ncaInfo.allowedCoutZones.join(', ') : 'IE, ZP';
 
       return `
         <div class="synergy-card ${proj.active ? 'active-synergy' : ''}">
           <div class="work-header">
             <div>
               <span class="badge-kind">${proj.category} · ${targetNode ? targetNode.name : ''}</span>
+              <span class="badge-kind nca-badge-${proj.ncaCategory || 2}" title="Ley 11.459 (${ncaInfo?.ncaRange || ''}) · COUT apto: ${allowedTxt}">
+                ${ncaInfo ? `NCA Cat. ${ncaInfo.category}` : 'NCA Cat. 2'} (${allowedTxt})
+              </span>
               <h4 style="margin-top:3px;">${proj.name}</h4>
             </div>
             <span class="cost-pill">${proj.active ? 'Activa ✓' : `$${effCost} M`}</span>
@@ -971,6 +1099,17 @@ function renderCouncilTab() {
     </div>
     ${activeDossierHtml}
     <div class="panel-section">
+      <h3>Control Territorial COUT 2024 <span class="badge-kind">${sim.activeCoutExceptionsCount} excep.</span></h3>
+      <div class="stats-grid-2">
+        <div class="stat-box"><span>Excepciones sin Regularizar</span><strong style="color:${sim.activeCoutExceptionsCount > 0 ? '#fca5a5' : '#4ade80'};">${sim.activeCoutExceptionsCount}</strong></div>
+        <div class="stat-box"><span>Rezonificaciones HCD</span><strong>${sim.cout?.rezoningsApproved || 0} aprob.</strong></div>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:5px;">
+        Resguardo Fitosanitario Ord. 5133/15: <strong>${sim.cout?.phytosanitaryBufferActive ? 'Reglamentado ✓' : 'Pendiente en HCD'}</strong>
+      </div>
+      <button id="btn-council-cout-map" class="btn-secondary" style="width:100%;margin-top:6px;font-size:11px;">🗺️ Ver Mapa de Zonificación COUT</button>
+    </div>
+    <div class="panel-section">
       <h3>Bloques Políticos y Negociación</h3>
       ${blocsHtml}
     </div>
@@ -987,6 +1126,14 @@ function renderCouncilTab() {
   const openDossierBtn = document.getElementById('btn-council-open-dossier');
   if (openDossierBtn) {
     openDossierBtn.addEventListener('click', openDossierModal);
+  }
+
+  const councilCoutBtn = document.getElementById('btn-council-cout-map');
+  if (councilCoutBtn) {
+    councilCoutBtn.addEventListener('click', () => {
+      renderer.overlayMode = 'cout';
+      updateOverlayButtons();
+    });
   }
 
   container.querySelectorAll('[data-negotiate-bloc]').forEach((btn) => {
@@ -1094,6 +1241,23 @@ function updateOverlayButtons() {
   document.querySelectorAll('[data-overlay]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.overlay === renderer.overlayMode);
   });
+  const legend = document.getElementById('map-legend');
+  if (legend) {
+    if (renderer.overlayMode === 'cout') {
+      legend.innerHTML = COUT_ZONE_LIST.map(
+        (z) => `<span><i class="dot" style="background:${z.color}"></i> ${z.code}: ${z.shortName}</span>`
+      ).join('');
+    } else {
+      legend.innerHTML = `
+        <span><i class="dot" style="background:#fbbf24"></i> Autopista RN 9 / RP 51</span>
+        <span><i class="dot" style="background:#cbd5e1"></i> FC Mitre</span>
+        <span><i class="dot" style="background:#fb923c"></i> FC Belgrano (Pérez Millán)</span>
+        <span><i class="dot" style="background:#38bdf8"></i> Arroyo Ramallo / Las Hermanas</span>
+        <span><i class="dot" style="background:#facc15"></i> Límite Recto El Paraíso–Gob. Castro</span>
+        <span><i class="dot" style="background:#22d3ee"></i> Sinergia Activa</span>
+      `;
+    }
+  }
 }
 
 function refreshAllUI() {
@@ -1279,12 +1443,25 @@ function updateTooltipLoop() {
       if (!check.valid) {
         tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}): <span style="color:#fca5a5;">${check.reason}</span>`;
       } else {
+        const coutBadge = check.coutZone && COUT_ZONES[check.coutZone]
+          ? check.coutCompliance && !check.coutCompliance.compliant
+            ? ` · <span style="color:#fbbf24;">⚠️ Excepción COUT [${check.coutZone}]</span>`
+            : ` · <span style="color:#4ade80;">COUT [${check.coutZone}] Conforme ✓</span>`
+          : '';
         const notes = [...check.bonuses, ...check.warnings].join(' · ');
         const rev = check.estimatedRevenue > 0 ? ` · Ingreso est.: +$${check.estimatedRevenue} M/mes` : '';
-        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}) [${check.nearestNode.name}] · Costo: <strong>$${check.effectiveCost} M</strong>${rev}${notes ? ` · ${notes}` : ''}`;
+        tooltip.innerHTML = `<strong>${tName}</strong> en (${c.x}, ${c.y}) [${check.nearestNode.name}]${coutBadge} · Costo: <strong>$${check.effectiveCost} M</strong>${rev}${notes ? ` · ${notes}` : ''}`;
       }
     } else {
       const parts = [`Celda (${c.x}, ${c.y})`];
+      if (c.coutZone && COUT_ZONES[c.coutZone]) {
+        const z = COUT_ZONES[c.coutZone];
+        parts.push(`<span style="color:${z.color};font-weight:700;">COUT [${z.code}] ${z.shortName}</span> (${z.indicators})`);
+      }
+      const hasExc =
+        sim.playerStructures.some((s) => s.x === c.x && s.y === c.y && s.coutViolation) ||
+        sim.synergyProjects.some((p) => p.active && p.gridCoords?.x === c.x && p.gridCoords?.y === c.y && p.coutViolation);
+      if (hasExc) parts.push('<span style="color:#fca5a5;font-weight:700;">⚠️ Excepción COUT activa</span>');
       if (c.label) parts.push(`<strong>${c.label}</strong>`);
       if (c.building && c.building !== c.label) parts.push(`Edificio: ${c.building}`);
       if (c.road) parts.push(`Vía: ${c.road}`);

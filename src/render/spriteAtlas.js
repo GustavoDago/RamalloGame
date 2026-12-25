@@ -361,12 +361,36 @@ export class SpriteAtlas {
     );
 
     this.cache.set(
+      'zone_industrial_cat1',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx, cy + 1, 18, 9, '#7dd3fc', '#0284c7', '#0369a1');
+        this.gabledRoof(ctx, cx, cy + 1, 18, 9, 2.6, '#e2e8f0', '#94a3b8');
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 5, cy - 6, 4, 2);
+      })
+    );
+
+    this.cache.set(
       'zone_industrial',
       this.createSpriteCanvas((ctx, cx, cy) => {
         this.isoBox(ctx, cx - 1, cy + 1, 20, 11, '#fbbf24', '#d97706', '#92400e');
         this.gabledRoof(ctx, cx - 1, cy + 1, 20, 11, 3.5, '#94a3b8', '#64748b');
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(cx + 6, cy - 23, 2.8, 12);
+      })
+    );
+
+    this.cache.set(
+      'zone_industrial_cat3',
+      this.createSpriteCanvas((ctx, cx, cy) => {
+        this.isoBox(ctx, cx - 2, cy + 1, 22, 12, '#f87171', '#b91c1c', '#7f1d1d');
+        this.cylinder(ctx, cx + 8, cy + 1, 4.2, 11, '#e2e8f0', '#94a3b8', '#64748b');
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(cx - 7, cy - 26, 2.8, 14);
+        ctx.fillRect(cx - 1, cy - 28, 2.8, 16);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(cx - 7, cy - 24, 2.8, 2);
+        ctx.fillRect(cx - 1, cy - 26, 2.8, 2);
       })
     );
 
