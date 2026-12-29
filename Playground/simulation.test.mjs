@@ -144,19 +144,19 @@ test('1. Catalog integrity: 24 unique modules, 11 anchors (1..3 slots), 10x scal
   }
 });
 
-test('2. COOSPRAL placement at (54,35) & (41,35), avoiding camino_mitre_tierra (43,34), & Month 1 baselines', () => {
+test('2. COOSPRAL placement at (108,70) & (82,70), avoiding camino_mitre_tierra (86,68), & Month 1 baselines', () => {
   const state = sim.createInitialSimState();
-  const rootTile = sim.getTile(state.tiles, 54, 35);
-  const vrTile = sim.getTile(state.tiles, 41, 35);
-  const mitreDirtTile = sim.getTile(state.tiles, 43, 34);
+  const rootTile = sim.getTile(state.tiles, 108, 70);
+  const vrTile = sim.getTile(state.tiles, 82, 70);
+  const mitreDirtTile = sim.getTile(state.tiles, 86, 68);
 
   assert.equal(rootTile?.landmark?.kind, 'coospral_water');
   assert.equal(rootTile?.landmark?.id, 'lm_coospral');
   assert.equal(rootTile?.landmark?.isRoot, true);
   assert.equal(vrTile?.landmark?.kind, 'coospral_water');
   assert.equal(vrTile?.landmark?.id, 'lm_coospral_vr');
-  assert.equal(mitreDirtTile?.trunkRoad, 'dirt', '(43,34) camino_mitre_tierra preserved');
-  assert.equal(mitreDirtTile?.landmark, undefined, '(43,34) not overwritten by COOSPRAL');
+  assert.equal(mitreDirtTile?.trunkRoad, 'dirt', '(86,68) camino_mitre_tierra preserved');
+  assert.equal(mitreDirtTile?.landmark, undefined, '(86,68) not overwritten by COOSPRAL');
 
   assert.equal(sim.getAnchorForTile(rootTile), 'coospral_water');
   assert.equal(sim.getAnchorForTile(vrTile), 'coospral_water');
@@ -317,20 +317,20 @@ test('5. A° Las Hermanas / Camping Club Independiente exclusion, PA protection 
   state = activateModuleInstant(state, 'MC.1-COO');
   state = activateModuleInstant(state, 'M4.1-E1');
 
-  // Verify exclusion zone rejects Camping box (62, 37) and Paso El Tonelero PA (43, 22)
-  assert.equal(sim.isInsideHermanasExclusion(62, 37), true);
-  assert.equal(sim.isInsidePasoToneleroPA(43, 22), true);
+  // Verify exclusion zone rejects Camping box (124, 74) and Paso El Tonelero PA (81, 35)
+  assert.equal(sim.isInsideHermanasExclusion(124, 74), true);
+  assert.equal(sim.isInsidePasoToneleroPA(81, 35), true);
 
-  const badCamping = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [62, 37]);
+  const badCamping = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [124, 74]);
   assert.equal(badCamping.canAttach, false);
   assert.ok(badCamping.reasons.some((r) => r.includes('Camping')));
 
-  const badPA = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [43, 22]);
+  const badPA = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [81, 35]);
   assert.equal(badPA.canAttach, false);
   assert.ok(badPA.reasons.some((r) => r.includes('PA')));
 
-  // Dry C parcel (58, 46) is accepted!
-  const goodDry = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [58, 46]);
+  // Dry C parcel (116, 92) is accepted!
+  const goodDry = sim.evaluateModuleAttachment(state, 'M7.2-TER', undefined, [116, 92]);
   assert.equal(goodDry.canAttach, true);
 
   // Activate M7.2-TER + M7.1-GEO WITHOUT M7.3-PAT -> carrying cap exceeds 100% -> triggers thermal closure penalty!
@@ -489,17 +489,17 @@ test('7. All 3 Victory Archetypes and all 4 Collapse States evaluate cleanly', (
 test('8. Bug fixes: (a) Local Work tiles reserved in evaluatePlacement; (b) demolish updates locality & prevents park/CAPS risk spam', () => {
   let state = sim.createInitialSimState();
 
-  // (a) Planned Local Work tile (52, 33) -> w_hospital_guardia must be blocked
-  const workTileCheck = sim.evaluatePlacement(state, 52, 33, 'park_forest');
-  assert.equal(workTileCheck.valid, false, 'Planned Local Work tile (52,33) must be reserved');
+  // (a) Planned Local Work tile (104, 66) -> w_hospital_guardia must be blocked
+  const workTileCheck = sim.evaluatePlacement(state, 104, 66, 'park_forest');
+  assert.equal(workTileCheck.valid, false, 'Planned Local Work tile (104,66) must be reserved');
   assert.ok(workTileCheck.reason?.includes('Guardia Hospital'), 'Should explain work reservation');
 
   // Complete the work and confirm it remains blocked
   const execRes = sim.executeLocalWork(state, 'ramallo', 'w_hospital_guardia');
   assert.equal(execRes.ok, true);
   state = execRes.state;
-  const completedWorkCheck = sim.evaluatePlacement(state, 52, 33, 'park_forest');
-  assert.equal(completedWorkCheck.valid, false, 'Completed Local Work tile (52,33) must stay reserved');
+  const completedWorkCheck = sim.evaluatePlacement(state, 104, 66, 'park_forest');
+  assert.equal(completedWorkCheck.valid, false, 'Completed Local Work tile (104,66) must stay reserved');
 
   // (b) Park / CAPS build + demolish spam must NOT reduce risk or inflate locality satisfaction
   // Find a valid empty U tile in ramallo

@@ -3619,7 +3619,7 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     [53, 35, 'residential', 'Barrio Sur Ramallo'],
     [58, 36, 'residential', 'Barrio Ribera'],
     [52, 35, 'residential', 'Barrio Los Pinos'],
-    [56, 33, 'residential', 'Barrio Barranca Norte'],
+    [56, 35, 'residential', 'Barrio Barranca Norte'],
 
     // Villa Ramallo (10 — sobre FC Mitre, despejando camino de tierra paralelo y acceso asfaltado a RN 9)
     [40, 35, 'commercial', 'Polo Comercial Villa Ramallo'],
