@@ -5079,6 +5079,68 @@ export function evaluatePlacement(
     }
   }
 
+  // Prevent 3D overlap on the scaled grid (168x168): buildings span ~2x2 tiles
+  const isFlatCorridor = tool === 'road' || tool === 'rail_spur';
+  if (!isFlatCorridor && GRID_SCALE > 1) {
+    const clearRadius = GRID_SCALE - 1;
+    for (let dz = -clearRadius; dz <= clearRadius; dz++) {
+      for (let dx = -clearRadius; dx <= clearRadius; dx++) {
+        if (dx === 0 && dz === 0) continue;
+        const n = getTile(state.tiles, gx + dx, gz + dz);
+        if (!n) continue;
+        if (n.landmark || n.synergyId) {
+          return {
+            valid: false,
+            compliance: 'invalido',
+            reason: 'Demasiado cerca de edificio histórico o sinergia',
+            cost,
+            bonusPct: 0,
+          };
+        }
+        if (
+          n.building &&
+          n.building.kind !== 'road' &&
+          n.building.kind !== 'rail_spur'
+        ) {
+          return {
+            valid: false,
+            compliance: 'invalido',
+            reason: 'Espacio insuficiente: se superpone con otra obra',
+            cost,
+            bonusPct: 0,
+          };
+        }
+        if (n.trunkRoad !== 'none' || n.trunkRail !== 'none') {
+          return {
+            valid: false,
+            compliance: 'invalido',
+            reason: 'Demasiado cerca de corredor troncal o vía',
+            cost,
+            bonusPct: 0,
+          };
+        }
+      }
+    }
+    for (const loc of state.localities) {
+      for (const w of loc.works) {
+        if (
+          Math.abs(w.gx - gx) <= clearRadius &&
+          Math.abs(w.gz - gz) <= clearRadius
+        ) {
+          return {
+            valid: false,
+            compliance: 'invalido',
+            reason: w.completed
+              ? `Demasiado cerca de obra pública: ${w.name}`
+              : `Demasiado cerca de parcela reservada: ${w.name}`,
+            cost,
+            bonusPct: 0,
+          };
+        }
+      }
+    }
+  }
+
   // Gather neighbors in Euclidean radius 2 (Cortina Forestal / housing checks) and radius 3.5 (industrial hubs)
   const neighbors2: TileData[] = [];
   const neighbors3: TileData[] = [];
