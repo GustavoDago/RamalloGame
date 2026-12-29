@@ -23,7 +23,7 @@
 
 ### Geografía modelada (`src/data/mapData.js`, grilla 56×56)
 - **5 Localidades:** Ramallo (Cabecera), Villa Ramallo, Villa Gral. Savio (Sánchez), Pérez Millán y El Paraíso.
-- **5 Parajes rurales y sitios clave:** Paso El Tonelero, Paraje Zino (RP 51), Paraje Las Bahamas, Paraje Costa Brava (Arroyo Las Hermanas) y Paraje Mutti (ala oeste, Escuela N° 15).
+- **5 Parajes rurales y sitios clave:** Paso El Tonelero, Paraje Zino (RP 51), Paraje Las Bahamas, Paraje El Júpiter (Cuartel X, EP N° 17) y Paraje Mutti (ala oeste, Escuela N° 15).
 - **5 Vecinos / Corredores externos:** San Nicolás, Pergamino (La Violeta) y Arrecifes, San Pedro (límite recto El Paraíso–Gob. Castro), Entre Ríos (Islas de las Lechiguanas) e Hidrovía Paraná-Paraguay / Mercado Global.
 - **Corredores e hidrografía:** Autopista RN 9, RP 51 (km 0 en Ramallo costa), FC Gral. Mitre, FC Gral. Belgrano (Ramal CC en Pérez Millán), Río Paraná, Arroyo Ramallo y Arroyo Las Hermanas.
 

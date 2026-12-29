@@ -5,7 +5,6 @@ import {
   FastForward,
   Home,
   Info,
-  Pause,
   Play,
   RotateCw,
   Settings,
@@ -16,14 +15,21 @@ import {
 } from 'lucide-react';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {DrawerTab, ManagementDrawer} from './components/ManagementDrawer';
-import {getConfig} from './constants';
+import {SimSpeed} from './components/TrafficAndWeather3D';
+import {GRID_SCALE, getConfig} from './constants';
 import {Game} from './Game';
 import {createInitialInputSnapshot, type InputSnapshot} from './input';
+import type {
+  LogisticsSnapshot,
+  LogisticsVehicleAgent,
+  VehiclePhase,
+} from './logisticsTypes';
 import {
   BUILD_TOOLS,
   COUT_ZONE_DEFS,
   COUT_ZONE_ORDER,
   advanceMonth,
+  applyLogisticsEfficiency,
   applyTileAction,
   attachModule,
   buildHoverInfo,
@@ -133,6 +139,51 @@ const PHASE_ROMAN: Record<1 | 2 | 3, string> = {
   3: 'III',
 };
 
+const VEHICLE_PHASE_META: Record<
+  VehiclePhase,
+  {label: string; barColor: string; badgeBg: string; badgeBorder: string; badgeText: string}
+> = {
+  en_route_to_pickup: {
+    label: 'Yendo a cargar',
+    barColor: '#94a3b8',
+    badgeBg: '#1e293b',
+    badgeBorder: '#64748b',
+    badgeText: '#e2e8f0',
+  },
+  loading: {
+    label: 'Cargando',
+    barColor: '#22d3ee',
+    badgeBg: '#064e3b',
+    badgeBorder: '#34d399',
+    badgeText: '#a7f3d0',
+  },
+  en_route_to_dropoff: {
+    label: 'En viaje',
+    barColor: '#38bdf8',
+    badgeBg: '#0c4a6e',
+    badgeBorder: '#38bdf8',
+    badgeText: '#bae6fd',
+  },
+  unloading: {
+    label: 'Descargando',
+    barColor: '#f59e0b',
+    badgeBg: '#451a03',
+    badgeBorder: '#fbbf24',
+    badgeText: '#fde68a',
+  },
+};
+
+function getDaysInMonth(simMonth: number, year: number): number {
+  const calMonth = (((simMonth - 1) % 12) + 12) % 12 + 1;
+  return new Date(year, calMonth, 0).getDate();
+}
+
+const DAILY_MS_BY_SPEED: Record<1 | 2 | 3, number> = {
+  1: 850,
+  2: 420,
+  3: 200,
+};
+
 function resolveAnchorIdForTile(
   state: RamalloSimState,
   tile: TileData,
@@ -141,7 +192,11 @@ function resolveAnchorIdForTile(
   if (direct) return direct;
 
   const byAttachment = state.modularAttachments.find(
-    (att) => att.placedGx === tile.gx && att.placedGz === tile.gz,
+    (att) =>
+      tile.gx >= att.placedGx &&
+      tile.gx < att.placedGx + GRID_SCALE &&
+      tile.gz >= att.placedGz &&
+      tile.gz < att.placedGz + GRID_SCALE,
   );
   if (byAttachment) return byAttachment.anchorId;
 
@@ -246,7 +301,55 @@ export default function App() {
   const [showTraffic, setShowTraffic] = useState(true);
   const [showWeather, setShowWeather] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
-  const [autoAdvance, setAutoAdvance] = useState(false);
+  const [simSpeed, setSimSpeed] = useState<SimSpeed>(1);
+  const lastRunningSpeedRef = useRef<1 | 2 | 3>(1);
+  const [dayOfMonth, setDayOfMonth] = useState(1);
+  const dayOfMonthRef = useRef(1);
+  const setDayOfMonthSynced = useCallback((day: number) => {
+    dayOfMonthRef.current = day;
+    setDayOfMonth(day);
+  }, []);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(
+    null,
+  );
+  const [followVehicleId, setFollowVehicleId] = useState<string | null>(null);
+  const [logisticsSnapshot, setLogisticsSnapshot] =
+    useState<LogisticsSnapshot | null>(null);
+  const logisticsSnapshotRef = useRef<LogisticsSnapshot | null>(null);
+  const lastEcoSyncRef = useRef<{
+    factor: number;
+    deliveries: number;
+    timeMs: number;
+  }>({factor: 1.0, deliveries: 0, timeMs: 0});
+  const lastVehicleClickMsRef = useRef(0);
+
+  const selectedVehicle = useMemo(
+    () =>
+      selectedVehicleId
+        ? (logisticsSnapshot?.vehicles.find((v) => v.id === selectedVehicleId) ??
+          null)
+        : null,
+    [selectedVehicleId, logisticsSnapshot],
+  );
+
+  // Safely clear followVehicleId / selectedVehicleId if vehicle despawns
+  useEffect(() => {
+    if (!selectedVehicleId) {
+      if (followVehicleId !== null) setFollowVehicleId(null);
+      return;
+    }
+    if (followVehicleId && followVehicleId !== selectedVehicleId) {
+      setFollowVehicleId(null);
+    }
+    if (
+      logisticsSnapshot &&
+      !logisticsSnapshot.vehicles.some((v) => v.id === selectedVehicleId) &&
+      performance.now() - lastVehicleClickMsRef.current > 500
+    ) {
+      setFollowVehicleId(null);
+      setSelectedVehicleId(null);
+    }
+  }, [selectedVehicleId, followVehicleId, logisticsSnapshot]);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('sinergias');
@@ -350,7 +453,9 @@ export default function App() {
       setSimState(createInitialSimState());
       setActiveTool('inspect');
       setLayerMode('territorial');
-      setAutoAdvance(false);
+      setSimSpeed(1);
+      lastRunningSpeedRef.current = 1;
+      setDayOfMonthSynced(1);
       setIsGameMenuOpen(false);
       setIsHowToPlayOpen(false);
       setIsExpedienteOpen(false);
@@ -359,6 +464,11 @@ export default function App() {
       setSelectedLocalityId('ramallo');
       setSelectedAnchorId('lm_ind_park');
       setSelectedTileCoords(null);
+      setSelectedVehicleId(null);
+      setFollowVehicleId(null);
+      setLogisticsSnapshot(null);
+      logisticsSnapshotRef.current = null;
+      lastEcoSyncRef.current = {factor: 1.0, deliveries: 0, timeMs: 0};
       setHoverInfo(null);
       setCameraRequest({gx: 48, gz: 36, zoom: 58, nonce: Date.now()});
       setGameState((prev) => ({
@@ -441,9 +551,25 @@ export default function App() {
       setIsExpedienteOpen(true);
       return;
     }
-    const res = advanceMonth(prev, assistOn);
+    const snap = logisticsSnapshotRef.current;
+    const syncedPrev = snap
+      ? applyLogisticsEfficiency(
+          prev,
+          snap.globalEfficiencyFactor,
+          snap.totalDeliveries,
+        )
+      : prev;
+    if (snap) {
+      lastEcoSyncRef.current = {
+        factor: snap.globalEfficiencyFactor,
+        deliveries: snap.totalDeliveries,
+        timeMs: performance.now(),
+      };
+    }
+    const res = advanceMonth(syncedPrev, assistOn);
     simStateRef.current = res.state;
     setSimState(res.state);
+    setDayOfMonthSynced(1);
 
     triggerTreasuryFlash(res.state.lastTreasuryDelta);
 
@@ -460,13 +586,14 @@ export default function App() {
       setIsExpedienteOpen(true);
     }
     if (res.won || res.lost) {
-      setAutoAdvance(false);
+      setSimSpeed(0);
     }
     syncScoreAndStatus(res.state, res.won, res.lost);
   }, [
     assistOn,
     isGameMenuOpen,
     isHowToPlayOpen,
+    setDayOfMonthSynced,
     showToast,
     syncScoreAndStatus,
     triggerTreasuryFlash,
@@ -485,8 +612,21 @@ export default function App() {
       setIsExpedienteOpen(true);
       return;
     }
-
-    let current = prev;
+    const snap = logisticsSnapshotRef.current;
+    let current = snap
+      ? applyLogisticsEfficiency(
+          prev,
+          snap.globalEfficiencyFactor,
+          snap.totalDeliveries,
+        )
+      : prev;
+    if (snap) {
+      lastEcoSyncRef.current = {
+        factor: snap.globalEfficiencyFactor,
+        deliveries: snap.totalDeliveries,
+        timeMs: performance.now(),
+      };
+    }
     let monthsAdvanced = 0;
     let anyWon = false;
     let anyLost = false;
@@ -512,6 +652,7 @@ export default function App() {
 
     simStateRef.current = current;
     setSimState(current);
+    setDayOfMonthSynced(1);
 
     const totalDelta = current.treasury - prev.treasury;
     triggerTreasuryFlash(totalDelta);
@@ -549,41 +690,62 @@ export default function App() {
       setIsExpedienteOpen(true);
     }
     if (anyWon || anyLost) {
-      setAutoAdvance(false);
+      setSimSpeed(0);
     }
     syncScoreAndStatus(current, anyWon, anyLost);
   }, [
     assistOn,
     isGameMenuOpen,
     isHowToPlayOpen,
+    setDayOfMonthSynced,
     showToast,
     syncScoreAndStatus,
     triggerTreasuryFlash,
   ]);
 
-  // Auto-advance timer
+  // Continuous daily clock tied directly to simSpeed (0 = paused, 1/2/3 = daily cadence)
   useEffect(() => {
     if (
-      !autoAdvance ||
       gameState.status !== 'PLAYING' ||
+      simSpeed === 0 ||
       isGameMenuOpen ||
       isHowToPlayOpen ||
-      isExpedienteOpen
+      isExpedienteOpen ||
+      simState.victoryArchetype ||
+      simState.collapseReason
     ) {
       return;
     }
-    const ms = Math.max(1200, getConfig('monthlyAutoIntervalSec') * 1000);
+    const ms = DAILY_MS_BY_SPEED[simSpeed];
     const id = window.setInterval(() => {
-      handleAdvanceMonth();
+      const sim = simStateRef.current;
+      if (
+        gameStateRef.current.status !== 'PLAYING' ||
+        sim.victoryArchetype ||
+        sim.collapseReason ||
+        (sim.pendingExpediente && !sim.postponedExpediente)
+      ) {
+        return;
+      }
+      const daysInMonth = getDaysInMonth(sim.month, sim.year);
+      if (dayOfMonthRef.current < daysInMonth) {
+        setDayOfMonthSynced(dayOfMonthRef.current + 1);
+      } else {
+        setDayOfMonthSynced(1);
+        handleAdvanceMonth();
+      }
     }, ms);
     return () => window.clearInterval(id);
   }, [
-    autoAdvance,
+    simSpeed,
     gameState.status,
     isGameMenuOpen,
     isHowToPlayOpen,
     isExpedienteOpen,
+    simState.victoryArchetype,
+    simState.collapseReason,
     handleAdvanceMonth,
+    setDayOfMonthSynced,
   ]);
 
   // Keyboard shortcuts: Escape toggles Game Menu / closes modals; Space advances 1 month
@@ -620,6 +782,22 @@ export default function App() {
       ) {
         e.preventDefault();
         handleAdvanceMonth();
+      } else if (
+        (e.key === 'p' || e.key === 'P') &&
+        gameStateRef.current.status === 'PLAYING' &&
+        !isGameMenuOpen &&
+        !isHowToPlayOpen &&
+        !isExpedienteOpen
+      ) {
+        e.preventDefault();
+        gameAudio.playCrispClick();
+        setSimSpeed((prev) => {
+          if (prev !== 0) {
+            lastRunningSpeedRef.current = prev;
+            return 0;
+          }
+          return lastRunningSpeedRef.current;
+        });
       } else if (e.key === '+' || e.key === '=') {
         zoomCommandRef.current = -1;
       } else if (e.key === '-' || e.key === '_') {
@@ -649,8 +827,50 @@ export default function App() {
     [simState, activeTool],
   );
 
+  const handleVehicleClick = useCallback((vehicle: LogisticsVehicleAgent) => {
+    gameAudio.playCrispClick();
+    lastVehicleClickMsRef.current = performance.now();
+    setSelectedVehicleId(vehicle.id);
+    setFollowVehicleId((prev) => (prev && prev !== vehicle.id ? null : prev));
+  }, []);
+
+  const handleCancelFollowVehicle = useCallback(() => {
+    setFollowVehicleId((prev) => (prev === null ? null : null));
+  }, []);
+
+  const handleLogisticsSnapshot = useCallback((snap: LogisticsSnapshot) => {
+    logisticsSnapshotRef.current = snap;
+    setLogisticsSnapshot(snap);
+
+    const now = performance.now();
+    const last = lastEcoSyncRef.current;
+    const deltaFactor = Math.abs(snap.globalEfficiencyFactor - last.factor);
+    const deltaDeliveries = Math.abs(snap.totalDeliveries - last.deliveries);
+    if (
+      now - last.timeMs >= 2500 &&
+      (deltaFactor >= 0.005 || deltaDeliveries >= 5)
+    ) {
+      lastEcoSyncRef.current = {
+        factor: snap.globalEfficiencyFactor,
+        deliveries: snap.totalDeliveries,
+        timeMs: now,
+      };
+      setSimState((prev) => {
+        const next = applyLogisticsEfficiency(
+          prev,
+          snap.globalEfficiencyFactor,
+          snap.totalDeliveries,
+        );
+        simStateRef.current = next;
+        return next;
+      });
+    }
+  }, []);
+
   const handleTileClick = useCallback(
     (gx: number, gz: number) => {
+      setSelectedVehicleId(null);
+      setFollowVehicleId(null);
       const tile = getTile(simState.tiles, gx, gz);
       if (!tile) return;
 
@@ -915,13 +1135,13 @@ export default function App() {
       gameAudio.playConfirmSelect();
       syncScoreAndStatus(next);
       showToast(
-        autoAdvance
-          ? 'Expediente firmado · Auto reanudado'
+        simSpeed > 0
+          ? 'Expediente firmado · Reloj reanudado'
           : 'Expediente firmado y archivado',
         'info',
       );
     },
-    [autoAdvance, showToast, syncScoreAndStatus, triggerTreasuryFlash],
+    [simSpeed, showToast, syncScoreAndStatus, triggerTreasuryFlash],
   );
 
   const handleChangeFiscalRegime = useCallback((regime: FiscalRegime) => {
@@ -1039,6 +1259,12 @@ export default function App() {
   const collapseMeta = simState.collapseReason
     ? COLLAPSE_REASON_META[simState.collapseReason]
     : COLLAPSE_REASON_META.intervencion_fiscal;
+  const daysInCurrentMonth = getDaysInMonth(simState.month, simState.year);
+  const monthProgressPct = Math.min(
+    100,
+    Math.max(0, (dayOfMonth / daysInCurrentMonth) * 100),
+  );
+  const dayLabel = String(dayOfMonth).padStart(2, '0');
 
   return (
     <div
@@ -1062,11 +1288,14 @@ export default function App() {
           }}>
           {/* Left Strategy 2040 Readouts */}
           <div className="flex flex-wrap items-center gap-1 min-w-0">
-            {/* Date + Phase Badge */}
+            {/* Date + Phase Badge with Daily Progress Bar */}
             <span
-              className="px-1.5 py-0.5 rounded border text-[10px] sm:text-xs font-bold whitespace-nowrap text-sky-300 flex items-center gap-1"
-              style={{backgroundColor: '#0f172a', borderColor: '#475569'}}>
-              <span>{formatMonthLabel(simState.month, simState.year)}</span>
+              className="relative overflow-hidden px-1.5 pt-0.5 pb-1 rounded border text-[10px] sm:text-xs font-bold whitespace-nowrap text-sky-300 flex items-center gap-1"
+              style={{backgroundColor: '#0f172a', borderColor: '#475569'}}
+              title={`Día ${dayOfMonth} de ${daysInCurrentMonth} · ${simSpeed === 0 ? 'Pausado (P)' : `Avance ${simSpeed}×`}`}>
+              <span className="font-mono">
+                {dayLabel} {formatMonthLabel(simState.month, simState.year)}
+              </span>
               <span
                 className="px-1 rounded text-[9px] font-extrabold"
                 style={{
@@ -1082,6 +1311,18 @@ export default function App() {
               </span>
               <span className="max-[420px]:hidden text-slate-300">
                 · {simState.paranaLevel.toFixed(1).replace('.', ',')}m
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2px]"
+                style={{backgroundColor: '#1e293b'}}>
+                <span
+                  className="block h-full transition-all duration-150"
+                  style={{
+                    width: `${monthProgressPct}%`,
+                    backgroundColor: simSpeed === 0 ? '#f43f5e' : '#38bdf8',
+                  }}
+                />
               </span>
             </span>
 
@@ -1248,7 +1489,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Right Turn Pacing (+1M, +3M, Auto), Drawer & Menu */}
+          {/* Right Turn Pacing (+1M, +3M, Speed), Drawer & Menu */}
           <div className="flex flex-wrap items-center gap-1 min-w-0">
             {simState.pendingExpediente && (
               <button
@@ -1290,26 +1531,47 @@ export default function App() {
               <FastForward size={11} /> +3M
             </button>
 
-            <button
-              type="button"
-              onClick={() => setAutoAdvance((v) => !v)}
-              className="px-2 py-0.5 rounded text-[10px] sm:text-xs font-bold whitespace-nowrap border flex items-center gap-1"
-              style={{
-                backgroundColor: autoAdvance
-                  ? isExpedienteOpen
-                    ? '#fbbf24'
-                    : '#0ea5e9'
-                  : '#1e293b',
-                borderColor: autoAdvance
-                  ? isExpedienteOpen
-                    ? '#fde68a'
-                    : '#7dd3fc'
-                  : '#475569',
-                color: autoAdvance ? '#020617' : '#f1f5f9',
-              }}>
-              {autoAdvance ? <Pause size={11} /> : <RotateCw size={11} />}{' '}
-              {autoAdvance && isExpedienteOpen ? 'Auto (Esp.)' : 'Auto'}
-            </button>
+            <div
+              className="flex items-center rounded border overflow-hidden"
+              style={{borderColor: '#475569', backgroundColor: '#0f172a'}}
+              title="Velocidad de simulación y vehículos (Pausa / 1× / 2× / 3×)">
+              {([0, 1, 2, 3] as SimSpeed[]).map((spd) => {
+                const isActive = simSpeed === spd;
+                const label = spd === 0 ? '⏸' : `${spd}×`;
+                const titleText =
+                  spd === 0
+                    ? 'Pausar reloj y vehículos (P) — podés seguir navegando y seleccionando vehículos'
+                    : spd === 1
+                      ? 'Velocidad normal (1×)'
+                      : spd === 2
+                        ? 'Marcha rápida (2×)'
+                        : 'Marcha muy rápida (3×)';
+                return (
+                  <button
+                    key={spd}
+                    type="button"
+                    title={titleText}
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      if (spd !== 0) {
+                        lastRunningSpeedRef.current = spd;
+                      }
+                      setSimSpeed(spd);
+                    }}
+                    className="px-1.5 py-0.5 text-[10px] sm:text-xs font-extrabold whitespace-nowrap transition-colors"
+                    style={{
+                      backgroundColor: isActive
+                        ? spd === 0
+                          ? '#f43f5e'
+                          : '#38bdf8'
+                        : 'transparent',
+                      color: isActive ? '#020617' : '#cbd5e1',
+                    }}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
 
             <button
               type="button"
@@ -1356,11 +1618,17 @@ export default function App() {
           showWeather={showWeather}
           showLabels={showLabels}
           isPaused={isScenePaused}
+          simSpeed={simSpeed}
           selectedLocalityId={selectedLocalityId}
+          selectedVehicleId={selectedVehicleId}
+          followVehicleId={followVehicleId}
           cameraRequest={cameraRequest}
           zoomCommandRef={zoomCommandRef}
           onTileHover={handleTileHover}
           onTileClick={handleTileClick}
+          onVehicleClick={handleVehicleClick}
+          onLogisticsSnapshot={handleLogisticsSnapshot}
+          onCancelFollowVehicle={handleCancelFollowVehicle}
           onOpenExpediente={() => setIsExpedienteOpen(true)}
           onRightClickCancel={handleRightClickCancel}
           onToggleMenu={() => setIsGameMenuOpen((v) => !v)}
@@ -1623,27 +1891,192 @@ export default function App() {
           </div>
         )}
 
-        {/* Dynamic Tile Hover Tooltip (Desktop / Non-touch hover) */}
-        {hoverInfo &&
-          !usingTouch &&
+        {/* Unified Bottom-Left Inspector Card (Selected Vehicle takes priority over Tile Hover; never overlaps Gabinete) */}
+        {selectedVehicle &&
           gameState.status === 'PLAYING' &&
-          !isScenePaused && (
-            <div
-              className="pointer-events-none absolute bottom-16 left-2 z-10 max-w-[315px] border rounded-lg p-2.5 text-[11px] space-y-1"
-              style={{
-                backgroundColor: 'rgba(2, 6, 23, 0.96)',
-                borderColor: hoverInfo.isHermanasExclusionZone
-                  ? '#f43f5e'
-                  : hoverInfo.anchorId
-                    ? '#22d3ee'
-                    : '#64748b',
-                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.65)',
-                overflowWrap: 'break-word',
-              }}>
-              <div className="text-[10px] uppercase tracking-wider text-sky-300 font-extrabold">
-                {hoverInfo.localityName} ({hoverInfo.gx},{hoverInfo.gz})
+          !isScenePaused ? (() => {
+            const phaseMeta = VEHICLE_PHASE_META[selectedVehicle.phase];
+            const loadPct = Math.round(
+              Math.max(0, Math.min(1, selectedVehicle.loadRatio)) * 100,
+            );
+            const isFollowing = followVehicleId === selectedVehicle.id;
+            return (
+              <div
+                className="pointer-events-auto absolute bottom-16 left-2 z-20 w-[min(92vw,336px)] border rounded-lg p-2.5 text-[11px] space-y-2"
+                style={{
+                  backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                  borderColor: isFollowing ? '#34d399' : '#38bdf8',
+                  boxShadow: '0 10px 28px rgba(0, 0, 0, 0.72)',
+                  overflowWrap: 'break-word',
+                }}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span
+                        className="px-1.5 py-0.5 rounded border text-[9px] font-extrabold uppercase tracking-wider"
+                        style={{
+                          backgroundColor: phaseMeta.badgeBg,
+                          borderColor: phaseMeta.badgeBorder,
+                          color: phaseMeta.badgeText,
+                        }}>
+                        {phaseMeta.label}
+                      </span>
+                      <span className="text-[9px] uppercase tracking-wider text-slate-300 font-bold">
+                        {simSpeed === 0 ? 'EN PAUSA' : `${simSpeed}×`}
+                      </span>
+                      {selectedVehicle.isExternalTrip && (
+                        <span
+                          className="px-1.5 py-0.5 rounded border text-[9px] font-extrabold uppercase tracking-wider"
+                          style={{
+                            backgroundColor: '#312e81',
+                            borderColor: '#818cf8',
+                            color: '#e0e7ff',
+                          }}>
+                          Externo
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-extrabold text-white text-xs leading-snug">
+                      {selectedVehicle.name}
+                    </div>
+                    <div className="text-[10px] text-slate-400 leading-snug">
+                      {selectedVehicle.entityName}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedVehicleId(null);
+                      setFollowVehicleId(null);
+                    }}
+                    className="text-slate-400 hover:text-white px-1.5 py-0.5 rounded text-sm font-bold leading-none shrink-0"
+                    title="Cerrar ficha de vehículo">
+                    ×
+                  </button>
+                </div>
+
+                {/* Commodity & Live 0-100% Load Progress Bar */}
+                <div
+                  className="p-2 rounded border space-y-1"
+                  style={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#1e293b',
+                  }}>
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="text-slate-200 font-semibold truncate">
+                      {selectedVehicle.commodity} · {selectedVehicle.unitLabel}
+                    </span>
+                    <span
+                      className="font-mono font-extrabold shrink-0"
+                      style={{color: phaseMeta.barColor}}>
+                      {loadPct}%
+                    </span>
+                  </div>
+                  <div
+                    className="h-2 w-full rounded-full overflow-hidden border"
+                    style={{
+                      backgroundColor: '#020617',
+                      borderColor: '#334155',
+                    }}>
+                    <div
+                      className="h-full transition-all duration-150"
+                      style={{
+                        width: `${loadPct}%`,
+                        backgroundColor: phaseMeta.barColor,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Route & Trips Counter */}
+                <div className="space-y-1 text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1 text-slate-200 leading-snug">
+                    <span className="text-slate-400 font-bold">Ruta:</span>
+                    <span className="font-bold text-white">
+                      {selectedVehicle.originLabel}
+                    </span>
+                    <span className="text-sky-400 font-black">→</span>
+                    <span className="font-bold text-amber-200">
+                      {selectedVehicle.destLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-400">
+                    <span>
+                      Viajes completados:{' '}
+                      <strong className="text-emerald-300 font-mono">
+                        {selectedVehicle.tripsCompleted}
+                      </strong>
+                    </span>
+                    {selectedVehicle.capacityLabel && (
+                      <span className="font-mono text-slate-300">
+                        Cap. {selectedVehicle.capacityLabel}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex flex-col gap-1 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      setFollowVehicleId((prev) =>
+                        prev === selectedVehicle.id ? null : selectedVehicle.id,
+                      );
+                    }}
+                    className="w-full py-1.5 px-2 rounded text-[10px] font-extrabold border text-center transition-colors"
+                    style={{
+                      backgroundColor: isFollowing
+                        ? '#059669'
+                        : 'rgba(15, 23, 42, 0.95)',
+                      borderColor: isFollowing ? '#6ee7b7' : '#475569',
+                      color: isFollowing ? '#020617' : '#e2e8f0',
+                    }}>
+                    {isFollowing ? 'Dejar de seguir' : 'Seguir cámara'}
+                  </button>
+                  {selectedVehicle.anchorId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        setSelectedAnchorId(selectedVehicle.anchorId!);
+                        setDrawerTab('sinergias');
+                        setIsDrawerOpen(true);
+                      }}
+                      className="w-full py-1.5 px-2 rounded text-[10px] font-extrabold border text-center"
+                      style={{
+                        backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                        borderColor: '#38bdf8',
+                        color: '#e0f2fe',
+                      }}>
+                      Inspeccionar Entidad Ancla →
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="font-extrabold text-white text-xs leading-snug">
+            );
+          })() : (
+            hoverInfo &&
+            !usingTouch &&
+            gameState.status === 'PLAYING' &&
+            !isScenePaused && (
+              <div
+                className="pointer-events-none absolute bottom-16 left-2 z-10 max-w-[315px] border rounded-lg p-2.5 text-[11px] space-y-1"
+                style={{
+                  backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                  borderColor: hoverInfo.isHermanasExclusionZone
+                    ? '#f43f5e'
+                    : hoverInfo.anchorId
+                      ? '#22d3ee'
+                      : '#64748b',
+                  boxShadow: '0 10px 28px rgba(0, 0, 0, 0.65)',
+                  overflowWrap: 'break-word',
+                }}>
+                <div className="text-[10px] uppercase tracking-wider text-sky-300 font-extrabold">
+                  {hoverInfo.localityName} ({hoverInfo.gx},{hoverInfo.gz})
+                </div>
+                <div className="font-extrabold text-white text-xs leading-snug">
                 {hoverInfo.title}
               </div>
               <div className="text-slate-200 text-[10px] leading-snug">
@@ -1733,7 +2166,7 @@ export default function App() {
                 </div>
               )}
             </div>
-          )}
+          ))}
 
         {/* Collapsible Right Management Drawer (5 Tabs) */}
         {gameState.status === 'PLAYING' && (
@@ -1743,6 +2176,7 @@ export default function App() {
             onSelectTab={setDrawerTab}
             onClose={() => setIsDrawerOpen(false)}
             simState={simState}
+            logisticsSnapshot={logisticsSnapshot}
             selectedLocalityId={selectedLocalityId}
             selectedAnchorId={selectedAnchorId}
             selectedTileCoords={selectedTileCoords}
@@ -1987,7 +2421,6 @@ export default function App() {
                   setIsGameMenuOpen(false);
                   setIsHowToPlayOpen(false);
                   setIsExpedienteOpen(false);
-                  setAutoAdvance(false);
                   setGameState((prev) => ({...prev, status: 'START'}));
                 }}
                 className="min-h-[48px] bg-slate-800 hover:bg-slate-700 text-rose-200 border border-slate-600 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
@@ -2072,8 +2505,10 @@ export default function App() {
                     Ritmo 2026–2040 y Presupuesto:
                   </strong>{' '}
                   Usa <strong>+1M</strong> (Espacio),{' '}
-                  <strong>+3M (Trimestre)</strong> o <strong>Auto</strong> para
-                  recorrer las 3 Fases. Ajusta la postura municipal (
+                  <strong>+3M (Trimestre)</strong> o el selector{' '}
+                  <strong>⏸ / 1× / 2× / 3×</strong> (tecla <strong>P</strong>{' '}
+                  para pausar) para recorrer las 3 Fases. Ajusta la postura
+                  municipal (
                   <em>Austeridad / Equilibrio / Expansión Social</em>) sin
                   micro-gestión tediosa.
                 </p>

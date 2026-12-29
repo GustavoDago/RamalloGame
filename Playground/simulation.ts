@@ -1,4 +1,10 @@
-import {GRID_SIZE, getConfig} from './constants';
+import {
+  GRID_SCALE,
+  GRID_SIZE,
+  baseToGrid,
+  baseToGridInt,
+  getConfig,
+} from './constants';
 import {
   AnchorId,
   AnchorSlotDef,
@@ -134,14 +140,23 @@ export const COUT_ZONE_ORDER: readonly CoutZone[] = [
 // Scale bridge: 1 M CR_real = 10 M CR_nom (municipalCost = direct municipal APP share)
 // ============================================================================
 
+function scaleBasePoints(
+  pts: ReadonlyArray<[number, number]>,
+): ReadonlyArray<[number, number]> {
+  return pts.map(([x, z]) => [baseToGrid(x), baseToGrid(z)]);
+}
+
 export const HERMANAS_EXCLUSION_BOUNDS = {
-  minGx: 60,
-  maxGx: 65,
-  minGz: 35,
-  maxGz: 39,
+  minGx: baseToGridInt(60),
+  maxGx: baseToGridInt(65) + (GRID_SCALE - 1),
+  minGz: baseToGridInt(35),
+  maxGz: baseToGridInt(39) + (GRID_SCALE - 1),
 } as const;
 
-export const THERMAL_RECOMMENDED_COORDS: readonly [number, number] = [58, 46];
+export const THERMAL_RECOMMENDED_COORDS: readonly [number, number] = [
+  baseToGridInt(58),
+  baseToGridInt(46),
+];
 
 export const POLICY_STANCE_DEFS: Record<
   MunicipalPolicyStance,
@@ -215,15 +230,15 @@ export const POLICY_STANCE_DEFS: Record<
   },
 };
 
-export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
+const BASE_MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
   {
     id: 'lm_ind_park',
     name: 'Parque Industrial COMIRSA (500 kV)',
     shortName: 'COMIRSA 500 kV',
     subtitle: 'Nodo troncal 500 kV, recuperación térmica, H2 verde y despacho dual',
     localityId: 'villa_norte',
-    gx: 25,
-    gz: 21,
+    gx: 29,
+    gz: 15.5,
     coutZone: 'IE',
     maxSlots: 3,
     landmarkIds: ['lm_ind_park'],
@@ -248,8 +263,8 @@ export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
     shortName: 'Puerto Bunge',
     subtitle: 'Cold-ironing, trazabilidad espectrométrica EUDR/CBAM y diplomacia ZEE',
     localityId: 'ramallo',
-    gx: 59,
-    gz: 34,
+    gx: 51.5,
+    gz: 26.5,
     coutZone: 'ZP',
     maxSlots: 2,
     landmarkIds: ['lm_grain_port'],
@@ -322,7 +337,7 @@ export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
     ],
     coutZone: 'U',
     maxSlots: 3,
-    landmarkIds: ['lm_school_zino', 'lm_school_mutti', 'lm_school_cb', 'lm_school_bh'],
+    landmarkIds: ['lm_school_zino', 'lm_school_mutti', 'lm_school_ej', 'lm_school_bh'],
     moduleIds: ['M4.1-E1', 'M4.2-E2', 'M4.3-E3'],
   },
   {
@@ -363,8 +378,8 @@ export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
     shortName: 'Geoparque & Termal',
     subtitle: 'Senderos PA en Tonelero, núcleo termal cerrado C/U y blindaje A° Las Hermanas',
     localityId: 'paso_tonelero',
-    gx: 43,
-    gz: 22,
+    gx: 40.5,
+    gz: 17.5,
     secondaryCoords: [
       [58, 46],
       [58, 50],
@@ -376,7 +391,19 @@ export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = [
   },
 ];
 
-export const MODULAR_MODULES: readonly ModularModuleDef[] = [
+export const MODULAR_ANCHORS: readonly AnchorSlotDef[] = BASE_MODULAR_ANCHORS.map(
+  (a) => ({
+    ...a,
+    gx: baseToGridInt(a.gx),
+    gz: baseToGridInt(a.gz),
+    secondaryCoords: a.secondaryCoords?.map(([sx, sz]) => [
+      baseToGridInt(sx),
+      baseToGridInt(sz),
+    ]) as Array<[number, number]> | undefined,
+  }),
+);
+
+const BASE_MODULAR_MODULES: readonly ModularModuleDef[] = [
   // ---- EJE 1: COMIRSA 500 kV (3 slots) ----
   {
     id: 'M1.1-PRK',
@@ -399,8 +426,8 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     minAiEngIndex: 1.8,
     prerequisiteModules: ['MC.1-COO'],
     coutZonesAllowed: ['IE'],
-    gx: 24,
-    gz: 20,
+    gx: 28,
+    gz: 15.5,
     loopCategory: 'water',
     flowTargets: [
       [33, 14],
@@ -433,12 +460,12 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     requiredCertLevel: 1,
     minAiEngIndex: 1.8,
     coutZonesAllowed: ['IE'],
-    gx: 26,
-    gz: 21,
+    gx: 29,
+    gz: 15.5,
     loopCategory: 'energy',
     flowTargets: [
       [33, 14],
-      [59, 34],
+      [51.5, 26.5],
       [42, 35],
     ],
     inputsSummary: '35-80 MW excedente solar + agua ultrapura M1.1-PRK + cert. EEST Nv 1',
@@ -469,8 +496,8 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     requiredCertLevel: 2,
     minAiEngIndex: 1.8,
     coutZonesAllowed: ['IE', 'U'],
-    gx: 25,
-    gz: 22,
+    gx: 29,
+    gz: 16.5,
     loopCategory: 'energy',
     flowTargets: [
       [53, 34],
@@ -511,7 +538,7 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     gz: 14,
     loopCategory: 'bio_circular',
     flowTargets: [
-      [59, 34],
+      [51.5, 26.5],
       [43, 22],
     ],
     inputsSummary: '90-145 MW firmes + H2 (M1.2) + 18-35 t/d bio-CO2 (M3.1 vía Belgrano-Mitre)',
@@ -574,8 +601,8 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     requiredCertLevel: 1,
     minEestTalent: 45,
     coutZonesAllowed: ['ZP'],
-    gx: 60,
-    gz: 33,
+    gx: 52.5,
+    gz: 25.5,
     loopCategory: 'energy',
     flowTargets: [
       [72, 33],
@@ -718,11 +745,11 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     gz: 34,
     loopCategory: 'bio_circular',
     flowTargets: [
-      [51, 44],
-      [15, 36],
-      [59, 34],
+      [44, 58],
+      [13.5, 36],
+      [51.5, 26.5],
     ],
-    inputsSummary: 'Recarga solar-BESS + telemetría RTK en Mutti/Zino/Costa Brava/Las Bahamas',
+    inputsSummary: 'Recarga solar-BESS + telemetría RTK en Mutti/Zino/El Júpiter/Las Bahamas',
     output2ndOrder: 'Enjambres eléctricos cero-labranza (-70% agroquímicos) y custodia federada EUDR',
     downstream3rdOrder: 'Limpia escorrentía de A° Las Hermanas (-12 estrés cuenca) y eleva prima FOB',
     safeguardNote: 'Respeta franja 300 m (Ord. 5133/15) y prohíbe tránsito pesado en PA Tonelero.',
@@ -931,7 +958,7 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
       [25, 21],
       [56, 36],
       [43, 22],
-      [59, 34],
+      [51.5, 26.5],
     ],
     inputsSummary: 'EEST N° 3 Informática + Centro Gaeto + puente UTN San Nicolás + micro-clúster',
     output2ndOrder: '+24 Talento EEST, Auditoría Nv 2-3 (Llave 1) y gemelo hidrológico-eléctrico',
@@ -1112,8 +1139,8 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
     requiredCertLevel: 2,
     requiresDobleLlave: true,
     coutZonesAllowed: ['U', 'ZP'],
-    gx: 59,
-    gz: 35,
+    gx: 51.5,
+    gz: 27.5,
     loopCategory: 'audit',
     flowTargets: [
       [67, 16],
@@ -1230,6 +1257,18 @@ export const MODULAR_MODULES: readonly ModularModuleDef[] = [
   },
 ];
 
+export const MODULAR_MODULES: readonly ModularModuleDef[] = BASE_MODULAR_MODULES.map(
+  (m) => ({
+    ...m,
+    gx: baseToGridInt(m.gx),
+    gz: baseToGridInt(m.gz),
+    flowTargets: m.flowTargets.map(([fx, fz]) => [
+      baseToGrid(fx),
+      baseToGrid(fz),
+    ]) as Array<[number, number]>,
+  }),
+);
+
 export function getAnchorDef(anchorId: AnchorId): AnchorSlotDef {
   return MODULAR_ANCHORS.find((a) => a.id === anchorId) ?? MODULAR_ANCHORS[0];
 }
@@ -1268,17 +1307,18 @@ export function isModuleActive(
 }
 
 export function isInsideHermanasExclusion(gx: number, gz: number): boolean {
+  const bx = gx / GRID_SCALE;
   const inMouthBox =
     gx >= HERMANAS_EXCLUSION_BOUNDS.minGx &&
     gx <= HERMANAS_EXCLUSION_BOUNDS.maxGx &&
     gz >= HERMANAS_EXCLUSION_BOUNDS.minGz &&
     gz <= HERMANAS_EXCLUSION_BOUNDS.maxGz;
-  const nearArroyo = getArroyoLasHermanasDist(gx, gz) <= 1.65 && gx >= 39 && gx <= 66;
+  const nearArroyo = getArroyoLasHermanasDist(gx, gz) <= 1.65 && bx >= 39 && bx <= 66;
   return inMouthBox || nearArroyo;
 }
 
 export function isInsidePasoToneleroPA(gx: number, gz: number): boolean {
-  return Math.hypot(gx - 43.5, gz - 22.5) <= 4.9;
+  return Math.hypot(gx / GRID_SCALE - 40.5, gz / GRID_SCALE - 17.5) <= 2.7;
 }
 
 /** Computes logarithmic AI build compression capped strictly at 45%. */
@@ -1490,8 +1530,10 @@ export function formatMonthLabel(month: number, year: number): string {
   return `${MONTH_NAMES[mIdx]} ${year}`;
 }
 
-/** Checks if a coordinate is inside the authentic asymmetric shape of Partido de Ramallo (84x84 expanded grid). */
-function isInsidePartidoPolygon(gx: number, gz: number): boolean {
+/** Checks if a coordinate is inside the authentic asymmetric shape of Partido de Ramallo (scaled from 84x84 base). */
+function isInsidePartidoPolygon(rawGx: number, rawGz: number): boolean {
+  const gx = rawGx / GRID_SCALE;
+  const gz = rawGz / GRID_SCALE;
   if (gx < 4 || gx > 79 || gz < 4 || gz > 79) return false;
 
   // NW boundary: Arroyo Ramallo runs from (7, 30) up to (35, 8.5)
@@ -1503,7 +1545,14 @@ function isInsidePartidoPolygon(gx: number, gz: number): boolean {
 
   // Southern wide agricultural lobe (Pérez Millán)
   if (gz > 75) return false;
-  if (gx < 21 && gz > 66) return false;
+
+  // Diagonal left/SW border from (36, 119) to (71, 150) on 168x168 grid
+  const leftBorderGz = 119 + ((rawGx - 36) * (150 - 119)) / (71 - 36);
+  if (rawGx <= 71 && rawGz > leftBorderGz) return false;
+
+  // Diagonal bottom border from (128, 114) to (77, 150) on 168x168 grid: map starts from there upward
+  const bottomBorderGz = 114 + ((128 - rawGx) * (150 - 114)) / (128 - 77);
+  if (rawGx >= 77 && rawGz > bottomBorderGz) return false;
 
   // Straight SE border (El Paraíso - San Pedro)
   const seLineX = 71.2 - (gz - 36) * 0.44;
@@ -1513,7 +1562,7 @@ function isInsidePartidoPolygon(gx: number, gz: number): boolean {
 }
 
 /** Canonical polylines shared between 84x84 grid topology and continuous 3D corridors. */
-export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
+const BASE_TRUNK_ROAD_POLYLINES: ReadonlyArray<{
   id: string;
   kind: 'rn9' | 'rp51' | 'sec_087_08' | 'sec_paved' | 'dirt';
   points: ReadonlyArray<[number, number]>;
@@ -1528,11 +1577,11 @@ export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
     ],
   },
   {
-    // RP 51 asfaltada: une directamente Ramallo Cabecera con Paraje Zino (separada de Villa Ramallo) y continúa hacia Arrecifes
+    // RP 51 asfaltada: une directamente el empalme del Camino de la Costa en Ramallo Cabecera con Paraje Zino y Arrecifes
     id: 'rp51_main',
     kind: 'rp51',
     points: [
-      [56, 36],
+      [53.5, 37.5],
       [31, 50],
       [21, 69],
     ],
@@ -1549,17 +1598,30 @@ export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
     ],
   },
   {
-    // Tramo RP 51 de tierra (no asfaltado) entre Paraje Zino y Pérez Millán con quiebres angulares rurales
+    // Tramo RP 51 de tierra (no asfaltado) entre Paraje Zino y Pérez Millán pasando a la vera de Paraje El Júpiter hasta el Camino Secundario 087-08
     id: 'rp51_perez_millan_tierra',
     kind: 'dirt',
     points: [
       [31, 50],
       [36, 50],
       [36, 54],
-      [40, 54],
-      [40, 58],
-      [38, 58],
+      [42.6, 54],
+      [42.6, 59],
+      [38, 59],
       [38, 62],
+      [38.0, 64.61],
+    ],
+  },
+  {
+    // Camino de tierra desde RN 9 hasta el Camino Secundario 087-08 en Pérez Millán como continuación del acceso de El Paraíso
+    id: 'camino_paraiso_perez_millan_tierra',
+    kind: 'dirt',
+    points: [
+      [51.73, 56.91],
+      [48.5, 60.2],
+      [44.5, 60.2],
+      [41.0, 63.0],
+      [39.0, 65.54],
     ],
   },
   {
@@ -1577,30 +1639,76 @@ export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
     ],
   },
   {
-    // Acceso asfaltado secundario: une Villa del Norte (Savio) con Autopista RN 9
-    id: 'acceso_savio_rn9',
-    kind: 'sec_paved',
+    // Camino de tierra entre Paraje Zino (partiendo desde RP 51) y Paraje Mutti
+    id: 'camino_zino_mutti_tierra',
+    kind: 'dirt',
     points: [
-      [24.13, 29.92],
-      [30.52, 23.38],
+      [31, 50],
+      [25.5, 47.0],
+      [21.5, 42.0],
+      [17.0, 39.0],
+      [13.5, 36],
     ],
   },
   {
-    // Acceso asfaltado secundario: une Villa Ramallo (Estación FC Mitre) con Autopista RN 9
+    // Camino de tierra que une Paraje Mutti con Autopista RN 9 a la altura del acceso a Villa del Norte (Savio)
+    id: 'camino_mutti_rn9_tierra',
+    kind: 'dirt',
+    points: [
+      [13.5, 36],
+      [15.5, 31.5],
+      [18.0, 28.5],
+      [21.54, 27.39],
+    ],
+  },
+  {
+    // Acceso asfaltado secundario: une RN 9 con Villa del Norte (Savio) y se extiende hasta el Camino de la Costa
+    id: 'acceso_savio_rn9',
+    kind: 'sec_paved',
+    points: [
+      [21.54, 27.39],
+      [27.93, 20.85],
+      [31.85, 16.83],
+    ],
+  },
+  {
+    // Acceso asfaltado secundario: une RN 9 con Villa Ramallo (Estación FC Mitre) y se extiende hasta el Camino de la Costa
     id: 'acceso_villa_ramallo_rn9',
     kind: 'sec_paved',
     points: [
       [35.8, 41.34],
       [42.4, 35.0],
+      [46.36, 31.2],
     ],
   },
   {
-    // Acceso asfaltado secundario: une El Paraíso (Estación FC Mitre) con Autopista RN 9
+    // Acceso asfaltado secundario: conecta el Camino de la Costa (empalme Villa Ramallo) con la Terminal Portuaria Cerealera (Bunge)
+    id: 'acceso_puerto_bunge',
+    kind: 'sec_paved',
+    points: [
+      [46.36, 31.2],
+      [50.6, 27.1],
+    ],
+  },
+  {
+    // Acceso asfaltado secundario: une RN 9 con El Paraíso (Estación FC Mitre) y el camino rural paralelo al FC Mitre
     id: 'acceso_el_paraiso_rn9',
     kind: 'sec_paved',
     points: [
       [51.73, 56.91],
-      [58.1, 50.4],
+      [58.75, 49.75],
+    ],
+  },
+  {
+    // Camino de la Costa (estilo ruta provincial): nace en el Arroyo Ramallo, separa COMIRSA de Acería y empalma limpio con RP 51 en Ramallo Cabecera
+    id: 'camino_de_la_costa',
+    kind: 'rp51',
+    points: [
+      [29.5, 12.8],
+      [31.5, 16.5],
+      [39.5, 24.0],
+      [49.5, 34.5],
+      [53.5, 37.5],
     ],
   },
   {
@@ -1613,7 +1721,16 @@ export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
   },
 ];
 
-export const TRUNK_RAIL_POLYLINES: ReadonlyArray<{
+export const TRUNK_ROAD_POLYLINES: ReadonlyArray<{
+  id: string;
+  kind: 'rn9' | 'rp51' | 'sec_087_08' | 'sec_paved' | 'dirt';
+  points: ReadonlyArray<[number, number]>;
+}> = BASE_TRUNK_ROAD_POLYLINES.map((road) => ({
+  ...road,
+  points: scaleBasePoints(road.points),
+}));
+
+const BASE_TRUNK_RAIL_POLYLINES: ReadonlyArray<{
   id: string;
   kind: 'mitre' | 'belgrano';
   points: ReadonlyArray<[number, number]>;
@@ -1642,15 +1759,25 @@ export const TRUNK_RAIL_POLYLINES: ReadonlyArray<{
   },
 ];
 
-export const ARROYO_RAMALLO_POINTS: ReadonlyArray<[number, number]> = [
+export const TRUNK_RAIL_POLYLINES: ReadonlyArray<{
+  id: string;
+  kind: 'mitre' | 'belgrano';
+  points: ReadonlyArray<[number, number]>;
+}> = BASE_TRUNK_RAIL_POLYLINES.map((rail) => ({
+  ...rail,
+  points: scaleBasePoints(rail.points),
+}));
+
+export const ARROYO_RAMALLO_POINTS: ReadonlyArray<[number, number]> = scaleBasePoints([
   [7, 30],
   [14, 25],
   [21, 19.5],
   [28, 14],
   [35, 8.5],
-];
+  [38.5, 5.75],
+]);
 
-export const ARROYO_HERMANAS_POINTS: ReadonlyArray<[number, number]> = [
+export const ARROYO_HERMANAS_POINTS: ReadonlyArray<[number, number]> = scaleBasePoints([
   [40, 52],
   [44, 49.5],
   [47.5, 46],
@@ -1659,7 +1786,8 @@ export const ARROYO_HERMANAS_POINTS: ReadonlyArray<[number, number]> = [
   [57.2, 38.6],
   [61, 36.8],
   [65, 35.2],
-];
+  [69.0, 33.6],
+]);
 
 function distanceToPolyline(
   gx: number,
@@ -1684,15 +1812,15 @@ function distanceToPolyline(
 }
 
 function getArroyoRamalloDist(gx: number, gz: number): number {
-  return distanceToPolyline(gx, gz, ARROYO_RAMALLO_POINTS);
+  return distanceToPolyline(gx, gz, ARROYO_RAMALLO_POINTS) / GRID_SCALE;
 }
 
 function getArroyoLasHermanasDist(gx: number, gz: number): number {
-  return distanceToPolyline(gx, gz, ARROYO_HERMANAS_POINTS);
+  return distanceToPolyline(gx, gz, ARROYO_HERMANAS_POINTS) / GRID_SCALE;
 }
 
 function createInitialLocalities(): LocalityState[] {
-  return [
+  const base: LocalityState[] = [
     {
       id: 'ramallo',
       name: 'Ramallo Cabecera',
@@ -1790,7 +1918,7 @@ function createInitialLocalities(): LocalityState[] {
       name: 'Villa del Norte (Savio)',
       category: 'localidad',
       gx: 29,
-      gz: 22,
+      gz: 23.5,
       population: 3400,
       employment: 5800,
       satisfaction: 70,
@@ -1820,8 +1948,8 @@ function createInitialLocalities(): LocalityState[] {
           description: 'Expande capacidad eléctrica y gasífera para radicar PyMEs y Data Center.',
           completed: false,
           effectsSummary: '+55 M CR/mes Industrial, +140 Empleos, -2 Riesgo',
-          gx: 23,
-          gz: 19,
+          gx: 27,
+          gz: 15.5,
         },
       ],
     },
@@ -1911,8 +2039,8 @@ function createInitialLocalities(): LocalityState[] {
       id: 'paso_tonelero',
       name: 'Paso El Tonelero',
       category: 'paraje',
-      gx: 43,
-      gz: 22,
+      gx: 40.5,
+      gz: 17.5,
       population: 95,
       employment: 18,
       satisfaction: 74,
@@ -1930,8 +2058,8 @@ function createInitialLocalities(): LocalityState[] {
           description: 'Senderos interpretativos, mirador y protección permanente del humedal.',
           completed: false,
           effectsSummary: '+5 Satisf., -4 Riesgo, +16 Red Ambiental',
-          gx: 44,
-          gz: 24,
+          gx: 40,
+          gz: 19,
         },
       ],
     },
@@ -1939,14 +2067,14 @@ function createInitialLocalities(): LocalityState[] {
       id: 'paraje_zino',
       name: 'Paraje Zino',
       category: 'paraje',
-      gx: 31,
-      gz: 50,
+      gx: 30,
+      gz: 49,
       population: 180,
       employment: 24,
       satisfaction: 72,
       services: 60,
       roadCondition: 65,
-      summary: 'Cruce estratégico sobre RP 51, club rural centenario y escuela de campo.',
+      summary: 'Cruce estratégico a la vera derecha de RP 51 (desde Ramallo), club rural centenario y escuela de campo.',
       works: [
         {
           id: 'w_darsena_zino',
@@ -1957,8 +2085,8 @@ function createInitialLocalities(): LocalityState[] {
           description: 'Acceso seguro para transporte escolar y conectividad rural.',
           completed: false,
           effectsSummary: '+6 Red Vial, +4 Satisf., +12 M CR/mes',
-          gx: 32,
-          gz: 52,
+          gx: 30,
+          gz: 48,
         },
       ],
     },
@@ -1967,14 +2095,14 @@ function createInitialLocalities(): LocalityState[] {
       name: 'Paraje Las Bahamas',
       category: 'paraje',
       gx: 57,
-      gz: 57,
+      gz: 60,
       population: 140,
       employment: 20,
       satisfaction: 73,
       services: 62,
       roadCondition: 70,
       summary:
-        'Paraje rural del sudeste lindero a la Autopista RN 9 km 190, próximo a El Paraíso y el límite con San Pedro.',
+        'Paraje rural del sudeste a la vera izquierda de la Autopista RN 9 km 190, próximo a El Paraíso y el límite con San Pedro.',
       works: [
         {
           id: 'w_base_vial',
@@ -1985,35 +2113,35 @@ function createInitialLocalities(): LocalityState[] {
           description: 'Maquinaria pesada para bacheo rápido y seguridad agropecuaria.',
           completed: false,
           effectsSummary: '+8 Red Vial Rural, -3 Riesgo, +8 Productores',
-          gx: 55,
-          gz: 56,
+          gx: 56,
+          gz: 59,
         },
       ],
     },
     {
-      id: 'costa_brava',
-      name: 'Paraje Costa Brava',
+      id: 'el_jupiter',
+      name: 'Paraje El Júpiter',
       category: 'paraje',
-      gx: 51,
-      gz: 44,
+      gx: 44,
+      gz: 58,
       population: 160,
       employment: 22,
       satisfaction: 71,
       services: 58,
       roadCondition: 60,
-      summary: 'Cuenca media del Arroyo Las Hermanas con tambos y escuelas rurales.',
+      summary: 'Paraje rural del Cuartel X entre El Paraíso, Las Bahamas y el camino a Pérez Millán; sede de la EP N° 17.',
       works: [
         {
-          id: 'w_alcantarillas_cb',
-          localityId: 'costa_brava',
-          name: 'Alcantarillas y Defensas Las Hermanas',
+          id: 'w_acceso_el_jupiter',
+          localityId: 'el_jupiter',
+          name: 'Alcantarillas y Acceso Rural El Júpiter',
           cost: 550,
           maintenance: 18,
-          description: 'Evita anegamientos rurales cuando llueve en ciclo El Niño.',
+          description: 'Mejora drenajes y transitabilidad rural de la EP N° 17 y los campos agrícolas del Cuartel X en ciclo El Niño.',
           completed: false,
           effectsSummary: '+9 Red Vial Rural, -3 Riesgo climático, +5 Satisf.',
-          gx: 49,
-          gz: 45,
+          gx: 44,
+          gz: 58,
         },
       ],
     },
@@ -2021,7 +2149,7 @@ function createInitialLocalities(): LocalityState[] {
       id: 'paraje_mutti',
       name: 'Paraje Mutti',
       category: 'paraje',
-      gx: 15,
+      gx: 13.5,
       gz: 36,
       population: 130,
       employment: 20,
@@ -2039,12 +2167,22 @@ function createInitialLocalities(): LocalityState[] {
           description: 'Consolidación de caminos de tierra para sacar la cosecha todo el año.',
           completed: false,
           effectsSummary: '+12 Red Vial Rural, +10 Productores, +4 Satisf.',
-          gx: 17,
+          gx: 15.5,
           gz: 35,
         },
       ],
     },
   ];
+  return base.map((loc) => ({
+    ...loc,
+    gx: baseToGridInt(loc.gx),
+    gz: baseToGridInt(loc.gz),
+    works: loc.works.map((w) => ({
+      ...w,
+      gx: baseToGridInt(w.gx),
+      gz: baseToGridInt(w.gz),
+    })),
+  }));
 }
 
 function createInitialNeighbors(): NeighborCorridor[] {
@@ -2104,11 +2242,15 @@ function createInitialNeighbors(): NeighborCorridor[] {
         'Canal troncal de exportación km 322–332; su calado depende de la altura del Paraná.',
       relation: 75,
     },
-  ];
+  ].map((n) => ({
+    ...n,
+    gx: baseToGridInt(n.gx),
+    gz: baseToGridInt(n.gz),
+  }));
 }
 
 function createInitialSynergies(): SynergyProject[] {
-  return [
+  const base: SynergyProject[] = [
     {
       id: 'syn_escoria',
       number: 1,
@@ -2165,7 +2307,7 @@ function createInitialSynergies(): SynergyProject[] {
       gz: 62,
       fromCoords: [
         [38, 34],
-        [59, 34],
+        [51.5, 26.5],
         [41, 64],
       ],
       unlocked: false,
@@ -2185,7 +2327,7 @@ function createInitialSynergies(): SynergyProject[] {
       gx: 25,
       gz: 23,
       fromCoords: [
-        [59, 34],
+        [51.5, 26.5],
         [41, 64],
         [25, 21],
       ],
@@ -2207,7 +2349,7 @@ function createInitialSynergies(): SynergyProject[] {
       gz: 64,
       fromCoords: [
         [41, 64],
-        [59, 34],
+        [51.5, 26.5],
       ],
       unlocked: false,
     },
@@ -2228,7 +2370,7 @@ function createInitialSynergies(): SynergyProject[] {
       fromCoords: [
         [41, 64],
         [33, 14],
-        [59, 34],
+        [51.5, 26.5],
       ],
       unlocked: false,
     },
@@ -2269,12 +2411,21 @@ function createInitialSynergies(): SynergyProject[] {
       gz: 33,
       fromCoords: [
         [25, 21],
-        [59, 34],
+        [51.5, 26.5],
         [53, 32],
       ],
       unlocked: false,
     },
   ];
+  return base.map((s) => ({
+    ...s,
+    gx: baseToGridInt(s.gx),
+    gz: baseToGridInt(s.gz),
+    fromCoords: s.fromCoords.map(([fx, fz]) => [
+      baseToGrid(fx),
+      baseToGrid(fz),
+    ]) as Array<[number, number]>,
+  }));
 }
 
 function createInitialHcdBlocks(): HcdBlock[] {
@@ -2566,7 +2717,7 @@ export const EXPEDIENTES_POOL: readonly ExpedienteEvent[] = [
     category: 'vial',
     targetLocalityId: 'paraje_zino',
     description:
-      'Productores de Mutti, Zino y Costa Brava reclaman mejoras urgentes tras las lluvias.',
+      'Productores de Mutti, Zino y El Júpiter reclaman mejoras urgentes tras las lluvias.',
     options: [
       {
         id: 'opt_cuadrillas',
@@ -2952,7 +3103,9 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
 
   for (let gz = 0; gz < GRID_SIZE; gz++) {
     for (let gx = 0; gx < GRID_SIZE; gx++) {
-      const riverCoord = gx - gz; // NE diagonal
+      const bx = gx / GRID_SCALE;
+      const bz = gz / GRID_SCALE;
+      const riverCoord = bx - bz; // NE diagonal
       const arroyoRamallo = getArroyoRamalloDist(gx, gz);
       const arroyoHermanas = getArroyoLasHermanasDist(gx, gz);
       const inside = isInsidePartidoPolygon(gx, gz);
@@ -2960,9 +3113,9 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
       let terrain: TerrainType = 'outside';
       let elevation = 0.0;
 
-      // Paraná River + Islas de las Lechiguanas on NE edge (scaled cleanly to 84x84)
+      // Paraná River + Islas de las Lechiguanas on NE edge (scaled cleanly from 84x84 base)
       const riverMeander =
-        Math.sin(gz * 0.13) * 2.1 + Math.cos(gx * 0.1) * 1.1;
+        Math.sin(bz * 0.13) * 2.1 + Math.cos(bx * 0.1) * 1.1;
       const effRiver = riverCoord + riverMeander;
 
       if (effRiver > 40.8) {
@@ -2971,30 +3124,30 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
       } else if (effRiver > 25.8) {
         terrain = 'parana';
         elevation = -0.35;
-      } else if (effRiver > 23.6 && gz >= 7 && gz <= 63) {
+      } else if (arroyoRamallo < 1.05 && bx >= 7 && bx <= 40) {
+        terrain = 'arroyo';
+        elevation = -0.16;
+      } else if (arroyoHermanas < 0.72 && bx >= 39 && bx <= 70) {
+        terrain = 'arroyo';
+        elevation = -0.14;
+      } else if (effRiver > 23.6 && bz >= 7 && bz <= 63) {
         terrain = 'beach';
         elevation = 0.08;
-      } else if (effRiver > 21.0 && gz >= 7 && gz <= 63 && inside) {
+      } else if (effRiver > 21.0 && bz >= 7 && bz <= 63 && inside) {
         terrain = 'barranca';
         elevation = 0.65 + rng() * 0.15;
       } else if (inside) {
         // Interior Ramallo terrain (narrow, winding pampa creeks)
-        if (arroyoRamallo < 1.05 && gx >= 7 && gx <= 36) {
-          terrain = 'arroyo';
-          elevation = -0.16;
-        } else if (arroyoHermanas < 0.72 && gx >= 39 && gx <= 66) {
-          terrain = 'arroyo';
-          elevation = -0.14;
-        } else if (
-          // Paso El Tonelero Wetland & Native Forest
-          Math.hypot(gx - 43.5, gz - 22.5) < 4.6
+        if (
+          // Paso El Tonelero Wetland & Native Forest (compacto sobre la costa del Paraná)
+          Math.hypot(bx - 40.5, bz - 17.5) < 2.4
         ) {
           terrain = 'wetland';
           elevation = 0.38;
         } else {
           // Agricultural patchwork pampa
-          const patchX = Math.floor(gx / 6);
-          const patchZ = Math.floor(gz / 6);
+          const patchX = Math.floor(bx / 6);
+          const patchZ = Math.floor(bz / 6);
           const patchHash = (patchX * 31 + patchZ * 17) % 5;
           terrain =
             patchHash === 0 || patchHash === 3
@@ -3003,13 +3156,13 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
                 ? 'crop_b'
                 : 'pampa';
           elevation =
-            0.45 + Math.sin(gx * 0.08) * 0.06 + Math.cos(gz * 0.075) * 0.06;
+            0.45 + Math.sin(bx * 0.08) * 0.06 + Math.cos(bz * 0.075) * 0.06;
         }
       } else {
         // Continuous elevated pampa countryside for neighboring partidos (always above flood level)
         terrain = 'outside';
         elevation =
-          0.42 + Math.sin(gx * 0.07) * 0.03 + Math.cos(gz * 0.07) * 0.03;
+          0.42 + Math.sin(bx * 0.07) * 0.03 + Math.cos(bz * 0.07) * 0.03;
       }
 
       // Assign nearest locality and legal COUT zone (independent of physical terrain, fixed from Jan 2026)
@@ -3030,7 +3183,7 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
         const urbanCenters: [number, number, number][] = [
           [56, 36, 4.4], // Ramallo Cabecera (margen del Arroyo Las Hermanas y el Paraná)
           [42, 35, 4.2], // Villa Ramallo (on FC Mitre, 7 tiles NE of RN 9)
-          [29, 22, 3.6], // Villa del Norte / Savio (on FC Mitre, 7 tiles NE of RN 9)
+          [29, 23.5, 3.6], // Villa del Norte / Savio (desplazado 3 cuadros al sur)
           [38, 64, 4.0], // Pérez Millán
           [58, 50, 3.2], // El Paraíso (on FC Mitre, 7 tiles NE of RN 9)
         ];
@@ -3038,7 +3191,7 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
         let inUrbanCore = false;
         let inComplementaryRing = false;
         for (const [ux, uz, r] of urbanCenters) {
-          const d = Math.hypot(gx - ux, gz - uz);
+          const d = Math.hypot(bx - ux, bz - uz);
           if (d <= r) {
             inUrbanCore = true;
             if (
@@ -3063,9 +3216,9 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
           // 2. Área Complementaria (C): 2-cell ring around localities, RP 51 & Camino 087-08 corridor, and Paraje Zino
           const rp51Poly = TRUNK_ROAD_POLYLINES.find((r) => r.id === 'rp51_main');
           const sec087Poly = TRUNK_ROAD_POLYLINES.find((r) => r.id === 'sec_087_08');
-          const rp51Dist = rp51Poly ? distanceToPolyline(gx, gz, rp51Poly.points) : 999;
-          const sec087Dist = sec087Poly ? distanceToPolyline(gx, gz, sec087Poly.points) : 999;
-          const nearZino = Math.hypot(gx - 31, gz - 50) <= 3.6;
+          const rp51Dist = rp51Poly ? distanceToPolyline(gx, gz, rp51Poly.points) / GRID_SCALE : 999;
+          const sec087Dist = sec087Poly ? distanceToPolyline(gx, gz, sec087Poly.points) / GRID_SCALE : 999;
+          const nearZino = Math.hypot(bx - 30, bz - 49) <= 3.6;
           if (
             inComplementaryRing ||
             rp51Dist <= 2.1 ||
@@ -3082,18 +3235,18 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
 
           // 4. Zona Industrial Exclusiva (IE): Acería, Parque Industrial 500 kV, Maderera, Cooperativa y Frigorífico
           const inAceriaIE =
-            (gx >= 32 && gx <= 37 && gz >= 13 && gz <= 19) ||
-            Math.hypot(gx - 34.2, gz - 15.2) <= 3.3;
+            (bx >= 32 && bx <= 37 && bz >= 13 && bz <= 19) ||
+            Math.hypot(bx - 34.2, bz - 15.2) <= 3.3;
           const inParqueIndIE =
-            (gx >= 22 && gx <= 26 && gz >= 19 && gz <= 23) ||
-            Math.hypot(gx - 24.4, gz - 21.0) <= 2.4;
+            (bx >= 26 && bx <= 30.2 && bz >= 14.2 && bz <= 18.0) ||
+            Math.hypot(bx - 28.5, bz - 15.8) <= 2.3;
           const inMadereraIE =
-            gx >= 52 && gx <= 55 && gz >= 31 && gz <= 33;
+            bx >= 52 && bx <= 55 && bz >= 31 && bz <= 33;
           const inCoopIE =
-            gx >= 36 && gx <= 39 && gz >= 32 && gz <= 35;
+            bx >= 36 && bx <= 39 && bz >= 32 && bz <= 35;
           const inFrigoIE =
-            (gx >= 40 && gx <= 45 && gz >= 61 && gz <= 66) ||
-            Math.hypot(gx - 42.5, gz - 63.5) <= 3.2;
+            (bx >= 40 && bx <= 45 && bz >= 61 && bz <= 66) ||
+            Math.hypot(bx - 42.5, bz - 63.5) <= 3.2;
 
           if (
             inAceriaIE ||
@@ -3110,19 +3263,19 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
             terrain === 'beach' ||
             terrain === 'barranca' ||
             effRiver > 20.8;
-          const inPortZoneNorth = isCoast && gz >= 10 && gz <= 18 && gx >= 33;
+          const inPortZoneNorth = isCoast && bz >= 10 && bz <= 18 && bx >= 33;
           const inPortZoneTerminal =
-            isCoast && gz >= 31 && gz <= 36 && gx >= 56;
+            isCoast && bz >= 24 && bz <= 30 && bx >= 49;
           const inPortZoneSouth =
-            isCoast && gz >= 42 && gz <= 47 && gx >= 62;
+            isCoast && bz >= 42 && bz <= 47 && bx >= 62;
           if (inPortZoneNorth || inPortZoneTerminal || inPortZoneSouth) {
             coutZone = 'ZP';
           }
 
-          // 6. Protección Ambiental (PA): Paso El Tonelero, protected barrancas & Arroyo Las Hermanas
+          // 6. Protección Ambiental (PA): Paso El Tonelero (compacto sobre la costa), protected barrancas & Arroyo Las Hermanas
           const inToneleroPA =
-            terrain === 'wetland' || Math.hypot(gx - 43.5, gz - 22.5) <= 4.9;
-          const inHermanasPA = arroyoHermanas <= 1.65 && gx >= 39 && gx <= 66;
+            terrain === 'wetland' || Math.hypot(bx - 40.5, bz - 17.5) <= 2.7;
+          const inHermanasPA = arroyoHermanas <= 1.65 && bx >= 39 && bx <= 66;
           const inProtectedBarrancaPA =
             terrain === 'barranca' &&
             !inPortZoneNorth &&
@@ -3204,10 +3357,10 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     }
   }
 
-  // Place the 9+ iconic pre-existing landmarks
+  // Place the 9+ iconic pre-existing landmarks (coordinates in base 84x84 space, auto-scaled to GRID_SIZE)
   const placeLandmark = (
-    gx: number,
-    gz: number,
+    rawGx: number,
+    rawGz: number,
     id: string,
     kind: LandmarkKind,
     name: string,
@@ -3215,19 +3368,29 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     footprint: [number, number][] = [[0, 0]],
     rotation = 0,
   ) => {
+    const gx = baseToGridInt(rawGx);
+    const gz = baseToGridInt(rawGz);
     for (let i = 0; i < footprint.length; i++) {
       const [dx, dz] = footprint[i];
-      const t = getTile(tiles, gx + dx, gz + dz);
-      if (!t) continue;
-      if (t.terrain === 'outside') t.terrain = 'urban_ground';
-      t.landmark = {
-        id,
-        kind,
-        name,
-        subtitle,
-        isRoot: i === 0,
-        rotation,
-      };
+      for (let sy = 0; sy < GRID_SCALE; sy++) {
+        for (let sx = 0; sx < GRID_SCALE; sx++) {
+          const t = getTile(
+            tiles,
+            gx + dx * GRID_SCALE + sx,
+            gz + dz * GRID_SCALE + sy,
+          );
+          if (!t) continue;
+          if (t.terrain === 'outside') t.terrain = 'urban_ground';
+          t.landmark = {
+            id,
+            kind,
+            name,
+            subtitle,
+            isRoot: i === 0 && sx === 0 && sy === 0,
+            rotation,
+          };
+        }
+      }
     }
   };
 
@@ -3248,10 +3411,10 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     -Math.PI / 4,
   );
 
-  // 2. Parque Industrial Ribereño COMIRSA 500 kV (Villa del Norte, al oeste de FC Mitre)
+  // 2. Parque Industrial Ribereño COMIRSA 500 kV (enfrente de Acería Ribereña, cruzando Camino de la Costa)
   placeLandmark(
-    25,
-    21,
+    29,
+    15.5,
     'lm_ind_park',
     'industrial_park',
     'Parque Industrial COMIRSA (500 kV)',
@@ -3263,10 +3426,10 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     ],
   );
 
-  // 3. Terminal Portuaria Cerealera — Bunge (Costa de Ramallo, margen norte del Arroyo Las Hermanas)
+  // 3. Terminal Portuaria Cerealera — Bunge (Costa de Ramallo, desplazada 15 cuadros arriba por la costa)
   placeLandmark(
-    59,
-    34,
+    51.5,
+    26.5,
     'lm_grain_port',
     'grain_port',
     'Terminal Portuaria Cerealera (Bunge)',
@@ -3397,8 +3560,8 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
 
   // 9. Parajes Rurales, Escuelas de Campo y Mirador Paso El Tonelero
   placeLandmark(
-    43,
-    22,
+    40.5,
+    17.5,
     'lm_tonelero',
     'tonelero_mirador',
     'Barranca Histórica Paso El Tonelero',
@@ -3407,8 +3570,8 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     -Math.PI / 4,
   );
   placeLandmark(
-    31,
-    50,
+    30,
+    49,
     'lm_school_zino',
     'rural_school',
     'Escuela y Almacén Paraje Zino',
@@ -3416,7 +3579,7 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     [[0, 0]],
   );
   placeLandmark(
-    15,
+    13.5,
     36,
     'lm_school_mutti',
     'rural_school',
@@ -3425,17 +3588,17 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     [[0, 0]],
   );
   placeLandmark(
-    51,
     44,
-    'lm_school_cb',
+    58,
+    'lm_school_ej',
     'rural_school',
-    'Paraje Costa Brava',
-    'Escuela rural y tambo junto al Arroyo Las Hermanas',
+    'Paraje El Júpiter',
+    'Escuela Primaria N° 17 "Ignacio V. Aguirre" y campos agrícolas del Cuartel X',
     [[0, 0]],
   );
   placeLandmark(
     57,
-    57,
+    60,
     'lm_school_bh',
     'rural_school',
     'Paraje Las Bahamas',
@@ -3470,13 +3633,13 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     [41, 38, 'residential', 'Barrio Progreso'],
     [45, 34, 'commercial', 'Corredor Mitre'],
 
-    // Villa del Norte / Savio (6 — sobre FC Mitre, despejando camino de tierra paralelo)
-    [32, 20, 'residential', 'Barrio Obrero Savio'],
-    [27, 22, 'commercial', 'Centro Comercial Savio'],
-    [32, 21, 'residential', 'Barrio Ferroviario Norte'],
-    [28, 23, 'park_forest', 'Cortina Verde Savio'],
-    [31, 19, 'residential', 'Barrio Ribera Norte'],
-    [27, 23, 'residential', 'Barrio Parque Industrial'],
+    // Villa del Norte / Savio (6 — desplazado 3 cuadros al sur sobre FC Mitre)
+    [32, 21.5, 'residential', 'Barrio Obrero Savio'],
+    [27, 23.5, 'commercial', 'Centro Comercial Savio'],
+    [32, 22.5, 'residential', 'Barrio Ferroviario Norte'],
+    [28, 24.5, 'park_forest', 'Cortina Verde Savio'],
+    [31, 20.5, 'residential', 'Barrio Ribera Norte'],
+    [27, 24.5, 'residential', 'Barrio Parque Industrial'],
 
     // Pérez Millán (7 — alineados al NE del FC Belgrano Cargas y Camino 087-08)
     [37, 61, 'residential', 'Barrio Norte Pérez Millán'],
@@ -3495,12 +3658,20 @@ export function generateRamalloMap(localities: LocalityState[]): TileData[] {
     [60, 48, 'residential', 'Barrio Ribera El Paraíso'],
   ];
   for (const [bx, bz, kind, label] of starterBuildings) {
-    const t = getTile(tiles, bx, bz);
+    const t = getTile(tiles, baseToGridInt(bx), baseToGridInt(bz));
+    if (!t) continue;
+    const nearRoad = TRUNK_ROAD_POLYLINES.some(
+      (r) => distanceToPolyline(t.gx, t.gz, r.points) < 2.1 * GRID_SCALE,
+    );
+    const nearRail = TRUNK_RAIL_POLYLINES.some(
+      (r) => distanceToPolyline(t.gx, t.gz, r.points) < 1.8 * GRID_SCALE,
+    );
     if (
-      t &&
       !t.landmark &&
       t.trunkRoad === 'none' &&
       t.trunkRail === 'none' &&
+      !nearRoad &&
+      !nearRail &&
       t.terrain !== 'parana' &&
       t.terrain !== 'arroyo' &&
       t.terrain !== 'beach' &&
@@ -3539,10 +3710,17 @@ export function computeMonthlyBudget(state: RamalloSimState): BudgetBreakdown {
       ? clamp(1 - state.energyCrowdingOutPct / 220, 0.65, 1.0)
       : 1.0;
 
+  const rawLogFactor = state.logisticsEfficiencyFactor ?? 1.0;
+  const logFactor = clamp(
+    Number.isFinite(rawLogFactor) ? rawLogFactor : 1.0,
+    0.94,
+    1.08,
+  );
+
   const steelworksIncome =
     state.steelworksInjunctionMonths > 0
       ? 260
-      : Math.round(725 * regimeFactor * crowdingDrag);
+      : Math.round(725 * regimeFactor * crowdingDrag * logFactor);
   const riverPortMod = hasM23Port
     ? state.paranaLevel >= 2.2
       ? 1.18
@@ -3552,14 +3730,16 @@ export function computeMonthlyBudget(state: RamalloSimState): BudgetBreakdown {
     : state.riverAlert === 'bajante'
       ? 0.82
       : 1.0;
-  const portIncome = Math.round(210 * regimeFactor * riverPortMod);
-  const meatIncome = Math.round(155 * regimeFactor * crowdingDrag);
-  const woodIncome = Math.round(85 * regimeFactor * crowdingDrag);
+  const portIncome = Math.round(210 * regimeFactor * riverPortMod * logFactor);
+  const meatIncome = Math.round(155 * regimeFactor * crowdingDrag * logFactor);
+  const woodIncome = Math.round(85 * regimeFactor * crowdingDrag * logFactor);
   const parkCoopBonus = state.ordinances.find((o) => o.id === 'ord_promocion_parque')
     ?.approved
     ? 1.12
     : 1.0;
-  const parkCoopIncome = Math.round(145 * regimeFactor * parkCoopBonus * crowdingDrag);
+  const parkCoopIncome = Math.round(
+    145 * regimeFactor * parkCoopBonus * crowdingDrag * logFactor,
+  );
 
   // Unlocked 1st-order Synergies income
   const synergiesIncome = state.synergies.reduce(
@@ -3598,7 +3778,9 @@ export function computeMonthlyBudget(state: RamalloSimState): BudgetBreakdown {
     : 0;
 
   // Adjustable local rates
-  const commerceIncome = Math.round(410 * state.rateCommerce * crowdingDrag);
+  const commerceIncome = Math.round(
+    410 * state.rateCommerce * crowdingDrag * logFactor,
+  );
   // TSU collectability scales with citizen satisfaction
   const tsuCollectability = clamp(0.65 + (state.satisfaction / 100) * 0.45, 0.5, 1.05);
   const tsuIncome = Math.round(380 * state.rateTsu * tsuCollectability);
@@ -4389,6 +4571,30 @@ export function setMunicipalPolicyStance(
   return next;
 }
 
+/** Updates municipal logistics efficiency coupling (clamped to [0.94, 1.08]) and recomputes the monthly budget. */
+export function applyLogisticsEfficiency(
+  state: RamalloSimState,
+  efficiencyFactor: number,
+  deliveriesTotal: number,
+): RamalloSimState {
+  const clampedEfficiency = clamp(
+    Number.isFinite(efficiencyFactor) ? efficiencyFactor : 1.0,
+    0.94,
+    1.08,
+  );
+  const safeDeliveries = Number.isFinite(deliveriesTotal)
+    ? Math.max(0, Math.round(deliveriesTotal))
+    : state.logisticsDeliveriesTotal ?? 0;
+
+  const next: RamalloSimState = {
+    ...state,
+    logisticsEfficiencyFactor: clampedEfficiency,
+    logisticsDeliveriesTotal: safeDeliveries,
+  };
+  next.budget = computeMonthlyBudget(next);
+  return next;
+}
+
 /** Creates the fresh Mes 1 / 2026 simulation state. */
 export function createInitialSimState(): RamalloSimState {
   const localities = createInitialLocalities();
@@ -4473,6 +4679,9 @@ export function createInitialSimState(): RamalloSimState {
     thermalClosed: false,
     victoryArchetype: null,
     collapseReason: null,
+
+    logisticsEfficiencyFactor: 1.0,
+    logisticsDeliveriesTotal: 0,
 
     tiles,
     localities,
@@ -5425,7 +5634,7 @@ export function executeLocalWork(
       riskDelta = -3;
       agentDeltas.productores = 8;
       break;
-    case 'w_alcantarillas_cb':
+    case 'w_acceso_el_jupiter':
       roadDelta = 9;
       satDelta = 5;
       riskDelta = -3;
@@ -5620,6 +5829,26 @@ export function unlockSynergy(
   if (t.terrain === 'outside') t.terrain = 'urban_ground';
   tiles[idx] = t;
 
+  // Stamp full GRID_SCALE × GRID_SCALE footprint so inspecting/clicking any cell selects the synergy
+  for (let sy = 0; sy < GRID_SCALE; sy++) {
+    for (let sx = 0; sx < GRID_SCALE; sx++) {
+      if (sx === 0 && sy === 0) continue;
+      const nx = placedGx + sx;
+      const nz = placedGz + sy;
+      if (!inBounds(nx, nz)) continue;
+      const nIdx = tileIndex(nx, nz);
+      const nt = tiles[nIdx];
+      if (!nt || nt.landmark || nt.trunkRoad !== 'none' || nt.trunkRail !== 'none') {
+        continue;
+      }
+      tiles[nIdx] = {
+        ...nt,
+        synergyId: syn.id,
+        terrain: nt.terrain === 'outside' ? 'urban_ground' : nt.terrain,
+      };
+    }
+  }
+
   const synergies = state.synergies.map((s) =>
     s.id === synergyId
       ? {...s, unlocked: true, gx: placedGx, gz: placedGz}
@@ -5801,8 +6030,8 @@ export function voteOrdinance(
         t.terrain !== 'arroyo' &&
         t.terrain !== 'parana' &&
         t.terrain !== 'beach' &&
-        ((t.gx >= 20 && t.gx <= 24 && t.gz >= 23 && t.gz <= 26) ||
-          (t.gx >= 31 && t.gx <= 35 && t.gz >= 18 && t.gz <= 21));
+        ((t.gx / GRID_SCALE >= 20 && t.gx / GRID_SCALE <= 24 && t.gz / GRID_SCALE >= 23 && t.gz / GRID_SCALE <= 26) ||
+          (t.gx / GRID_SCALE >= 31 && t.gx / GRID_SCALE <= 35 && t.gz / GRID_SCALE >= 18 && t.gz / GRID_SCALE <= 21));
       if (!inExpansionStrip) return t;
       const updated: TileData = {...t, coutZone: 'IE'};
       if (updated.building?.coutException) {
@@ -7251,7 +7480,22 @@ export function buildHoverInfo(
 
   let title = 'Suelo Agrícola Pampeano';
   let subtitle = 'Parcela rural edificable';
-  if (tile.landmark) {
+  const matchingAttachment = state.modularAttachments.find(
+    (att) =>
+      gx >= att.placedGx &&
+      gx < att.placedGx + GRID_SCALE &&
+      gz >= att.placedGz &&
+      gz < att.placedGz + GRID_SCALE,
+  );
+  if (matchingAttachment) {
+    const modDef = getModuleDef(matchingAttachment.moduleId);
+    const statusLabel =
+      matchingAttachment.status === 'active'
+        ? 'Activo'
+        : `En obra (${matchingAttachment.monthsRemaining} m)`;
+    title = `Slot ${modDef.id}: ${modDef.shortName}`;
+    subtitle = `${modDef.name} · ${statusLabel}`;
+  } else if (tile.landmark) {
     title = tile.landmark.name;
     subtitle = tile.landmark.subtitle;
   } else if (tile.synergyId) {
@@ -7268,9 +7512,21 @@ export function buildHoverInfo(
     title = 'Autopista Nacional RN 9';
     subtitle = 'Corredor logístico troncal (protegido)';
   } else if (tile.trunkRoad === 'rp51') {
-    title = 'Ruta Provincial 51';
-    subtitle =
-      'Corredor asfaltado entre Ramallo Cabecera, Paraje Zino y Arrecifes (separado de Villa Ramallo)';
+    const costaPoly = TRUNK_ROAD_POLYLINES.find(
+      (r) => r.id === 'camino_de_la_costa',
+    );
+    const isCaminoCosta =
+      costaPoly &&
+      distanceToPolyline(tile.gx, tile.gz, costaPoly.points) <= 1.4 * GRID_SCALE;
+    if (isCaminoCosta) {
+      title = 'Camino de la Costa';
+      subtitle =
+        'Ruta asfaltada desde el Arroyo Ramallo entre COMIRSA y Acería hasta Ramallo Cabecera';
+    } else {
+      title = 'Ruta Provincial 51';
+      subtitle =
+        'Corredor asfaltado entre Ramallo Cabecera, Paraje Zino y Arrecifes (separado de Villa Ramallo)';
+    }
   } else if (tile.trunkRoad === 'sec_087_08') {
     title = 'Camino Secundario 087-08';
     subtitle =
@@ -7282,19 +7538,30 @@ export function buildHoverInfo(
     const vrPoly = TRUNK_ROAD_POLYLINES.find(
       (r) => r.id === 'acceso_villa_ramallo_rn9',
     );
+    const bungePoly = TRUNK_ROAD_POLYLINES.find(
+      (r) => r.id === 'acceso_puerto_bunge',
+    );
     const dSavio = savioPoly
       ? distanceToPolyline(tile.gx, tile.gz, savioPoly.points)
       : 999;
     const dVr = vrPoly
       ? distanceToPolyline(tile.gx, tile.gz, vrPoly.points)
       : 999;
-    if (dSavio <= 1.5) {
+    const dBunge = bungePoly
+      ? distanceToPolyline(tile.gx, tile.gz, bungePoly.points)
+      : 999;
+    if (dSavio <= 1.5 * GRID_SCALE) {
       title = 'Acceso Asfaltado Villa del Norte (Savio)';
-      subtitle = 'Camino secundario pavimentado que conecta Savio con RN 9';
-    } else if (dVr <= 1.5) {
+      subtitle =
+        'Camino secundario pavimentado que conecta RN 9, Savio y el Camino de la Costa';
+    } else if (dBunge <= 1.5 * GRID_SCALE) {
+      title = 'Acceso Portuario Bunge';
+      subtitle =
+        'Camino asfaltado de cargas que conecta el Camino de la Costa con la Terminal Portuaria Cerealera (Bunge)';
+    } else if (dVr <= 1.5 * GRID_SCALE) {
       title = 'Acceso Asfaltado Villa Ramallo';
       subtitle =
-        'Camino secundario pavimentado que conecta Villa Ramallo con RN 9';
+        'Camino secundario pavimentado que conecta RN 9, Villa Ramallo y el Camino de la Costa';
     } else {
       title = 'Acceso Asfaltado El Paraíso';
       subtitle =
@@ -7304,17 +7571,47 @@ export function buildHoverInfo(
     const mitreDirtPoly = TRUNK_ROAD_POLYLINES.find(
       (r) => r.id === 'camino_mitre_tierra',
     );
+    const paraisoPmDirtPoly = TRUNK_ROAD_POLYLINES.find(
+      (r) => r.id === 'camino_paraiso_perez_millan_tierra',
+    );
+    const zinoMuttiPoly = TRUNK_ROAD_POLYLINES.find(
+      (r) => r.id === 'camino_zino_mutti_tierra',
+    );
+    const muttiRn9Poly = TRUNK_ROAD_POLYLINES.find(
+      (r) => r.id === 'camino_mutti_rn9_tierra',
+    );
     const isMitreDirt =
       mitreDirtPoly &&
-      distanceToPolyline(tile.gx, tile.gz, mitreDirtPoly.points) <= 1.25;
+      distanceToPolyline(tile.gx, tile.gz, mitreDirtPoly.points) <= 1.25 * GRID_SCALE;
+    const isParaisoPmDirt =
+      paraisoPmDirtPoly &&
+      distanceToPolyline(tile.gx, tile.gz, paraisoPmDirtPoly.points) <= 1.25 * GRID_SCALE;
+    const isZinoMutti =
+      zinoMuttiPoly &&
+      distanceToPolyline(tile.gx, tile.gz, zinoMuttiPoly.points) <= 1.25 * GRID_SCALE;
+    const isMuttiRn9 =
+      muttiRn9Poly &&
+      distanceToPolyline(tile.gx, tile.gz, muttiRn9Poly.points) <= 1.25 * GRID_SCALE;
     if (isMitreDirt) {
       title = 'Camino Rural Paralelo al FC Mitre';
       subtitle =
         'Camino de tierra pegado a las vías (lado derecho: Savio, Villa Ramallo y El Paraíso)';
+    } else if (isParaisoPmDirt) {
+      title = 'Camino Rural RN 9 – Pérez Millán';
+      subtitle =
+        'Camino de tierra, continuación del acceso secundario de El Paraíso desde Autopista RN 9 hasta Pérez Millán';
+    } else if (isZinoMutti) {
+      title = 'Camino Rural Paraje Zino – Paraje Mutti';
+      subtitle =
+        'Camino de tierra que parte desde RP 51 en Paraje Zino hacia Paraje Mutti';
+    } else if (isMuttiRn9) {
+      title = 'Camino Rural Paraje Mutti – RN 9';
+      subtitle =
+        'Camino de tierra que une Paraje Mutti con Autopista RN 9 a la altura del acceso a Savio';
     } else {
       title = 'Tramo RP 51 (Camino de Tierra)';
       subtitle =
-        'Traza rural no asfaltada con ángulos entre Paraje Zino y Pérez Millán';
+        'Traza rural no asfaltada entre Paraje Zino y Pérez Millán, pasando a la vera de Paraje El Júpiter';
     }
   } else if (tile.trunkRoad === 'bridge') {
     title = 'Puente Vial Troncal';

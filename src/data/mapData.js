@@ -368,35 +368,35 @@ export const PARAJES = [
     ]
   },
   {
-    id: 'costa_brava',
-    name: 'Paraje Costa Brava',
+    id: 'el_jupiter',
+    name: 'Paraje El Júpiter',
     kind: 'paraje',
-    subtitle: 'Cuenca del Arroyo Las Hermanas y Histórico Puente de Fierro',
-    coords: { x: 32, y: 18 },
+    subtitle: 'Cuartel X, EP Nº 17 "Ignacio V. Aguirre" y Campos Agrícolas',
+    coords: { x: 37, y: 37 },
     footprint: [
-      { x: 31, y: 17 }, { x: 32, y: 17 }, { x: 33, y: 17 },
-      { x: 31, y: 18 }, { x: 32, y: 18 }, { x: 33, y: 18 },
-      { x: 31, y: 19 }, { x: 32, y: 19 }, { x: 33, y: 19 }
+      { x: 36, y: 36 }, { x: 37, y: 36 }, { x: 38, y: 36 },
+      { x: 36, y: 37 }, { x: 37, y: 37 }, { x: 38, y: 37 },
+      { x: 36, y: 38 }, { x: 37, y: 38 }, { x: 38, y: 38 }
     ],
     population: 160,
     employment: 90,
     satisfaction: 72,
     roadCondition: 65,
     color: '#0284c7',
-    corridors: ['Curso del Arroyo Las Hermanas', 'Caminos rurales del noreste hacia el Paraná'],
+    corridors: ['Camino rural hacia Pérez Millán', 'Conexión a RN 9, RP 51, El Paraíso y Las Bahamas'],
     fixedTraits: [
-      'Surcado por el arroyo Las Hermanas (que nace y desemboca dentro del partido) y el histórico Puente de Fierro',
-      'Cuenta con escuela rural y padrón electoral propio en los comicios municipales',
-      'Suelos de altísima aptitud agrícola combinados con ganadería en las márgenes del arroyo'
+      'Ubicado en el Cuartel X del partido, en una zona netamente rural y agrícola entre El Paraíso, Las Bahamas y el camino hacia Pérez Millán',
+      'Sede de la Escuela de Educación Primaria Nº 17 "Ignacio V. Aguirre", referencia educativa y comunitaria del paraje',
+      'Campos dedicados a cultivos de soja y maíz y actividad ganadera bajo buenas prácticas agrícolas'
     ],
-    keyActors: ['Comunidad Educativa Rural Costa Brava', 'Productores de la Cuenca Las Hermanas'],
+    keyActors: ['Comunidad Educativa EP Nº 17 "Ignacio V. Aguirre"', 'Productores Agropecuarios del Cuartel X'],
     localWorks: [
       {
-        id: 'work_puente_las_hermanas',
-        name: 'Refuerzo de Alcantarillas y Defensas en el Arroyo Las Hermanas',
+        id: 'work_acceso_el_jupiter',
+        name: 'Consolidación de Caminos y Alcantarillas en Paraje El Júpiter',
         cost: 550,
         monthlyMaintenance: 18,
-        description: 'Evita el aislamiento de escuelas rurales y campos de Costa Brava durante crecidas del arroyo.',
+        description: 'Evita el aislamiento de la EP Nº 17 y los campos de El Júpiter durante lluvias intensas y temporales de El Niño.',
         effects: { roadCondition: 15, satisfaction: 7, ruralTaxComplianceBonus: 7 }
       }
     ]
@@ -709,7 +709,7 @@ export function buildInitialGrid() {
         }
       }
 
-      // 4. Arroyo Las Hermanas (discurre por dentro del partido pasando por Costa Brava hacia el Paraná)
+      // 4. Arroyo Las Hermanas (discurre por dentro del partido hacia el Paraná)
       if (
         (x === 32 && y >= 13 && y <= 20) ||
         (x === 30 && y >= 20 && y <= 26) ||

@@ -1,7 +1,14 @@
 import {useFrame} from '@react-three/fiber';
 import React, {useEffect, useMemo, useRef} from 'react';
 import * as THREE from 'three';
-import {TILE_WORLD_SIZE, THEME, gridToWorld, worldToGrid} from '../constants';
+import {
+  GRID_SCALE,
+  TILE_WORLD_SIZE,
+  THEME,
+  baseToGrid,
+  gridToWorld,
+  worldToGrid,
+} from '../constants';
 import {
   COUT_ZONE_DEFS,
   HERMANAS_EXCLUSION_BOUNDS,
@@ -495,6 +502,19 @@ const ContinuousCorridors = React.memo(function ContinuousCorridors({
             kind: road.kind,
           });
         }
+        // Close visual corner seam at the Camino de la Costa / RP 51 junction
+        if (
+          road.id === 'camino_de_la_costa' &&
+          i === road.points.length - 2
+        ) {
+          juncs.push({
+            key: `j_${road.id}_end`,
+            x: bx,
+            z: bz,
+            radius: width * 0.52,
+            kind: road.kind,
+          });
+        }
       }
     }
 
@@ -790,6 +810,7 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
       rotY: number;
     }> = [];
     const rng = createSeededRandom(994411);
+    const areaFactor = 1 / (GRID_SCALE * GRID_SCALE);
 
     for (const t of tiles) {
       if (
@@ -802,18 +823,18 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
       }
       const [wx, wz] = gridToWorld(t.gx, t.gz);
       if (t.terrain === 'wetland') {
-        for (let k = 0; k < 2; k++) {
+        if (rng() < 2 * areaFactor) {
           trees.push({
             x: wx + (rng() - 0.5) * 0.9,
             y: Math.max(0.36, t.elevation),
             z: wz + (rng() - 0.5) * 0.9,
             scale: 0.78 + rng() * 0.52,
-            baseColor: k === 0 ? '#245832' : '#2f6a3b',
-            topColor: k === 0 ? '#448c49' : '#529b50',
+            baseColor: rng() < 0.5 ? '#245832' : '#2f6a3b',
+            topColor: rng() < 0.5 ? '#448c49' : '#529b50',
             rotY: rng() * Math.PI * 2,
           });
         }
-      } else if (t.terrain === 'barranca' && rng() < 0.7) {
+      } else if (t.terrain === 'barranca' && rng() < 0.7 * areaFactor) {
         trees.push({
           x: wx + (rng() - 0.5) * 0.72,
           y: t.elevation,
@@ -823,7 +844,7 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
           topColor: '#569748',
           rotY: rng() * Math.PI * 2,
         });
-      } else if (t.terrain === 'island' && rng() < 0.46) {
+      } else if (t.terrain === 'island' && rng() < 0.46 * areaFactor) {
         trees.push({
           x: wx + (rng() - 0.5) * 0.85,
           y: t.elevation,
@@ -833,7 +854,7 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
           topColor: '#5c9442',
           rotY: rng() * Math.PI * 2,
         });
-      } else if (t.terrain === 'urban_ground' && rng() < 0.24) {
+      } else if (t.terrain === 'urban_ground' && rng() < 0.24 * areaFactor) {
         trees.push({
           x: wx + (rng() - 0.5) * 0.75,
           y: t.elevation,
@@ -847,7 +868,7 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
         (t.terrain === 'pampa' ||
           t.terrain === 'crop_a' ||
           t.terrain === 'crop_b') &&
-        rng() < 0.095
+        rng() < 0.095 * areaFactor
       ) {
         trees.push({
           x: wx + (rng() - 0.5) * 0.65,
@@ -858,7 +879,7 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
           topColor: rng() < 0.5 ? '#5e9b43' : '#4f8c39',
           rotY: rng() * Math.PI * 2,
         });
-      } else if (t.terrain === 'outside' && rng() < 0.04) {
+      } else if (t.terrain === 'outside' && rng() < 0.04 * areaFactor) {
         trees.push({
           x: wx + (rng() - 0.5) * 0.65,
           y: t.elevation,
@@ -908,7 +929,9 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
         switch (t.terrain) {
           case 'outside': {
             const patch =
-              (Math.floor(t.gx / 5) * 19 + Math.floor(t.gz / 5) * 13) % 3;
+              (Math.floor(t.gx / (5 * GRID_SCALE)) * 19 +
+                Math.floor(t.gz / (5 * GRID_SCALE)) * 13) %
+              3;
             hex =
               patch === 0 ? '#798d62' : patch === 1 ? '#849669' : '#73875d';
             break;
@@ -1085,9 +1108,9 @@ export const TerrainDiorama = React.memo(function TerrainDiorama({
           (HERMANAS_EXCLUSION_BOUNDS.maxGz - HERMANAS_EXCLUSION_BOUNDS.minGz + 1) *
           TILE_WORLD_SIZE;
 
-        // 2. Protected PA Paso El Tonelero zone centered at (43, 22) (radius 4.9 tiles)
-        const [tonX, tonZ] = gridToWorld(43, 22);
-        const tonRadius = 4.9 * TILE_WORLD_SIZE;
+        // 2. Protected PA Paso El Tonelero zone centered at (40.5, 17.5) (compacto sobre la costa, radius 2.7 base tiles)
+        const [tonX, tonZ] = gridToWorld(baseToGrid(40.5), baseToGrid(17.5));
+        const tonRadius = 2.7 * GRID_SCALE * TILE_WORLD_SIZE;
 
         // 3. Dry C/U thermal candidate parcel at (58, 46) for closed-loop M7.2-TER
         const [terGx, terGz] = THERMAL_RECOMMENDED_COORDS;
@@ -3477,7 +3500,7 @@ export const LocalWorkModel = React.memo(function LocalWorkModel({
               color={
                 workId === 'w_circuito_paraiso'
                   ? '#d97706'
-                  : workId === 'w_alcantarillas_cb'
+                  : workId === 'w_acceso_el_jupiter'
                     ? '#0284c7'
                     : '#f59e0b'
               }

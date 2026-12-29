@@ -67,7 +67,7 @@ export const HCD_ORDINANCES = [
   },
   {
     id: 'ord_consorcio_vial',
-    name: 'Consorcio Caminero Rural (Mutti, Zino, Costa Brava, Las Bahamas)',
+    name: 'Consorcio Caminero Rural (Mutti, Zino, El Júpiter, Las Bahamas)',
     cost: 350,
     focusBlocId: 'vecinalismo',
     repeatableYearly: false,
@@ -209,9 +209,9 @@ export const EMERGENCY_DOSSIERS = [
     isEmergency: true,
     category: 'Emergencia Rural · El Niño',
     title: 'Anegamiento en Cuarteles Rurales: Retención de Red Vial y Caminos Cortados',
-    actors: 'Sociedad Rural · FAA · Escuelas Rurales de Mutti, Zino y Costa Brava',
+    actors: 'Sociedad Rural · FAA · Escuelas Rurales de Mutti, Zino y El Júpiter',
     summary:
-      'Las precipitaciones reiteradas dejaron caminos rurales intransitables entre Paraje Mutti, Paraje Zino y Costa Brava, frenando el transporte escolar y la salida de cereal.',
+      'Las precipitaciones reiteradas dejaron caminos rurales intransitables entre Paraje Mutti, Paraje Zino y El Júpiter, frenando el transporte escolar y la salida de cereal.',
     options: [
       {
         id: 'opt_anegamiento_bombeo_tosca',
@@ -224,7 +224,7 @@ export const EMERGENCY_DOSSIERS = [
           nodeEffects: {
             paraje_mutti: { roadDelta: 10, satisfactionDelta: 6 },
             paraje_zino: { roadDelta: 9, satisfactionDelta: 6 },
-            costa_brava: { roadDelta: 9, satisfactionDelta: 5 }
+            el_jupiter: { roadDelta: 9, satisfactionDelta: 5 }
           },
           agentEffects: {
             productores_rurales: { moodDelta: 12, activityDelta: 10, reason: 'Desagote y repaso urgente de caminos hacia RP 51' }
@@ -630,14 +630,14 @@ export const DOSSIER_CATALOG = [
     triggerMonth: 13,
     category: 'Ruralidad y Caminos',
     title: 'Asamblea de Sociedad Rural y FAA en Paraje Zino por Red Vial',
-    actors: 'Sociedad Rural de Ramallo · FAA · Club Paraje Zino · Mutti · Costa Brava',
+    actors: 'Sociedad Rural de Ramallo · FAA · Club Paraje Zino · Mutti · El Júpiter',
     summary:
       'Productores de los cuarteles interiores denuncian roturas tras las lluvias en caminos hacia la RP 51 y amenazan con retener la Tasa de Red Vial.',
     options: [
       {
         id: 'opt_plan_entoscado',
         label: 'Lanzar Plan de Motoniveladoras y Entoscado de Emergencia ($240M)',
-        summary: 'Eleva el presupuesto vial rural, repara Mutti, Zino y Costa Brava y normaliza la cobrabilidad.',
+        summary: 'Eleva el presupuesto vial rural, repara Mutti, Zino y El Júpiter y normaliza la cobrabilidad.',
         effects: {
           treasuryDelta: -240,
           riskDelta: -4,
@@ -645,7 +645,7 @@ export const DOSSIER_CATALOG = [
           nodeEffects: {
             paraje_mutti: { roadDelta: 12, satisfactionDelta: 7 },
             paraje_zino: { roadDelta: 10, satisfactionDelta: 7 },
-            costa_brava: { roadDelta: 10, satisfactionDelta: 6 }
+            el_jupiter: { roadDelta: 10, satisfactionDelta: 6 }
           },
           blocSupportDeltas: { vecinalismo: 11, oposicion_productiva: 9 }
         }
@@ -808,14 +808,14 @@ export const DOSSIER_CATALOG = [
       },
       {
         id: 'opt_desvio_provisorio',
-        label: 'Habilitar Desvíos Rurales por Costa Brava y El Paraíso ($60M)',
+        label: 'Habilitar Desvíos Rurales por El Júpiter y El Paraíso ($60M)',
         summary: 'Saca los camiones de la planta urbana a costa de mayor desgaste en caminos vecinales.',
         effects: {
           treasuryDelta: -60,
           riskDelta: 1,
           nodeEffects: {
             ramallo: { satisfactionDelta: 4 },
-            costa_brava: { roadDelta: -7, satisfactionDelta: -4 }
+            el_jupiter: { roadDelta: -7, satisfactionDelta: -4 }
           },
           blocSupportDeltas: { vecinalismo: -5, oficialismo: 3 }
         }

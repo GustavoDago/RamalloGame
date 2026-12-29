@@ -726,35 +726,35 @@ const PARAJES = [
     ]
   },
   {
-    id: 'costa_brava',
-    name: 'Paraje Costa Brava',
+    id: 'el_jupiter',
+    name: 'Paraje El Júpiter',
     kind: 'paraje',
-    subtitle: 'Cuenca del Arroyo Las Hermanas y Histórico Puente de Fierro',
-    coords: { x: 32, y: 18 },
+    subtitle: 'Cuartel X, EP Nº 17 "Ignacio V. Aguirre" y Campos Agrícolas',
+    coords: { x: 37, y: 37 },
     footprint: [
-      { x: 31, y: 17 }, { x: 32, y: 17 }, { x: 33, y: 17 },
-      { x: 31, y: 18 }, { x: 32, y: 18 }, { x: 33, y: 18 },
-      { x: 31, y: 19 }, { x: 32, y: 19 }, { x: 33, y: 19 }
+      { x: 36, y: 36 }, { x: 37, y: 36 }, { x: 38, y: 36 },
+      { x: 36, y: 37 }, { x: 37, y: 37 }, { x: 38, y: 37 },
+      { x: 36, y: 38 }, { x: 37, y: 38 }, { x: 38, y: 38 }
     ],
     population: 160,
     employment: 90,
     satisfaction: 72,
     roadCondition: 65,
     color: '#0284c7',
-    corridors: ['Curso del Arroyo Las Hermanas', 'Caminos rurales del noreste hacia el Paraná'],
+    corridors: ['Camino rural hacia Pérez Millán', 'Conexión a RN 9, RP 51, El Paraíso y Las Bahamas'],
     fixedTraits: [
-      'Surcado por el arroyo Las Hermanas (que nace y desemboca dentro del partido) y el histórico Puente de Fierro',
-      'Cuenta con escuela rural y padrón electoral propio en los comicios municipales',
-      'Suelos de altísima aptitud agrícola combinados con ganadería en las márgenes del arroyo'
+      'Ubicado en el Cuartel X del partido, en una zona netamente rural y agrícola entre El Paraíso, Las Bahamas y el camino hacia Pérez Millán',
+      'Sede de la Escuela de Educación Primaria Nº 17 "Ignacio V. Aguirre", referencia educativa y comunitaria del paraje',
+      'Campos dedicados a cultivos de soja y maíz y actividad ganadera bajo buenas prácticas agrícolas'
     ],
-    keyActors: ['Comunidad Educativa Rural Costa Brava', 'Productores de la Cuenca Las Hermanas'],
+    keyActors: ['Comunidad Educativa EP Nº 17 "Ignacio V. Aguirre"', 'Productores Agropecuarios del Cuartel X'],
     localWorks: [
       {
-        id: 'work_puente_las_hermanas',
-        name: 'Refuerzo de Alcantarillas y Defensas en el Arroyo Las Hermanas',
+        id: 'work_acceso_el_jupiter',
+        name: 'Consolidación de Caminos y Alcantarillas en Paraje El Júpiter',
         cost: 550,
         monthlyMaintenance: 18,
-        description: 'Evita el aislamiento de escuelas rurales y campos de Costa Brava durante crecidas del arroyo.',
+        description: 'Evita el aislamiento de la EP Nº 17 y los campos de El Júpiter durante lluvias intensas y temporales de El Niño.',
         effects: { roadCondition: 15, satisfaction: 7, ruralTaxComplianceBonus: 7 }
       }
     ]
@@ -1067,7 +1067,7 @@ function buildInitialGrid() {
         }
       }
 
-      // 4. Arroyo Las Hermanas (discurre por dentro del partido pasando por Costa Brava hacia el Paraná)
+      // 4. Arroyo Las Hermanas (discurre por dentro del partido hacia el Paraná)
       if (
         (x === 32 && y >= 13 && y <= 20) ||
         (x === 30 && y >= 20 && y <= 26) ||
@@ -1818,7 +1818,7 @@ const HCD_ORDINANCES = [
   },
   {
     id: 'ord_consorcio_vial',
-    name: 'Consorcio Caminero Rural (Mutti, Zino, Costa Brava, Las Bahamas)',
+    name: 'Consorcio Caminero Rural (Mutti, Zino, El Júpiter, Las Bahamas)',
     cost: 350,
     focusBlocId: 'vecinalismo',
     repeatableYearly: false,
@@ -1960,9 +1960,9 @@ const EMERGENCY_DOSSIERS = [
     isEmergency: true,
     category: 'Emergencia Rural · El Niño',
     title: 'Anegamiento en Cuarteles Rurales: Retención de Red Vial y Caminos Cortados',
-    actors: 'Sociedad Rural · FAA · Escuelas Rurales de Mutti, Zino y Costa Brava',
+    actors: 'Sociedad Rural · FAA · Escuelas Rurales de Mutti, Zino y El Júpiter',
     summary:
-      'Las precipitaciones reiteradas dejaron caminos rurales intransitables entre Paraje Mutti, Paraje Zino y Costa Brava, frenando el transporte escolar y la salida de cereal.',
+      'Las precipitaciones reiteradas dejaron caminos rurales intransitables entre Paraje Mutti, Paraje Zino y El Júpiter, frenando el transporte escolar y la salida de cereal.',
     options: [
       {
         id: 'opt_anegamiento_bombeo_tosca',
@@ -1975,7 +1975,7 @@ const EMERGENCY_DOSSIERS = [
           nodeEffects: {
             paraje_mutti: { roadDelta: 10, satisfactionDelta: 6 },
             paraje_zino: { roadDelta: 9, satisfactionDelta: 6 },
-            costa_brava: { roadDelta: 9, satisfactionDelta: 5 }
+            el_jupiter: { roadDelta: 9, satisfactionDelta: 5 }
           },
           agentEffects: {
             productores_rurales: { moodDelta: 12, activityDelta: 10, reason: 'Desagote y repaso urgente de caminos hacia RP 51' }
@@ -2381,14 +2381,14 @@ const DOSSIER_CATALOG = [
     triggerMonth: 13,
     category: 'Ruralidad y Caminos',
     title: 'Asamblea de Sociedad Rural y FAA en Paraje Zino por Red Vial',
-    actors: 'Sociedad Rural de Ramallo · FAA · Club Paraje Zino · Mutti · Costa Brava',
+    actors: 'Sociedad Rural de Ramallo · FAA · Club Paraje Zino · Mutti · El Júpiter',
     summary:
       'Productores de los cuarteles interiores denuncian roturas tras las lluvias en caminos hacia la RP 51 y amenazan con retener la Tasa de Red Vial.',
     options: [
       {
         id: 'opt_plan_entoscado',
         label: 'Lanzar Plan de Motoniveladoras y Entoscado de Emergencia ($240M)',
-        summary: 'Eleva el presupuesto vial rural, repara Mutti, Zino y Costa Brava y normaliza la cobrabilidad.',
+        summary: 'Eleva el presupuesto vial rural, repara Mutti, Zino y El Júpiter y normaliza la cobrabilidad.',
         effects: {
           treasuryDelta: -240,
           riskDelta: -4,
@@ -2396,7 +2396,7 @@ const DOSSIER_CATALOG = [
           nodeEffects: {
             paraje_mutti: { roadDelta: 12, satisfactionDelta: 7 },
             paraje_zino: { roadDelta: 10, satisfactionDelta: 7 },
-            costa_brava: { roadDelta: 10, satisfactionDelta: 6 }
+            el_jupiter: { roadDelta: 10, satisfactionDelta: 6 }
           },
           blocSupportDeltas: { vecinalismo: 11, oposicion_productiva: 9 }
         }
@@ -2559,14 +2559,14 @@ const DOSSIER_CATALOG = [
       },
       {
         id: 'opt_desvio_provisorio',
-        label: 'Habilitar Desvíos Rurales por Costa Brava y El Paraíso ($60M)',
+        label: 'Habilitar Desvíos Rurales por El Júpiter y El Paraíso ($60M)',
         summary: 'Saca los camiones de la planta urbana a costa de mayor desgaste en caminos vecinales.',
         effects: {
           treasuryDelta: -60,
           riskDelta: 1,
           nodeEffects: {
             ramallo: { satisfactionDelta: 4 },
-            costa_brava: { roadDelta: -7, satisfactionDelta: -4 }
+            el_jupiter: { roadDelta: -7, satisfactionDelta: -4 }
           },
           blocSupportDeltas: { vecinalismo: -5, oficialismo: 3 }
         }
@@ -2688,15 +2688,15 @@ const NATURAL_HAZARDS = [
     evacuateCattlePct: 0,
     beachDamage: 0,
     smokeDelta: -10,
-    affectedNodes: ['paraje_mutti', 'paraje_zino', 'costa_brava', 'las_bahamas'],
-    mitigatingWorks: ['work_entoscado_mutti', 'work_puente_las_hermanas', 'ord_consorcio_vial', 'ord_plan_hidrico_nino'],
+    affectedNodes: ['paraje_mutti', 'paraje_zino', 'el_jupiter', 'las_bahamas'],
+    mitigatingWorks: ['work_entoscado_mutti', 'work_acceso_el_jupiter', 'ord_consorcio_vial', 'ord_plan_hidrico_nino'],
     dossierId: 'exp_emergencia_anegamiento',
     agentEffects: {
       productores_rurales: { moodDelta: -14, activityDelta: -12, reason: 'Lotes anegados y caminos de tierra intransitables en los cuarteles' },
       ganaderos_arrebeef: { moodDelta: -5, activityDelta: -4, reason: 'Demoras de camiones jaula hacia Pérez Millán por barro' }
     },
     description:
-      'Lluvias acumuladas de El Niño saturan las napas y anegan los caminos de tierra en Mutti, Zino, Costa Brava y Las Bahamas, frenando la salida de cereal.'
+      'Lluvias acumuladas de El Niño saturan las napas y anegan los caminos de tierra en Mutti, Zino, El Júpiter y Las Bahamas, frenando la salida de cereal.'
   },
   {
     id: 'crecida_parana_alerta',
@@ -2777,16 +2777,16 @@ const NATURAL_HAZARDS = [
     evacuateCattlePct: 0,
     beachDamage: 1,
     smokeDelta: -8,
-    affectedNodes: ['costa_brava', 'villa_gral_savio', 'ramallo'],
-    mitigatingWorks: ['work_puente_las_hermanas', 'work_acceso_sanchez', 'work_defensa_costanera_ramallo'],
+    affectedNodes: ['el_jupiter', 'villa_gral_savio', 'ramallo'],
+    mitigatingWorks: ['work_acceso_el_jupiter', 'work_acceso_sanchez', 'work_defensa_costanera_ramallo'],
     dossierId: null,
     agentEffects: {
       industria_gremios: { moodDelta: -8, activityDelta: -6, reason: 'Congestión y retrasos en el puente del Arroyo Ramallo para los operarios hacia Ternium' },
-      productores_rurales: { moodDelta: -6, activityDelta: -5, reason: 'Cortes temporales en la cuenca del Arroyo Las Hermanas (Costa Brava)' },
+      productores_rurales: { moodDelta: -6, activityDelta: -5, reason: 'Cortes temporales en caminos rurales del Cuartel X (El Júpiter)' },
       turismo_comercio: { moodDelta: -6, activityDelta: -6, reason: 'Marejada del sudeste afectó la ribera durante el fin de semana' }
     },
     description:
-      'Vientos del sudeste repuntan la desembocadura y desbordan los arroyos Ramallo y Las Hermanas, complicando pasos rurales en Costa Brava y el acceso a Sánchez.'
+      'Vientos del sudeste repuntan la desembocadura y desbordan los arroyos Ramallo y Las Hermanas, complicando pasos rurales hacia El Júpiter y el acceso a Sánchez.'
   },
   {
     id: 'granizo_tormenta',
@@ -2882,11 +2882,11 @@ const SOCIAL_AGENTS_INITIAL = [
     id: 'productores_rurales',
     name: 'Productores Rurales / FAA / Sociedad Rural',
     icon: '🌾',
-    sector: 'Agro y Cuarteles Rurales (Zino, Mutti, Costa Brava, Las Bahamas)',
+    sector: 'Agro y Cuarteles Rurales (Zino, Mutti, El Júpiter, Las Bahamas)',
     mood: 74,
     activity: 76,
     linkedBlocId: 'vecinalismo',
-    linkedNodes: ['paraje_zino', 'paraje_mutti', 'costa_brava', 'las_bahamas'],
+    linkedNodes: ['paraje_zino', 'paraje_mutti', 'el_jupiter', 'las_bahamas'],
     lastReason: 'Inicio de campaña bajo fase El Niño con buenos perfiles de humedad.'
   },
   {
@@ -7185,7 +7185,7 @@ class IsometricRenderer {
       el_tonelero: { dx: 44, dy: -22 },
       paraje_zino: { dx: -44, dy: 18 },
       paraje_mutti: { dx: -42, dy: 18 },
-      costa_brava: { dx: 46, dy: 16 },
+      el_jupiter: { dx: 46, dy: 16 },
       san_pedro: { dx: 48, dy: -6 },
       hidrovia_mundo: { dx: 10, dy: -10 }
     };

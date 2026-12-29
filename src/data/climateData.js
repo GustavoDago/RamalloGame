@@ -109,15 +109,15 @@ export const NATURAL_HAZARDS = [
     evacuateCattlePct: 0,
     beachDamage: 0,
     smokeDelta: -10,
-    affectedNodes: ['paraje_mutti', 'paraje_zino', 'costa_brava', 'las_bahamas'],
-    mitigatingWorks: ['work_entoscado_mutti', 'work_puente_las_hermanas', 'ord_consorcio_vial', 'ord_plan_hidrico_nino'],
+    affectedNodes: ['paraje_mutti', 'paraje_zino', 'el_jupiter', 'las_bahamas'],
+    mitigatingWorks: ['work_entoscado_mutti', 'work_acceso_el_jupiter', 'ord_consorcio_vial', 'ord_plan_hidrico_nino'],
     dossierId: 'exp_emergencia_anegamiento',
     agentEffects: {
       productores_rurales: { moodDelta: -14, activityDelta: -12, reason: 'Lotes anegados y caminos de tierra intransitables en los cuarteles' },
       ganaderos_arrebeef: { moodDelta: -5, activityDelta: -4, reason: 'Demoras de camiones jaula hacia Pérez Millán por barro' }
     },
     description:
-      'Lluvias acumuladas de El Niño saturan las napas y anegan los caminos de tierra en Mutti, Zino, Costa Brava y Las Bahamas, frenando la salida de cereal.'
+      'Lluvias acumuladas de El Niño saturan las napas y anegan los caminos de tierra en Mutti, Zino, El Júpiter y Las Bahamas, frenando la salida de cereal.'
   },
   {
     id: 'crecida_parana_alerta',
@@ -198,16 +198,16 @@ export const NATURAL_HAZARDS = [
     evacuateCattlePct: 0,
     beachDamage: 1,
     smokeDelta: -8,
-    affectedNodes: ['costa_brava', 'villa_gral_savio', 'ramallo'],
-    mitigatingWorks: ['work_puente_las_hermanas', 'work_acceso_sanchez', 'work_defensa_costanera_ramallo'],
+    affectedNodes: ['el_jupiter', 'villa_gral_savio', 'ramallo'],
+    mitigatingWorks: ['work_acceso_el_jupiter', 'work_acceso_sanchez', 'work_defensa_costanera_ramallo'],
     dossierId: null,
     agentEffects: {
       industria_gremios: { moodDelta: -8, activityDelta: -6, reason: 'Congestión y retrasos en el puente del Arroyo Ramallo para los operarios hacia Ternium' },
-      productores_rurales: { moodDelta: -6, activityDelta: -5, reason: 'Cortes temporales en la cuenca del Arroyo Las Hermanas (Costa Brava)' },
+      productores_rurales: { moodDelta: -6, activityDelta: -5, reason: 'Cortes temporales en caminos rurales del Cuartel X (El Júpiter)' },
       turismo_comercio: { moodDelta: -6, activityDelta: -6, reason: 'Marejada del sudeste afectó la ribera durante el fin de semana' }
     },
     description:
-      'Vientos del sudeste repuntan la desembocadura y desbordan los arroyos Ramallo y Las Hermanas, complicando pasos rurales en Costa Brava y el acceso a Sánchez.'
+      'Vientos del sudeste repuntan la desembocadura y desbordan los arroyos Ramallo y Las Hermanas, complicando pasos rurales hacia El Júpiter y el acceso a Sánchez.'
   },
   {
     id: 'granizo_tormenta',
@@ -303,11 +303,11 @@ export const SOCIAL_AGENTS_INITIAL = [
     id: 'productores_rurales',
     name: 'Productores Rurales / FAA / Sociedad Rural',
     icon: '🌾',
-    sector: 'Agro y Cuarteles Rurales (Zino, Mutti, Costa Brava, Las Bahamas)',
+    sector: 'Agro y Cuarteles Rurales (Zino, Mutti, El Júpiter, Las Bahamas)',
     mood: 74,
     activity: 76,
     linkedBlocId: 'vecinalismo',
-    linkedNodes: ['paraje_zino', 'paraje_mutti', 'costa_brava', 'las_bahamas'],
+    linkedNodes: ['paraje_zino', 'paraje_mutti', 'el_jupiter', 'las_bahamas'],
     lastReason: 'Inicio de campaña bajo fase El Niño con buenos perfiles de humedad.'
   },
   {

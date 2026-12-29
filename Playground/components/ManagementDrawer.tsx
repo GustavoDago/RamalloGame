@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import React, {useEffect, useMemo, useState} from 'react';
+import type {LogisticsSnapshot} from '../logisticsTypes';
 import {
   CONSENSUS_AGREEMENTS,
   CONSENSUS_COOLDOWN_MONTHS,
@@ -97,6 +98,7 @@ interface ManagementDrawerProps {
   onSelectTab: (tab: DrawerTab) => void;
   onClose: () => void;
   simState: RamalloSimState;
+  logisticsSnapshot?: LogisticsSnapshot | null;
   selectedLocalityId: string;
   selectedAnchorId: AnchorId;
   selectedTileCoords: {gx: number; gz: number} | null;
@@ -142,6 +144,7 @@ export function ManagementDrawer({
   onSelectTab,
   onClose,
   simState,
+  logisticsSnapshot,
   selectedLocalityId,
   selectedAnchorId,
   selectedTileCoords,
@@ -224,6 +227,14 @@ export function ManagementDrawer({
   const selectedAnchor =
     MODULAR_ANCHORS.find((a) => a.id === selectedAnchorId) ??
     MODULAR_ANCHORS[0];
+
+  const selectedEntityLogistics =
+    logisticsSnapshot?.entities?.[selectedAnchor.id] ?? null;
+  const globalLogisticsEffPct = logisticsSnapshot
+    ? Math.round(logisticsSnapshot.globalEfficiencyFactor * 100)
+    : null;
+  const globalLogisticsDeltaPct =
+    globalLogisticsEffPct !== null ? globalLogisticsEffPct - 100 : null;
 
   const anchorModules = MODULAR_MODULES.filter(
     (m) => m.anchorId === selectedAnchor.id,
@@ -357,26 +368,63 @@ export function ManagementDrawer({
           <>
             {/* Summary Strip */}
             <div
-              className="p-2 rounded-lg border flex flex-wrap items-center justify-between gap-1.5 text-[10px]"
+              className="p-2 rounded-lg border space-y-1 text-[10px]"
               style={{
                 backgroundColor: '#082f49',
                 borderColor: '#38bdf8',
               }}>
-              <div className="flex items-center gap-1.5 font-extrabold text-sky-200">
-                <Cpu size={13} className="text-cyan-300 shrink-0" />
-                <span>
-                  Slots SimCity 5: {activeModulesCount} activos
-                  {buildingModulesCount > 0
-                    ? ` · ${buildingModulesCount} en obra`
-                    : ''}{' '}
-                  / 24
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex items-center gap-1.5 font-extrabold text-sky-200">
+                  <Cpu size={13} className="text-cyan-300 shrink-0" />
+                  <span>
+                    Slots SimCity 5: {activeModulesCount} activos
+                    {buildingModulesCount > 0
+                      ? ` · ${buildingModulesCount} en obra`
+                      : ''}{' '}
+                    / 24
+                  </span>
+                </div>
+                <span className="font-mono font-bold text-amber-300">
+                  IA {simState.aiEngIndex.toFixed(2)}× · EEST{' '}
+                  {Math.round(simState.talentAudit.eestTalentIndex)} · Nv{' '}
+                  {simState.talentAudit.auditorCertLevel}
                 </span>
               </div>
-              <span className="font-mono font-bold text-amber-300">
-                IA {simState.aiEngIndex.toFixed(2)}× · EEST{' '}
-                {Math.round(simState.talentAudit.eestTalentIndex)} · Nv{' '}
-                {simState.talentAudit.auditorCertLevel}
-              </span>
+              {logisticsSnapshot && globalLogisticsDeltaPct !== null && (
+                <div
+                  className="pt-1 border-t flex flex-wrap items-center justify-between gap-1.5"
+                  style={{borderTopColor: 'rgba(56, 189, 248, 0.25)'}}>
+                  <span
+                    className="px-1.5 py-0.5 rounded border font-mono font-extrabold text-[9px]"
+                    style={{
+                      backgroundColor:
+                        globalLogisticsDeltaPct >= 0
+                          ? '#064e3b'
+                          : globalLogisticsDeltaPct <= -5
+                            ? '#451a03'
+                            : '#0c4a6e',
+                      borderColor:
+                        globalLogisticsDeltaPct >= 0
+                          ? '#34d399'
+                          : globalLogisticsDeltaPct <= -5
+                            ? '#fbbf24'
+                            : '#38bdf8',
+                      color:
+                        globalLogisticsDeltaPct >= 0
+                          ? '#a7f3d0'
+                          : globalLogisticsDeltaPct <= -5
+                            ? '#fde68a'
+                            : '#bae6fd',
+                    }}>
+                    Logística: {globalLogisticsDeltaPct >= 0 ? '+' : ''}
+                    {globalLogisticsDeltaPct}%
+                  </span>
+                  <span className="font-mono font-bold text-slate-200 text-[9px]">
+                    {logisticsSnapshot.activeVehicleCount} veh. activos ·{' '}
+                    {esNum.format(logisticsSnapshot.totalDeliveries)} entregas
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* 11 Anchors Selector */}
@@ -529,6 +577,99 @@ export function ManagementDrawer({
                     : `✓ Resguardo A° Las Hermanas & Camping Club Independiente activo (gx 60..65, gz 35..39 excluida). Parcela seca sugerida M7.2-TER: (${THERMAL_RECOMMENDED_COORDS[0]},${THERMAL_RECOMMENDED_COORDS[1]}).`}
                 </div>
               )}
+              {selectedEntityLogistics && (() => {
+                const inPct = Math.round(
+                  Math.max(0, Math.min(100, selectedEntityLogistics.inputStock)),
+                );
+                const outPct = Math.round(
+                  Math.max(0, Math.min(100, selectedEntityLogistics.outputStock)),
+                );
+                const effPct = Math.round(selectedEntityLogistics.efficiencyPct);
+                const effColor =
+                  effPct >= 100
+                    ? '#34d399'
+                    : effPct < 95
+                      ? '#fbbf24'
+                      : '#38bdf8';
+                return (
+                  <div
+                    className="p-2 rounded border space-y-1.5 text-[10px]"
+                    style={SUB_BOX_STYLE}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold uppercase tracking-wider text-sky-300 text-[9px]">
+                        Logística e inventario en vivo
+                      </span>
+                      <span
+                        className="font-mono font-extrabold text-[10px]"
+                        style={{color: effColor}}>
+                        Eficiencia {effPct}%
+                      </span>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex items-center justify-between gap-2 text-[9px]">
+                        <span className="text-slate-300 truncate">
+                          <strong className="text-slate-100">Insumos:</strong>{' '}
+                          {selectedEntityLogistics.inputLabel}
+                        </span>
+                        <span className="font-mono font-bold text-cyan-300 shrink-0">
+                          {inPct}%
+                        </span>
+                      </div>
+                      <div
+                        className="h-1.5 w-full rounded-full overflow-hidden"
+                        style={{backgroundColor: '#1e293b'}}>
+                        <div
+                          className="h-full transition-all duration-150"
+                          style={{
+                            width: `${inPct}%`,
+                            backgroundColor: inPct < 20 ? '#f59e0b' : '#22d3ee',
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="flex items-center justify-between gap-2 text-[9px]">
+                        <span className="text-slate-300 truncate">
+                          <strong className="text-slate-100">Productos:</strong>{' '}
+                          {selectedEntityLogistics.outputLabel}
+                        </span>
+                        <span className="font-mono font-bold text-emerald-300 shrink-0">
+                          {outPct}%
+                        </span>
+                      </div>
+                      <div
+                        className="h-1.5 w-full rounded-full overflow-hidden"
+                        style={{backgroundColor: '#1e293b'}}>
+                        <div
+                          className="h-full transition-all duration-150"
+                          style={{
+                            width: `${outPct}%`,
+                            backgroundColor: outPct < 20 ? '#f59e0b' : '#10b981',
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between text-[9px] text-slate-400 pt-0.5 border-t border-slate-800">
+                      <span>
+                        Entregas / Despachos:{' '}
+                        <strong className="font-mono text-slate-100">
+                          {selectedEntityLogistics.deliveriesCompleted} /{' '}
+                          {selectedEntityLogistics.dispatchesCompleted}
+                        </strong>
+                      </span>
+                      <span
+                        className="font-mono font-bold"
+                        style={{color: effColor}}>
+                        {effPct >= 100
+                          ? 'Óptimo'
+                          : effPct < 95
+                            ? 'Demora'
+                            : 'Estable'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Finite Slot Module Cards */}

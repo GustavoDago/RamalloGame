@@ -23,6 +23,7 @@ import {
   DynamicParanaWater,
   ExpedienteBeacon3D,
   HorizonHazeWall,
+  SimSpeed,
   SurroundingPampaTerrain,
   SynergyFlowLines,
   TransitFleet,
@@ -37,6 +38,14 @@ import {
   worldToGrid,
 } from './constants';
 import {InputSnapshot, useInput} from './input';
+import {
+  type LogisticsRuntime,
+  getVehicleWorldPosition,
+} from './logisticsEngine';
+import type {
+  LogisticsSnapshot,
+  LogisticsVehicleAgent,
+} from './logisticsTypes';
 import {
   MODULAR_MODULES,
   evaluatePlacement,
@@ -65,11 +74,17 @@ export interface GameProps {
   showWeather: boolean;
   showLabels: boolean;
   isPaused: boolean;
+  simSpeed: SimSpeed;
   selectedLocalityId: string | null;
+  selectedVehicleId: string | null;
+  followVehicleId: string | null;
   cameraRequest: CameraTargetRequest | null;
   zoomCommandRef: MutableRefObject<number>;
   onTileHover: (gx: number | null, gz: number | null) => void;
   onTileClick: (gx: number, gz: number) => void;
+  onVehicleClick: (vehicle: LogisticsVehicleAgent) => void;
+  onLogisticsSnapshot: (snapshot: LogisticsSnapshot) => void;
+  onCancelFollowVehicle: () => void;
   onOpenExpediente: () => void;
   onRightClickCancel: () => void;
   onToggleMenu: () => void;
@@ -98,6 +113,9 @@ interface IsometricCameraRigProps {
   cameraRequest: CameraTargetRequest | null;
   zoomCommandRef: MutableRefObject<number>;
   dragDeltaRef: MutableRefObject<{dx: number; dz: number; wheel: number}>;
+  logisticsRuntimeRef: MutableRefObject<LogisticsRuntime | null>;
+  followVehicleId: string | null;
+  onCancelFollowVehicle: () => void;
 }
 
 function IsometricCameraRig({
@@ -106,6 +124,9 @@ function IsometricCameraRig({
   cameraRequest,
   zoomCommandRef,
   dragDeltaRef,
+  logisticsRuntimeRef,
+  followVehicleId,
+  onCancelFollowVehicle,
 }: IsometricCameraRigProps): null {
   const {camera, size} = useThree();
   const targetRef = useRef(new THREE.Vector3(2, 0.5, -4));
@@ -113,6 +134,10 @@ function IsometricCameraRig({
   const zoomDistRef = useRef(56);
   const desiredZoomRef = useRef(56);
   const lastNonceRef = useRef(-1);
+  const followVehicleIdRef = useRef<string | null>(followVehicleId);
+  followVehicleIdRef.current = followVehicleId;
+  const onCancelFollowVehicleRef = useRef(onCancelFollowVehicle);
+  onCancelFollowVehicleRef.current = onCancelFollowVehicle;
 
   // Sync portrait aspect < 1 FOV compensation cleanly when viewport changes
   useEffect(() => {
@@ -133,6 +158,9 @@ function IsometricCameraRig({
   useEffect(() => {
     if (!cameraRequest || cameraRequest.nonce === lastNonceRef.current) return;
     lastNonceRef.current = cameraRequest.nonce;
+    if (followVehicleIdRef.current) {
+      onCancelFollowVehicleRef.current();
+    }
     const [wx, wz] = gridToWorld(cameraRequest.gx, cameraRequest.gz);
     desiredTargetRef.current.set(wx, 0.5, wz);
     if (typeof cameraRequest.zoom === 'number') {
@@ -144,6 +172,7 @@ function IsometricCameraRig({
     const dt = Math.min(delta, 0.1);
     const panSpeed = getConfig('cameraPanSpeed') * (zoomDistRef.current / 42);
     const zoomSpeed = getConfig('cameraZoomSpeed');
+    let userPanned = false;
 
     if (!isPaused) {
       const actions = inputRef.current?.actions;
@@ -157,6 +186,7 @@ function IsometricCameraRig({
         if (actions.left) strafe -= 1;
       }
       if (fwd !== 0 || strafe !== 0) {
+        userPanned = true;
         const inv = 0.7071;
         // Forward moves along -Z/-X diagonal (negative Z forward convention)
         desiredTargetRef.current.x += (strafe - fwd) * inv * panSpeed * dt;
@@ -168,6 +198,7 @@ function IsometricCameraRig({
         dragDeltaRef.current.dx !== 0 ||
         dragDeltaRef.current.dz !== 0
       ) {
+        userPanned = true;
         const scale = zoomDistRef.current * 0.0022;
         const dx = dragDeltaRef.current.dx;
         const dz = dragDeltaRef.current.dz;
@@ -189,6 +220,9 @@ function IsometricCameraRig({
 
       if (zoomCommandRef.current !== 0) {
         if (zoomCommandRef.current === 999) {
+          if (followVehicleIdRef.current) {
+            onCancelFollowVehicleRef.current();
+          }
           // Re-center whole expanded Partido de Ramallo
           desiredTargetRef.current.set(2, 0.5, -2);
           desiredZoomRef.current = 66;
@@ -200,6 +234,32 @@ function IsometricCameraRig({
           );
         }
         zoomCommandRef.current = 0;
+      }
+
+      if (userPanned && followVehicleIdRef.current) {
+        onCancelFollowVehicleRef.current();
+      }
+    }
+
+    // Smooth live camera follow (works both running and paused at simSpeed === 0)
+    const activeFollowId = followVehicleIdRef.current;
+    if (!userPanned && activeFollowId && logisticsRuntimeRef.current) {
+      const pose = getVehicleWorldPosition(
+        logisticsRuntimeRef.current,
+        activeFollowId,
+      );
+      if (pose) {
+        const followLerp = 1 - Math.exp(-8 * dt);
+        desiredTargetRef.current.x = THREE.MathUtils.lerp(
+          desiredTargetRef.current.x,
+          pose.x,
+          followLerp,
+        );
+        desiredTargetRef.current.z = THREE.MathUtils.lerp(
+          desiredTargetRef.current.z,
+          pose.z,
+          followLerp,
+        );
       }
     }
 
@@ -308,13 +368,19 @@ interface SceneInnerProps {
   showWeather: boolean;
   showLabels: boolean;
   isPaused: boolean;
+  simSpeed: SimSpeed;
   selectedLocalityId: string | null;
+  selectedVehicleId: string | null;
+  followVehicleId: string | null;
   cameraRequest: CameraTargetRequest | null;
   zoomCommandRef: MutableRefObject<number>;
   dragDeltaRef: MutableRefObject<{dx: number; dz: number; wheel: number}>;
   isDraggingRef: MutableRefObject<boolean>;
   onTileHover: (gx: number | null, gz: number | null) => void;
   onTileClick: (gx: number, gz: number) => void;
+  onVehicleClick: (vehicle: LogisticsVehicleAgent) => void;
+  onLogisticsSnapshot: (snapshot: LogisticsSnapshot) => void;
+  onCancelFollowVehicle: () => void;
   onOpenExpediente: () => void;
   onToggleMenu: () => void;
 }
@@ -329,18 +395,25 @@ function SceneInner({
   showWeather,
   showLabels,
   isPaused,
+  simSpeed,
   selectedLocalityId,
+  selectedVehicleId,
+  followVehicleId,
   cameraRequest,
   zoomCommandRef,
   dragDeltaRef,
   isDraggingRef,
   onTileHover,
   onTileClick,
+  onVehicleClick,
+  onLogisticsSnapshot,
+  onCancelFollowVehicle,
   onOpenExpediente,
   onToggleMenu,
 }: SceneInnerProps) {
   const [hoveredCell, setHoveredCell] = useState<[number, number] | null>(null);
   const lastCancelRef = useRef(false);
+  const logisticsRuntimeRef = useRef<LogisticsRuntime | null>(null);
 
   // Handle Escape key via useInput snapshot
   useFrame(() => {
@@ -506,6 +579,9 @@ function SceneInner({
         cameraRequest={cameraRequest}
         zoomCommandRef={zoomCommandRef}
         dragDeltaRef={dragDeltaRef}
+        logisticsRuntimeRef={logisticsRuntimeRef}
+        followVehicleId={followVehicleId}
+        onCancelFollowVehicle={onCancelFollowVehicle}
       />
 
       {/* Horizon Atmospheric Dissolve */}
@@ -535,7 +611,7 @@ function SceneInner({
       {/* Dynamic Paraná Water Level */}
       <DynamicParanaWater
         paranaLevel={simState.paranaLevel}
-        isPaused={isPaused}
+        isPaused={isPaused || simSpeed === 0}
       />
 
       {/* 9+ Pre-existing Architectural Landmarks */}
@@ -633,11 +709,17 @@ function SceneInner({
         isPaused={isPaused}
       />
 
-      {/* Animated Transit Fleet (Panamax, Barges, Trains, Buses, Trucks) */}
+      {/* Animated Transit Fleet (Panamax, Barges, Trains, Buses, Trucks + Specialized Dynamic Fleet) */}
       <TransitFleet
         visible={showTraffic}
         paranaLevel={simState.paranaLevel}
         isPaused={isPaused || gameState.status !== 'PLAYING'}
+        simSpeed={simSpeed}
+        simState={simState}
+        logisticsRuntimeRef={logisticsRuntimeRef}
+        selectedVehicleId={selectedVehicleId}
+        onVehicleClick={onVehicleClick}
+        onLogisticsSnapshot={onLogisticsSnapshot}
       />
 
       {/* Weather Effects (Rain Streaks & Island Smoke Banks) */}
@@ -645,7 +727,7 @@ function SceneInner({
         visible={showWeather}
         isRaining={simState.isRaining}
         islandSmokeLevel={simState.islandSmokeLevel}
-        isPaused={isPaused}
+        isPaused={isPaused || simSpeed === 0}
       />
 
       {/* Tile Hover Cursor & Ghost Building Preview */}
@@ -838,11 +920,17 @@ export function Game({
   showWeather,
   showLabels,
   isPaused,
+  simSpeed,
   selectedLocalityId,
+  selectedVehicleId,
+  followVehicleId,
   cameraRequest,
   zoomCommandRef,
   onTileHover,
   onTileClick,
+  onVehicleClick,
+  onLogisticsSnapshot,
+  onCancelFollowVehicle,
   onOpenExpediente,
   onRightClickCancel,
   onToggleMenu,
@@ -1011,13 +1099,19 @@ export function Game({
                 showWeather={showWeather}
                 showLabels={showLabels}
                 isPaused={isPaused}
+                simSpeed={simSpeed}
                 selectedLocalityId={selectedLocalityId}
+                selectedVehicleId={selectedVehicleId}
+                followVehicleId={followVehicleId}
                 cameraRequest={cameraRequest}
                 zoomCommandRef={zoomCommandRef}
                 dragDeltaRef={dragDeltaRef}
                 isDraggingRef={isDraggingRef}
                 onTileHover={onTileHover}
                 onTileClick={onTileClick}
+                onVehicleClick={onVehicleClick}
+                onLogisticsSnapshot={onLogisticsSnapshot}
+                onCancelFollowVehicle={onCancelFollowVehicle}
                 onOpenExpediente={onOpenExpediente}
                 onToggleMenu={onToggleMenu}
               />

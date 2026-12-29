@@ -554,6 +554,10 @@ export interface RamalloSimState {
   victoryArchetype: VictoryArchetype | null;
   collapseReason: CollapseReason | null;
 
+  // Real-time Logistics & Supply-Chain Efficiency (optional for backward compatibility)
+  logisticsEfficiencyFactor?: number; // 0.94..1.08, default 1.0
+  logisticsDeliveriesTotal?: number; // cumulative deliveries, default 0
+
   // Collections
   tiles: TileData[];
   localities: LocalityState[];

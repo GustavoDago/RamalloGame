@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flota de Vehículos Especializados — Intendencia de Ramallo</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface-2: #16223a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #0f213d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 36px 24px 20px;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 860px;
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .toolbar {
+      max-width: 1360px;
+      margin: 0 auto 22px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+    .search {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 14px;
+      min-width: 260px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--cyan); }
+    .load-sim-bar {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(22, 34, 58, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .load-sim-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .load-sim-badge {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      min-width: 112px;
+      text-align: center;
+    }
+    .load-sim-badge.empty {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    .load-sim-badge.partial {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .load-sim-badge.full {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .load-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .load-presets {
+      display: flex;
+      gap: 6px;
+    }
+    .load-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .load-btn:hover { border-color: rgba(56, 189, 248, 0.55); color: #f8fafc; }
+    .load-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+    }
+    .load-slider {
+      width: 170px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .grid {
+      max-width: 1360px;
+      margin: 0 auto 56px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(22, 34, 58, 0.86), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .stage {
+      position: relative;
+      height: 182px;
+      background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.14), rgba(7, 13, 25, 0.95));
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+      user-select: none;
+    }
+    .stage:active { cursor: grabbing; }
+    .stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .drag-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.72);
+      pointer-events: none;
+    }
+    .load-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 13, 25, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      pointer-events: none;
+    }
+    .cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .cat-ancla { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .cat-sinergia { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .cat-slot { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .cat-obra { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .body {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+    .supply-chain {
+      background: rgba(7, 13, 25, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .sc-row {
+      display: flex;
+      gap: 6px;
+    }
+    .sc-label {
+      color: var(--cyan);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sc-visual {
+      font-size: 11.5px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 2px solid var(--amber);
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 2px;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 8px;
+      margin-top: auto;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .meta strong { color: #e2e8f0; }
+    .code {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--cyan);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0 24px 36px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="kicker">Intendencia de Ramallo · Catálogo 3D de Flota y Cadena Logística</span>
+    <h1>Flota de Vehículos Especializados (24 unidades)</h1>
+    <p class="subtitle">
+      Todos los vehículos procedurales integrados en la simulación logística 3D del Partido de Ramallo.
+      Cada unidad circula cumpliendo viajes reales de abastecimiento, procesamiento y despacho entre entidades ancla, localidades y portales externos.
+      <strong>Arrastrá cualquier vista previa para rotar el modelo 3D y usá el simulador de carga para comparar estado vacío, parcial y lleno.</strong>
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="filters" id="filters"></div>
+      <input class="search" id="search" type="search" placeholder="Buscar vehículo, carga, origen, destino..." />
+    </div>
+    <div class="load-sim-bar">
+      <div class="load-sim-label">
+        <span>Simular carga en vistas 3D:</span>
+        <span class="load-sim-badge full" id="loadBadge">100% · Lleno</span>
+      </div>
+      <div class="load-controls">
+        <div class="load-presets">
+          <button class="load-btn" data-load="0">0% Vacío</button>
+          <button class="load-btn" data-load="50">50% Parcial</button>
+          <button class="load-btn active" data-load="100">100% Lleno</button>
+        </div>
+        <input
+          class="load-slider"
+          id="loadSlider"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value="100"
+          aria-label="Porcentaje de carga simulada"
+        />
+      </div>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    Sincronizado con <code>Playground/components/SpecializedVehicles3D.tsx</code> (<code>VehicleModel3D</code> + <code>VehicleLoadBar3D</code>) y <code>TrafficAndWeather3D.tsx</code>.
+  </footer>
+
+  <script>
+    // Each vehicle builds 3D boxes: [x, y, z, w, h, d, color] dynamically from loadRatio (0..1)
+    const WHEEL_BOXES = (zs) => zs.flatMap((z) => [
+      [-0.17, 0.07, z, 0.06, 0.14, 0.14, '#0f172a'],
+      [ 0.17, 0.07, z, 0.06, 0.14, 0.14, '#0f172a']
+    ]);
+
+    const TRUCK_BASE = (cabColor) => [
+      [0, 0.08, 0.02, 0.26, 0.06, 1.15, '#1e293b'],
+      ...WHEEL_BOXES([-0.40, 0.02, 0.38]),
+      [0, 0.24, -0.44, 0.32, 0.30, 0.32, cabColor],
+      [0, 0.29, -0.60, 0.26, 0.11, 0.03, '#bae6fd'],
+      [0, 0.14, -0.61, 0.30, 0.05, 0.03, '#e2e8f0']
+    ];
+
+    const TANK_GAUGE_BOXES = (r, y, z, halfW, len, col) => {
+      const out = [
+        [-halfW, y, z, 0.022, 0.065, len + 0.02, '#0f172a'],
+        [ halfW, y, z, 0.022, 0.065, len + 0.02, '#0f172a']
+      ];
+      if (r > 0.02) {
+        const fl = len * r;
+        const fz = z + len * 0.5 - fl * 0.5;
+        out.push(
+          [-(halfW + 0.008), y, fz, 0.02, 0.048, fl, col],
+          [  halfW + 0.008,  y, fz, 0.02, 0.048, fl, col]
+        );
+      }
+      return out;
+    };
+
+    const TOP_STRIP_BOXES = (r, y, z, w, len, col) => {
+      const out = [[0, y, z, w + 0.03, 0.02, len + 0.03, '#0f172a']];
+      if (r > 0.02) {
+        const fl = len * r;
+        const fz = z + len * 0.5 - fl * 0.5;
+        out.push([0, y + 0.012, fz, w, 0.02, fl, col]);
+      }
+      return out;
+    };
+
+    const COW_BOXES = (x, y, z, coat, head, s = 1) => [
+      [x, y + 0.055 * s, z, 0.10 * s, 0.09 * s, 0.16 * s, coat],
+      [x, y + 0.08 * s, z - 0.095 * s, 0.06 * s, 0.06 * s, 0.06 * s, head]
+    ];
+
+    const VEHICLES = [
+      // ---- ENTIDADES ANCLA (13) ----
+      {
+        id: 'panamax', cat: 'ancla',
+        name: 'Buque Granelero Panamax',
+        entity: 'Terminal Portuaria Cerealera (Bunge) · Hidrovía',
+        trigger: 'Activo desde Mes 1 en el canal del Paraná',
+        corridor: 'Hidrovía Paraná-Paraguay (km 325)',
+        origin: 'Hidrovía Paraná Norte (Up-River) y Terminal Portuaria Cerealera (Bunge)',
+        cargo: 'Granos a granel, aceites vegetales y acero laminado de exportación (65.000 t)',
+        destination: 'Hidrovía Paraná Sur (exportación ultramar) y Muelle Bunge',
+        visualNote: 'Vacío → bodegas hundidas oscuras y casco más alto; Parcial/Lleno → montículos de grano dorado subiendo y mayor calado en agua.',
+        desc: 'Transporte fluvial de granos, aceites y acero de exportación. Su calado operativo responde al nivel hidrométrico del Paraná y se electrifica en muelle con M2.3-PRT.',
+        buildBoxes: (r) => {
+          const drop = -0.07 * r;
+          const gh = 0.025 + r * 0.125;
+          const b = [
+            [0, 0.10 + drop, 0.05, 0.72, 0.20, 2.25, '#991b1b'],
+            [0, 0.28 + drop, 0.05, 0.74, 0.18, 2.22, '#1e293b'],
+            [0, 0.24 + drop, -1.22, 0.44, 0.24, 0.36, '#1e293b'],
+            [0, 0.56 + drop, -0.53, 0.08, 0.30, 0.08, '#facc15'],
+            [0, 0.56 + drop, -0.10, 0.08, 0.30, 0.08, '#facc15'],
+            [0, 0.62 + drop,  0.86, 0.62, 0.46, 0.46, '#f8fafc'],
+            [0, 0.76 + drop,  0.62, 0.70, 0.08, 0.04, '#0f172a'],
+            [0, 0.94 + drop,  0.96, 0.16, 0.24, 0.16, '#dc2626']
+          ];
+          for (const hz of [-0.75, -0.32, 0.12]) {
+            b.push([0, 0.40 + drop, hz, 0.52, 0.06, 0.34, '#334155']);
+            b.push([0, 0.41 + drop, hz, 0.44, 0.05, 0.26, '#0f172a']);
+            if (r > 0.04) {
+              b.push([0, 0.40 + drop + gh * 0.5, hz, 0.44, gh, 0.26, '#ca8a04']);
+              if (r > 0.35) {
+                b.push([0, 0.40 + drop + gh + 0.02 * r, hz, 0.34, 0.045 * r, 0.18, '#facc15']);
+              }
+            }
+          }
+          return b;
+        }
+      },
+      {
+        id: 'barge', cat: 'ancla',
+        name: 'Barcaza Ganadera + Remolcador',
+        entity: 'Islas de las Lechiguanas ↔ Ramallo',
+        trigger: 'Activa desde Mes 1 (se intensifica en crecidas El Niño)',
+        corridor: 'Cruce fluvial Paraná ↔ Costa de Ramallo',
+        origin: 'Islas de las Lechiguanas (Delta entrerriano) y Costa de Ramallo',
+        cargo: 'Ganado bovino isleño en pie (recría estacional y evacuación ante crecidas)',
+        destination: 'Costa de Ramallo / Corrales continentales hacia ArreBeef',
+        visualNote: 'Vacía → corral de tablas vacío (0); Parcial → 3 cabezas visibles (50%); Llena → 6 animales en el corral (100%).',
+        desc: 'Chata ganadera empujada por remolcador para trasladar hacienda entre las islas entrerrianas y los campos continentales del partido.',
+        buildBoxes: (r) => {
+          const drop = -0.03 * r;
+          const cnt = r < 0.12 ? 0 : r < 0.28 ? 1 : r < 0.42 ? 2 : r < 0.68 ? 3 : r < 0.84 ? 4 : r < 0.94 ? 5 : 6;
+          const slots = [
+            [-0.12, -0.36, '#7c2d12', '#451a03'],
+            [ 0.12, -0.14, '#f5f5f4', '#78350f'],
+            [-0.12,  0.08, '#9a3412', '#f5f5f4'],
+            [ 0.12, -0.36, '#451a03', '#f5f5f4'],
+            [-0.12, -0.14, '#e7e5e4', '#451a03'],
+            [ 0.12,  0.08, '#b45309', '#78350f']
+          ];
+          const b = [
+            [0, 0.11 + drop, -0.08, 0.66, 0.22, 1.15, '#475569'],
+            [0, 0.225 + drop, -0.14, 0.54, 0.02, 0.84, '#5c3317'],
+            [-0.27, 0.28 + drop, -0.14, 0.035, 0.04, 0.86, '#a16207'],
+            [ 0.27, 0.28 + drop, -0.14, 0.035, 0.04, 0.86, '#a16207'],
+            [-0.27, 0.37 + drop, -0.14, 0.035, 0.04, 0.86, '#b45309'],
+            [ 0.27, 0.37 + drop, -0.14, 0.035, 0.04, 0.86, '#b45309'],
+            [0, 0.32 + drop, -0.56, 0.56, 0.18, 0.035, '#a16207'],
+            [0, 0.32 + drop,  0.28, 0.56, 0.18, 0.035, '#a16207'],
+            [0, 0.32 + drop,  0.44, 0.42, 0.34, 0.30, '#f8fafc'],
+            [0, 0.38 + drop,  0.28, 0.34, 0.10, 0.03, '#38bdf8']
+          ];
+          for (let i = 0; i < cnt; i++) {
+            const [cx, cz, coat, head] = slots[i];
+            b.push(...COW_BOXES(cx, 0.23 + drop, cz, coat, head));
+          }
+          return b;
+        }
+      },
+      {
+        id: 'train', cat: 'ancla',
+        name: 'Tren de Carga (FC Mitre / Belgrano)',
+        entity: 'Red Ferroviaria FC Mitre & Belgrano Cargas',
+        trigger: 'Activo desde Mes 1 en ambos ramales ferroviarios',
+        corridor: 'Ramal Mitre (Savio–VR–El Paraíso) y Belgrano (Pérez Millán)',
+        origin: 'Portales ferroviarios San Nicolás / Pergamino y Cooperativa Agraria',
+        cargo: 'Granos a granel e insumos siderúrgicos en vagones tolva',
+        destination: 'Terminal Portuaria Bunge, Acería Ternium y salida sur San Pedro',
+        visualNote: 'Vacío → cavidades oscuras vacías en las tolvas (0%); Cargado → montículos de grano dorado subiendo en cada vagón.',
+        desc: 'Locomotora diésel-eléctrica con vagones tolva cerealeros y de carga general. Base logística del futuro Consorcio Transpampeano (M6.1-TRN).',
+        buildBoxes: (r) => {
+          const mh = 0.03 + r * 0.12;
+          const b = [
+            [0, 0.24, -0.82, 0.40, 0.30, 0.74, '#0284c7'],
+            [0, 0.16, -1.20, 0.41, 0.10, 0.04, '#facc15']
+          ];
+          for (const [idx, cz] of [[0, 0.00], [1, 0.76]]) {
+            const col = idx === 0 ? '#f1f5f9' : '#e2e8f0';
+            b.push(
+              [0, 0.20, cz, 0.38, 0.18, 0.68, col],
+              [-0.17, 0.33, cz, 0.04, 0.11, 0.68, col],
+              [ 0.17, 0.33, cz, 0.04, 0.11, 0.68, col],
+              [0, 0.33, cz - 0.32, 0.38, 0.11, 0.04, '#cbd5e1'],
+              [0, 0.33, cz + 0.32, 0.38, 0.11, 0.04, '#cbd5e1'],
+              [0, 0.25, cz, 0.40, 0.09, 0.56, '#0284c7'],
+              [0, 0.295, cz, 0.30, 0.02, 0.60, '#0f172a']
+            );
+            if (r > 0.04) {
+              b.push([0, 0.30 + mh * 0.5, cz, 0.29, mh, 0.58, '#eab308']);
+              if (r > 0.4) {
+                b.push([0, 0.30 + mh + 0.018 * r, cz, 0.20, 0.04 * r, 0.44, '#fde047']);
+              }
+            }
+          }
+          return b;
+        }
+      },
+      {
+        id: 'bus', cat: 'ancla',
+        name: 'Colectivo Interurbano / Shuttle Planta',
+        entity: 'Línea 342 · Commuters San Nicolás ↔ Savio ↔ Ramallo',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Acceso Villa del Norte – Camino de la Costa – RN 9',
+        origin: 'San Nicolás, Villa Ramallo y Ramallo Cabecera',
+        cargo: 'Operarios industriales y commuters urbanos en turnos laborales',
+        destination: 'Acería Ternium (Savio), Parque COMIRSA y cabeceras del partido',
+        visualNote: 'Vacío → ventanillas oscuras apagadas; Cargado → iluminación cálida interior, siluetas de pasajeros y barra de ocupación en techo.',
+        desc: 'Traslada diariamente a los operarios entre San Nicolás, Savio, Villa Ramallo y Ramallo Cabecera.',
+        buildBoxes: (r) => {
+          const pax = r < 0.12 ? 0 : Math.min(6, Math.max(1, Math.round(r * 6)));
+          const winCol = r > 0.55 ? '#fde047' : r > 0.15 ? '#fde68a' : '#475569';
+          const b = [
+            ...WHEEL_BOXES([-0.26, 0.26]),
+            [0, 0.15, 0, 0.34, 0.16, 0.92, '#2563eb'],
+            [0, 0.37, 0, 0.34, 0.05, 0.92, '#2563eb'],
+            [0, 0.28, -0.02, 0.33, 0.13, 0.78, winCol],
+            [0, 0.415, 0.08, 0.20, 0.05, 0.34, '#f8fafc'],
+            ...TOP_STRIP_BOXES(r, 0.405, -0.24, 0.10, 0.26, '#fde047')
+          ];
+          const pSlots = [-0.26, -0.15, -0.04, 0.07, 0.18, 0.28];
+          for (let i = 0; i < pax; i++) {
+            const side = i % 2 === 0 ? -0.155 : 0.155;
+            b.push([side, 0.275, pSlots[i], 0.04, 0.09, 0.06, '#1e293b']);
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_grain', cat: 'ancla',
+        name: 'Camión Cerealero Tolva',
+        entity: 'Cooperativa Agraria Central & Cuarteles Rurales',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'RP 51, Camino 087-08, El Júpiter, El Paraíso y camino Mitre',
+        origin: 'Cuarteles rurales (Paraje Zino, Mutti, El Júpiter, El Paraíso) y RP 51',
+        cargo: 'Soja, maíz y trigo cosechados a granel (30 t por viaje)',
+        destination: 'Cooperativa Agraria Central (silos) y Terminal Portuaria Bunge',
+        visualNote: 'Vacío → tolva abierta oscura; Parcial → montículo dorado de grano subiendo; Lleno (≥85%) → lona verde desplegada cubriendo la carga.',
+        desc: 'Transporte troncal de soja, maíz y trigo con lona verde desde los cuarteles rurales hacia silos cooperativos y el puerto.',
+        buildBoxes: (r) => {
+          const gh = 0.03 + r * 0.27;
+          const covered = r >= 0.85;
+          const b = [
+            ...TRUCK_BASE('#dc2626'),
+            [0, 0.13, 0.22, 0.34, 0.05, 0.86, '#f59e0b'],
+            [0, 0.16, 0.22, 0.28, 0.02, 0.80, '#0f172a'],
+            [-0.155, 0.31, 0.22, 0.032, 0.32, 0.86, '#f59e0b'],
+            [ 0.155, 0.31, 0.22, 0.032, 0.32, 0.86, '#f59e0b'],
+            [0, 0.31, -0.195, 0.34, 0.32, 0.032, '#d97706'],
+            [0, 0.31,  0.635, 0.34, 0.32, 0.032, '#d97706']
+          ];
+          if (r > 0.04) {
+            b.push([0, 0.165 + gh * 0.5, 0.22, 0.275, gh, 0.79, '#eab308']);
+            if (!covered && r > 0.35) {
+              b.push([0, 0.165 + gh + 0.025 * r, 0.22, 0.20, 0.05 * r, 0.64, '#fde047']);
+            }
+          }
+          if (covered) {
+            b.push([0, 0.485, 0.22, 0.33, 0.055, 0.84, '#15803d']);
+          } else {
+            b.push([0, 0.485, -0.17, 0.32, 0.055, 0.06, '#15803d']);
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_reefer', cat: 'ancla',
+        name: 'Camión Frigorífico Térmico (Reefer)',
+        entity: 'Frigorífico Pampeano ArreBeef (Pérez Millán)',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Pérez Millán – Camino 087-08 – RP 51 – RN 9',
+        origin: 'Frigorífico Pampeano ArreBeef (Pérez Millán)',
+        cargo: 'Cortes vacunos enfriados y congelados con cadena de frío controlada',
+        destination: 'Autopista RN 9 (Bs. As. / Rosario), Ramallo Cabecera y Terminal Portuaria',
+        visualNote: 'Indicador de carga superior (0–100%) + pallets refrigerados visibles en compuerta trasera y barra vertical de llenado.',
+        desc: 'Semirremolque refrigerado con equipo de frío frontal para cortes vacunos de exportación.',
+        buildBoxes: (r) => {
+          const pCnt = r < 0.12 ? 0 : Math.min(4, Math.max(1, Math.round(r * 4)));
+          const b = [
+            ...TRUCK_BASE('#1d4ed8'),
+            [0, 0.28, 0.19, 0.34, 0.36, 0.80, '#f8fafc'],
+            [0, 0.36, -0.225, 0.24, 0.14, 0.07, '#1d4ed8'],
+            [0.08, 0.40, -0.265, 0.04, 0.03, 0.02, r > 0.15 ? '#22d3ee' : '#475569'],
+            [0, 0.28, 0.61, 0.30, 0.30, 0.06, r < 0.9 ? '#0f172a' : '#e2e8f0'],
+            ...TOP_STRIP_BOXES(r, 0.468, 0.20, 0.10, 0.70, '#38bdf8')
+          ];
+          if (r < 0.9) {
+            for (let i = 0; i < pCnt; i++) {
+              const cx = i % 2 === 0 ? -0.065 : 0.065;
+              const cy = i < 2 ? 0.21 : 0.33;
+              b.push([cx, cy, 0.635, 0.105, 0.08, 0.055, i % 2 === 0 ? '#bfdbfe' : '#fca5a5']);
+            }
+          }
+          if (r > 0.03) {
+            b.push([0.155, 0.15 + 0.13 * r, 0.66, 0.025, 0.26 * r, 0.02, '#38bdf8']);
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_rn9', cat: 'ancla',
+        name: 'Camión Logístico Troncal RN 9',
+        entity: 'Corredor Autopista Buenos Aires – Rosario',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Autopista RN 9 y acceso Villa Ramallo – Camino de la Costa',
+        origin: 'Portales RN 9 (San Nicolás / San Pedro) y Parque COMIRSA',
+        cargo: 'Contenedores, insumos industriales y manufacturas interjurisdiccionales',
+        destination: 'Acería Ternium, COMIRSA, Villa Ramallo y corredor Buenos Aires–Rosario',
+        visualNote: 'Indicador superior de carga (0–100%) + pallets visibles en compuerta trasera y testigo vertical amarillo.',
+        desc: 'Transporte interjurisdiccional de contenedores y carga industrial entre Rosario, Ramallo y Buenos Aires.',
+        buildBoxes: (r) => {
+          const pCnt = r < 0.12 ? 0 : Math.min(4, Math.max(1, Math.round(r * 4)));
+          const b = [
+            ...TRUCK_BASE('#0f172a'),
+            [0, 0.28, 0.19, 0.34, 0.36, 0.80, '#0ea5e9'],
+            [0, 0.28, 0.61, 0.30, 0.30, 0.06, r < 0.9 ? '#0f172a' : '#0284c7'],
+            ...TOP_STRIP_BOXES(r, 0.468, 0.20, 0.10, 0.70, '#facc15')
+          ];
+          if (r < 0.9) {
+            for (let i = 0; i < pCnt; i++) {
+              const cx = i % 2 === 0 ? -0.065 : 0.065;
+              const cy = i < 2 ? 0.21 : 0.33;
+              b.push([cx, cy, 0.635, 0.105, 0.08, 0.055, i % 2 === 0 ? '#f59e0b' : '#e2e8f0']);
+            }
+          }
+          if (r > 0.03) {
+            b.push([0.155, 0.15 + 0.13 * r, 0.66, 0.025, 0.26 * r, 0.02, '#facc15']);
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_coil', cat: 'ancla',
+        name: 'Camión Porta-Bobinas de Acero',
+        entity: 'Acería Ribereña del Norte (Ternium)',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Camino de la Costa (Acería ↔ Ramallo Cabecera)',
+        origin: 'Acería Ribereña del Norte (Ternium, Savio)',
+        cargo: 'Bobinas de acero laminado y perfilería siderúrgica pesada',
+        destination: 'Terminal Portuaria Bunge, Ramallo Cabecera y corredor RN 9',
+        visualNote: '<25% → plataforma con cunas vacías (0 bobinas); 25%–74% → 1 bobina metálica; ≥75% → 2 bobinas gigantes de acero.',
+        desc: 'Plataforma pesada con cunas metálicas para bobinas de acero laminado y perfilería naval.',
+        buildBoxes: (r) => {
+          const coils = r < 0.25 ? 0 : r < 0.75 ? 1 : 2;
+          const b = [
+            ...TRUCK_BASE('#b91c1c'),
+            [0, 0.14, 0.22, 0.34, 0.06, 0.88, '#475569'],
+            [0, 0.18, -0.02, 0.28, 0.03, 0.18, '#1e293b'],
+            [0, 0.18,  0.42, 0.28, 0.03, 0.18, '#1e293b']
+          ];
+          if (coils >= 1) b.push([0, 0.30, -0.02, 0.25, 0.28, 0.28, '#94a3b8']);
+          if (coils >= 2) b.push([0, 0.30,  0.42, 0.25, 0.28, 0.28, '#cbd5e1']);
+          return b;
+        }
+      },
+      {
+        id: 'truck_timber', cat: 'ancla',
+        name: 'Camión Forestal Rollizero',
+        entity: 'Planta Maderera del Litoral (Fiplasto)',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Ramallo Cabecera – Camino de la Costa – Acceso VR – RN 9',
+        origin: 'Montes forestales costeros y portales RN 9',
+        cargo: 'Rollizos de eucalipto para tableros de fibra y paneles CLT (M2.4-MAD)',
+        destination: 'Planta Maderera del Litoral (Fiplasto, Ramallo Cabecera)',
+        visualNote: '<20% → parantes vacíos (0); 20%–49% → 1 rollizo; 50%–79% → 2 rollizos; ≥80% → pila completa de 3 rollizos.',
+        desc: 'Abastece rollizos de eucalipto para tableros de fibra y paneles estructurales CLT (M2.4-MAD).',
+        buildBoxes: (r) => {
+          const logs = r < 0.2 ? 0 : r < 0.5 ? 1 : r < 0.8 ? 2 : 3;
+          const b = [
+            ...TRUCK_BASE('#15803d'),
+            [0, 0.14, 0.22, 0.32, 0.06, 0.88, '#334155'],
+            [-0.155, 0.28, -0.08, 0.025, 0.24, 0.025, '#475569'],
+            [ 0.155, 0.28, -0.08, 0.025, 0.24, 0.025, '#475569'],
+            [-0.155, 0.28,  0.52, 0.025, 0.24, 0.025, '#475569'],
+            [ 0.155, 0.28,  0.52, 0.025, 0.24, 0.025, '#475569']
+          ];
+          const logCoords = [
+            [-0.08, 0.23, '#92400e'],
+            [ 0.08, 0.23, '#78350f'],
+            [ 0.00, 0.34, '#a16207']
+          ];
+          for (let i = 0; i < logs; i++) {
+            const [lx, ly, col] = logCoords[i];
+            b.push([lx, ly, 0.22, 0.13, 0.13, 0.84, col]);
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_cattle', cat: 'ancla',
+        name: 'Camión Jaula de Hacienda',
+        entity: 'Frigorífico ArreBeef & Establecimientos Ganaderos',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Camino rural RN 9 – El Júpiter – Pérez Millán',
+        origin: 'Establecimientos rurales (El Júpiter, El Paraíso, RN 9) y corrales de costa',
+        cargo: 'Hacienda vacuna en pie destinada a faena y exportación',
+        destination: 'Frigorífico Pampeano ArreBeef (Pérez Millán)',
+        visualNote: 'Vacío → jaula abierta de listones sin animales; Parcial/Lleno → siluetas de ganado bovino proporcionales dentro de la jaula.',
+        desc: 'Traslada ganado en pie desde establecimientos rurales y corrales de emergencia hacia el frigorífico.',
+        buildBoxes: (r) => {
+          const cnt = r < 0.12 ? 0 : Math.min(6, Math.max(1, Math.round(r * 6)));
+          const slots = [
+            [-0.07, -0.06, '#f5f5f4', '#78350f'],
+            [ 0.07,  0.16, '#7c2d12', '#451a03'],
+            [-0.07,  0.38, '#9a3412', '#f5f5f4'],
+            [ 0.07, -0.06, '#451a03', '#f5f5f4'],
+            [-0.07,  0.16, '#e7e5e4', '#451a03'],
+            [ 0.07,  0.38, '#b45309', '#78350f']
+          ];
+          const b = [
+            ...TRUCK_BASE('#78350f'),
+            [0, 0.14, 0.22, 0.34, 0.04, 0.86, '#451a03'],
+            [0, 0.30, -0.195, 0.34, 0.32, 0.032, '#b45309'],
+            [0, 0.30,  0.635, 0.34, 0.32, 0.032, '#b45309'],
+            [-0.162, 0.20, 0.22, 0.022, 0.045, 0.86, '#b45309'],
+            [ 0.162, 0.20, 0.22, 0.022, 0.045, 0.86, '#b45309'],
+            [-0.162, 0.31, 0.22, 0.022, 0.045, 0.86, '#b45309'],
+            [ 0.162, 0.31, 0.22, 0.022, 0.045, 0.86, '#b45309'],
+            [-0.162, 0.42, 0.22, 0.022, 0.045, 0.86, '#b45309'],
+            [ 0.162, 0.42, 0.22, 0.022, 0.045, 0.86, '#b45309']
+          ];
+          for (let i = 0; i < cnt; i++) {
+            const [cx, cz, coat, head] = slots[i];
+            b.push(...COW_BOXES(cx, 0.16, cz, coat, head, 0.85));
+          }
+          return b;
+        }
+      },
+      {
+        id: 'truck_vactor', cat: 'ancla',
+        name: 'Camión Atmosférico / Vactor',
+        entity: 'COOSPRAL — Agua y Saneamiento',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Ramallo Cabecera ↔ Camino de la Costa ↔ Villa Ramallo',
+        origin: 'Planta COOSPRAL (Ramallo Cabecera)',
+        cargo: 'Desobstrucción hidráulica, lodos sanitarios y mantenimiento de agua regenerada',
+        destination: 'Redes cloacales de Ramallo Cabecera, Camino de la Costa y Villa Ramallo',
+        visualNote: 'Indicador lateral y superior cian en la cisterna escalando progresivamente de 0% a 100% de llenado.',
+        desc: 'Unidad hidráulica desobstructora y cisterna de mantenimiento de la red cloacal y el anillo de agua regenerada.',
+        buildBoxes: (r) => [
+          ...TRUCK_BASE('#0284c7'),
+          [0, 0.30, 0.20, 0.32, 0.30, 0.82, '#38bdf8'],
+          ...TANK_GAUGE_BOXES(r, 0.30, 0.20, 0.168, 0.70, '#22d3ee'),
+          ...TOP_STRIP_BOXES(r, 0.46, 0.22, 0.07, 0.56, '#22d3ee'),
+          [0, 0.48, -0.08, 0.07, 0.10, 0.40, '#f59e0b']
+        ]
+      },
+      {
+        id: 'ambulance', cat: 'ancla',
+        name: 'Ambulancia UTIM Tier 0',
+        entity: 'Hospital Regional José María Gomendio (M5.2-HOS)',
+        trigger: 'Activa desde Mes 1',
+        corridor: 'RP 51 (Ramallo Cabecera ↔ Paraje Zino)',
+        origin: 'Hospital Regional José María Gomendio (Ramallo Cabecera)',
+        cargo: 'Emergencias médicas de terapia intensiva móvil (UTIM Tier 0)',
+        destination: 'Localidades rurales (Paraje Zino, Pérez Millán, VR) y derivaciones RP 51',
+        visualNote: 'En retorno (≤20%) → balizas apagadas; En misión activa (>20%) → barral azul/rojo pulsante de alta visibilidad.',
+        desc: 'Unidad de terapia intensiva móvil para emergencias en el partido y derivaciones de alta complejidad.',
+        buildBoxes: (r) => {
+          const on = r > 0.2;
+          return [
+            ...WHEEL_BOXES([-0.22, 0.22]),
+            [0, 0.22, 0, 0.32, 0.28, 0.72, '#f8fafc'],
+            [0, 0.22, 0.04, 0.34, 0.06, 0.56, '#dc2626'],
+            [0, 0.365, 0.10, 0.16, 0.02, 0.05, '#dc2626'],
+            [0, 0.365, 0.10, 0.05, 0.02, 0.16, '#dc2626'],
+            [-0.07, 0.39, -0.18, 0.10, 0.055, 0.06, on ? '#38bdf8' : '#334155'],
+            [ 0.07, 0.39, -0.18, 0.10, 0.055, 0.06, on ? '#f87171' : '#334155']
+          ];
+        }
+      },
+      {
+        id: 'patrol_rural', cat: 'ancla',
+        name: 'Móvil 4×4 Patrulla Rural',
+        entity: 'Palacio Municipal & Seguridad Rural',
+        trigger: 'Activo desde Mes 1',
+        corridor: 'Camino de tierra Paraje Zino – Paraje Mutti – RN 9',
+        origin: 'Palacio Municipal y Destacamento de Seguridad Rural (Zino)',
+        cargo: 'Vigilancia rural, acompañamiento escolar y control de caminos del oeste',
+        destination: 'Circuito Paraje Zino – Paraje Mutti – El Júpiter – accesos RN 9',
+        visualNote: 'En base (≤20%) → barral apagado; En operativo (>20%) → baliza azul pulsante y equipamiento visible en la caja.',
+        desc: 'Camioneta todo terreno de vigilancia rural, acompañamiento escolar y control de caminos del oeste.',
+        buildBoxes: (r) => {
+          const on = r > 0.2;
+          const b = [
+            ...WHEEL_BOXES([-0.20, 0.20]),
+            [0, 0.18, 0, 0.28, 0.16, 0.64, '#1e3a8a'],
+            [0, 0.30, -0.05, 0.26, 0.12, 0.28, '#f8fafc'],
+            [-0.055, 0.385, -0.05, 0.085, 0.045, 0.05, on ? '#38bdf8' : '#334155'],
+            [ 0.055, 0.385, -0.05, 0.085, 0.045, 0.05, on ? '#93c5fd' : '#334155']
+          ];
+          if (r > 0.35) b.push([0, 0.28, 0.20, 0.20, 0.08, 0.16, '#f59e0b']);
+          return b;
+        }
+      },
+
+      // ---- SINERGIAS PRODUCTIVAS E IT (4) ----
+      {
+        id: 'truck_mixer', cat: 'sinergia',
+        name: 'Hormigonera / Batea de Escoria',
+        entity: 'Sinergia #1: Escoria Vial (syn_escoria)',
+        trigger: 'Aparece al activar la sinergia syn_escoria',
+        corridor: 'Acceso Savio – RN 9 – Villa Ramallo',
+        origin: 'Acería Ternium (planta de valorización de escoria siderúrgica)',
+        cargo: 'Hormigón elaborado y agregados inertes de escoria para consolidación vial',
+        destination: 'Obras viales en Acceso Savio, Villa Ramallo y caminos de acceso',
+        visualNote: 'Tambor blanco con franjas de giro + banda naranja de llenado que se expande de 0% a 100% según carga.',
+        desc: 'Transporta hormigón y agregados inertes de escoria siderúrgica para consolidación vial y premoldeados.',
+        buildBoxes: (r) => {
+          const band = 0.08 + r * 0.54;
+          const b = [
+            ...TRUCK_BASE('#ea580c'),
+            [0, 0.32, 0.20, 0.32, 0.30, 0.78, '#f8fafc'],
+            [0, 0.32, -0.04, 0.34, 0.32, 0.05, '#334155'],
+            [0, 0.32,  0.44, 0.34, 0.32, 0.05, '#334155'],
+            [0, 0.22,  0.62, 0.14, 0.08, 0.14, r > 0.25 ? '#94a3b8' : '#334155']
+          ];
+          if (r > 0.04) b.push([0, 0.32, 0.20, 0.355, 0.33, band, '#f97316']);
+          return b;
+        }
+      },
+      {
+        id: 'truck_modular', cat: 'sinergia',
+        name: 'Carretón de Vivienda Modular / Silos',
+        entity: 'Sinergia #2: Polo Metalmecánico (syn_metalmecanica)',
+        trigger: 'Aparece al activar la sinergia syn_metalmecanica',
+        corridor: 'RN 9 – Villa Ramallo – Camino de la Costa – Ramallo',
+        origin: 'Polo Metalmecánico y Planta Maderera (Ramallo / Villa Ramallo)',
+        cargo: 'Viviendas modulares en steel framing y componentes de silos metálicos',
+        destination: 'Expansión urbana de Ramallo, Villa Ramallo y envíos por RN 9',
+        visualNote: '<35% → carretón vacío; 35%–79% → estructura parcial de acero (steel frame); ≥80% → módulo habitacional completo.',
+        desc: 'Semirremolque ancho que traslada módulos habitacionales en steel framing y componentes de silos metálicos.',
+        buildBoxes: (r) => {
+          const b = [
+            ...TRUCK_BASE('#0f766e'),
+            [0, 0.13, 0.24, 0.40, 0.06, 0.94, '#334155'],
+            [-0.19, 0.165, 0.69, 0.04, 0.03, 0.04, '#f59e0b'],
+            [ 0.19, 0.165, 0.69, 0.04, 0.03, 0.04, '#f59e0b']
+          ];
+          if (r >= 0.35 && r < 0.8) {
+            b.push(
+              [0, 0.175, 0.24, 0.40, 0.03, 0.82, '#64748b'],
+              [-0.19, 0.32, -0.14, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [ 0.19, 0.32, -0.14, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [-0.19, 0.32,  0.24, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [ 0.19, 0.32,  0.24, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [-0.19, 0.32,  0.62, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [ 0.19, 0.32,  0.62, 0.03, 0.30, 0.03, '#cbd5e1'],
+              [-0.19, 0.47,  0.24, 0.03, 0.03, 0.82, '#cbd5e1'],
+              [ 0.19, 0.47,  0.24, 0.03, 0.03, 0.82, '#cbd5e1'],
+              [0, 0.47, -0.14, 0.41, 0.03, 0.03, '#14b8a6'],
+              [0, 0.47,  0.62, 0.41, 0.03, 0.03, '#14b8a6']
+            );
+          } else if (r >= 0.8) {
+            b.push(
+              [0, 0.32, 0.24, 0.42, 0.34, 0.84, '#e2e8f0'],
+              [0, 0.34, 0.24, 0.44, 0.12, 0.54, '#14b8a6'],
+              [0, 0.505, 0.24, 0.44, 0.035, 0.86, '#0f766e']
+            );
+          }
+          return b;
+        }
+      },
+      {
+        id: 'tanker_bio', cat: 'sinergia',
+        name: 'Cisterna Biodiésel / Fertilizante',
+        entity: 'Sinergia #4 Biodiésel / #6 Fertilizantes',
+        trigger: 'Aparece al activar syn_biodiesel o syn_fertilizantes',
+        corridor: 'Puerto / Camino de la Costa – Ramallo – RP 51',
+        origin: 'Cooperativa Agraria Central y Complejo Portuario',
+        cargo: 'Biodiésel renovable y fertilizantes líquidos para el agro regional',
+        destination: 'Establecimientos agropecuarios por RP 51 y flota portuaria',
+        visualNote: 'Medidor lateral verde-lima luminoso a lo largo del tanque escalando de 0% a 100%.',
+        desc: 'Cisterna metálica de biocombustibles y fertilizantes líquidos para abastecer el agro y el corredor portuario.',
+        buildBoxes: (r) => [
+          ...TRUCK_BASE('#65a30d'),
+          [0, 0.30, 0.22, 0.33, 0.31, 0.86, '#eab308'],
+          ...TANK_GAUGE_BOXES(r, 0.30, 0.22, 0.172, 0.74, '#a3e635'),
+          [0, 0.47, 0.22, 0.10, 0.04, 0.56, '#15803d']
+        ]
+      },
+      {
+        id: 'drone_port', cat: 'sinergia',
+        name: 'Dron / AGV Smart Port',
+        entity: 'Sinergia #7 Data Center / #8 IndTech Smart Port',
+        trigger: 'Aparece al activar syn_indtech o syn_datacenter',
+        corridor: 'Vuelo costero Puerto Bunge ↔ Ramallo ↔ Paso El Tonelero',
+        origin: 'Hub IndTech & Data Center Smart Port (Terminal Bunge)',
+        cargo: 'Telemetría de calado, inspección portuaria y monitoreo ambiental costero',
+        destination: 'Puerto Bunge, costa de Ramallo, Paso El Tonelero y COMIRSA',
+        visualNote: 'Sensor óptico inferior y barra de telemetría superior brillan y se llenan de 0% a 100% en vuelo activo.',
+        desc: 'Cuadricóptero autónomo de inspección portuaria, control ambiental costero y telemetría de calado en tiempo real.',
+        buildBoxes: (r) => {
+          const b = [
+            [0, 0.45, 0, 0.28, 0.10, 0.28, r > 0.2 ? '#06b6d4' : '#0e7490'],
+            [0, 0.36, 0, 0.09, 0.07, 0.09, r > 0.15 ? '#67e8f9' : '#334155'],
+            ...TOP_STRIP_BOXES(r, 0.515, 0, 0.12, 0.20, '#67e8f9'),
+            [-0.24, 0.50, -0.24, 0.20, 0.03, 0.20, '#e0f2fe'],
+            [ 0.24, 0.50, -0.24, 0.20, 0.03, 0.20, '#e0f2fe'],
+            [-0.24, 0.50,  0.24, 0.20, 0.03, 0.20, '#e0f2fe'],
+            [ 0.24, 0.50,  0.24, 0.20, 0.03, 0.20, '#e0f2fe']
+          ];
+          if (r > 0.25) b.push([0, 0.20, 0, 0.16, 0.22, 0.16, '#22d3ee']);
+          return b;
+        }
+      },
+
+      // ---- SLOTS MODULARES 2040 (5) ----
+      {
+        id: 'tanker_h2', cat: 'slot',
+        name: 'Tubo-Remolque de Hidrógeno Verde (H₂)',
+        entity: 'Slot M1.2-PRK (COMIRSA 500 kV)',
+        trigger: 'Aparece cuando el slot M1.2-PRK está activo',
+        corridor: 'Camino de la Costa (COMIRSA ↔ Acería ↔ Puerto)',
+        origin: 'Hub de Electrólisis 500 kV en Parque COMIRSA (M1.2-PRK)',
+        cargo: 'Hidrógeno verde (H₂) criogénico para descarbonización industrial',
+        destination: 'Acería H₂-DRI (Ternium) y muelle limpio en Terminal Portuaria Bunge',
+        visualNote: 'Los 3 tubos criogénicos se encienden progresivamente (0 → 1 → 2 → 3 tubos cian iluminados) + barra lateral 0–100%.',
+        desc: 'Batería de tubos criogénicos presurizados que transportan H₂ verde desde electrólisis hacia la acería H₂-DRI y el puerto.',
+        buildBoxes: (r) => {
+          const lit = r < 0.2 ? 0 : r < 0.55 ? 1 : r < 0.85 ? 2 : 3;
+          return [
+            ...TRUCK_BASE('#0891b2'),
+            [0, 0.14, 0.22, 0.34, 0.06, 0.88, '#1e293b'],
+            [-0.10, 0.30, 0.22, 0.10, 0.11, 0.86, lit >= 1 ? '#22d3ee' : '#475569'],
+            [ 0.00, 0.30, 0.22, 0.10, 0.11, 0.86, lit >= 2 ? '#67e8f9' : '#475569'],
+            [ 0.10, 0.30, 0.22, 0.10, 0.11, 0.86, lit >= 3 ? '#22d3ee' : '#475569'],
+            ...TANK_GAUGE_BOXES(r, 0.165, 0.22, 0.175, 0.76, '#67e8f9')
+          ];
+        }
+      },
+      {
+        id: 'tanker_rng', cat: 'slot',
+        name: 'Cisterna RNG / Bio-CO₂ / SAF',
+        entity: 'Slot M3.1-FRG (Frigorífico ArreBeef)',
+        trigger: 'Aparece cuando el slot M3.1-FRG está activo',
+        corridor: 'Pérez Millán – Camino 087-08 – RP 51 – Ramallo',
+        origin: 'Biodigestor y planta RNG/Bio-CO₂ en Frigorífico ArreBeef (M3.1-FRG)',
+        cargo: 'Biometano renovable (RNG), bio-CO₂ para carbonatación y combustible SAF',
+        destination: 'Acería Ternium, flota pesada en Ramallo Cabecera y red industrial',
+        visualNote: 'Indicador lateral y superior verde esmeralda que crece de 0% a 100% con la presurización del tanque.',
+        desc: 'Cisterna blanca de biometano (RNG), CO₂ biogénico para carbonatación mineral y combustible sustentable SAF.',
+        buildBoxes: (r) => [
+          ...TRUCK_BASE('#059669'),
+          [0, 0.30, 0.22, 0.33, 0.31, 0.86, '#ecfdf5'],
+          ...TANK_GAUGE_BOXES(r, 0.30, 0.22, 0.172, 0.74, '#34d399'),
+          ...TOP_STRIP_BOXES(r, 0.47, 0.22, 0.07, 0.66, '#34d399')
+        ]
+      },
+      {
+        id: 'agrobot_rtk', cat: 'slot',
+        name: 'Unidad Agro-Robótica Eléctrica RTK',
+        entity: 'Slot M3.3-COP (Cooperativa Agraria)',
+        trigger: 'Aparece cuando el slot M3.3-COP está activo',
+        corridor: 'Caminos rurales Paraje Zino – Paraje El Júpiter',
+        origin: 'Hub Agro-Tech de la Cooperativa Agraria Central (M3.3-COP)',
+        cargo: 'Aplicación selectiva RTK (-70% agroquímicos) y certificación carbono EUDR',
+        destination: 'Lotes agrícolas de Paraje Zino, Paraje El Júpiter y Paraje Mutti',
+        visualNote: 'Baliza RTK amarilla en mástil + sensor frontal verde e indicador de labor sobre el techo solar (0–100%).',
+        desc: 'Robot agrícola solar liviano guiado por RTK centimétrico que recorta un 70% los agroquímicos y certifica carbono EUDR.',
+        buildBoxes: (r) => [
+          ...WHEEL_BOXES([-0.18, 0.18]),
+          [0, 0.18, 0, 0.38, 0.10, 0.44, '#10b981'],
+          [0, 0.18, -0.23, 0.30, 0.04, 0.03, r > 0.15 ? '#4ade80' : '#334155'],
+          [0, 0.34, 0, 0.42, 0.04, 0.48, '#1e3a8a'],
+          ...TOP_STRIP_BOXES(r, 0.368, 0.04, 0.14, 0.34, '#4ade80'),
+          [0, 0.46, -0.14, 0.05, 0.22, 0.05, '#facc15'],
+          [0, 0.59, -0.14, 0.09, 0.09, 0.09, r > 0.15 ? '#fef08a' : '#475569']
+        ]
+      },
+      {
+        id: 'metro_tram', cat: 'slot',
+        name: 'Metro-Tranvía Eléctrico Autónomo Mitre',
+        entity: 'Slot M5.1-FER (Red Ferroviaria)',
+        trigger: 'Aparece cuando el slot M5.1-FER está activo',
+        corridor: 'Corredor FC Mitre (Savio ↔ Villa Ramallo ↔ El Paraíso)',
+        origin: 'Estación Savio y Estación Villa Ramallo (corredor FC Mitre)',
+        cargo: 'Pasajeros urbanos limpios y circuito turístico de fin de semana',
+        destination: 'Villa Ramallo, Estación El Paraíso y conexión Savio–San Nicolás',
+        visualNote: 'Vacío → ventanillas apagadas; Ocupado → brillo cálido interior, siluetas en los 3 coches y barras de ocupación en techo.',
+        desc: 'Formación eléctrica liviana de 3 coches articulados para transporte limpio de pasajeros y desvío turístico en fines de semana.',
+        buildBoxes: (r) => {
+          const pax = r < 0.15 ? 0 : r < 0.55 ? 1 : r < 0.85 ? 2 : 3;
+          const winCol = r > 0.55 ? '#fde047' : r > 0.15 ? '#fde68a' : '#475569';
+          const b = [];
+          for (const cz of [-0.65, 0.00, 0.65]) {
+            b.push(
+              [0, 0.14, cz, 0.38, 0.14, 0.56, '#f8fafc'],
+              [0, 0.34, cz, 0.38, 0.06, 0.56, '#f8fafc'],
+              [0, 0.25, cz, 0.395, 0.115, 0.48, winCol],
+              [0, 0.39, cz, 0.26, 0.04, 0.42, '#14b8a6'],
+              ...TOP_STRIP_BOXES(r, 0.415, cz, 0.09, 0.34, '#fde047')
+            );
+            const zs = [-0.15, 0.0, 0.15];
+            for (let p = 0; p < pax; p++) {
+              b.push([(p % 2 === 0 ? -0.18 : 0.18), 0.25, cz + zs[p], 0.04, 0.085, 0.06, '#0f172a']);
+            }
+          }
+          return b;
+        }
+      },
+      {
+        id: 'ecoshuttle', cat: 'slot',
+        name: 'Lanzadera Eléctrica Turística',
+        entity: 'Eje 7: Geoparque, Termas y Cupos (M7.1–M7.3)',
+        trigger: 'Aparece al activar M7.1-GEO, M7.2-TER o M7.3-PAT',
+        corridor: 'Circuito El Paraíso – Termas – Villa Ramallo',
+        origin: 'Centro de Visitantes El Paraíso y Villa Ramallo',
+        cargo: 'Visitantes y turistas en movilidad eléctrica silenciosa (≤45 dBA)',
+        destination: 'Geoparque, Termas, Paso El Tonelero y costa protegida de Ramallo',
+        visualNote: 'Vacía → cabina apagada; Ocupada → resplandor cálido interior, siluetas de turistas y barra de cupo en techo.',
+        desc: 'Minibús eléctrico silencioso (≤ 45 dBA) para redistribuir visitantes y proteger el Camping y las barrancas del Paraná.',
+        buildBoxes: (r) => {
+          const pax = r < 0.14 ? 0 : Math.min(4, Math.max(1, Math.round(r * 4)));
+          const winCol = r > 0.55 ? '#fde047' : r > 0.15 ? '#fef3c7' : '#475569';
+          const b = [
+            ...WHEEL_BOXES([-0.24, 0.24]),
+            [0, 0.15, 0, 0.34, 0.14, 0.78, '#14b8a6'],
+            [0, 0.365, 0, 0.34, 0.05, 0.78, '#14b8a6'],
+            [0, 0.27, 0, 0.355, 0.135, 0.68, winCol],
+            [0, 0.40, 0, 0.28, 0.035, 0.64, '#0f766e'],
+            ...TOP_STRIP_BOXES(r, 0.422, 0, 0.10, 0.44, '#fde047')
+          ];
+          const zs = [-0.18, -0.06, 0.08, 0.20];
+          for (let i = 0; i < pax; i++) {
+            b.push([(i % 2 === 0 ? -0.16 : 0.16), 0.27, zs[i], 0.04, 0.09, 0.06, '#0f172a']);
+          }
+          return b;
+        }
+      },
+
+      // ---- OBRAS LOCALES Y EMERGENCIAS CLIMÁTICAS (2) ----
+      {
+        id: 'grader_vial', cat: 'obra',
+        name: 'Motoniveladora / Maquinaria Vial',
+        entity: 'Obras Rurales (Base Vial Las Bahamas, Mutti, El Júpiter)',
+        trigger: 'Aparece al completar w_base_vial, w_entoscado_mutti o w_acceso_el_jupiter',
+        corridor: 'Caminos de tierra del interior rural (Zino ↔ Mutti)',
+        origin: 'Base Vial Las Bahamas y obrador rural municipal',
+        cargo: 'Abovedado, cunetas y entoscado de la red vial rural no pavimentada',
+        destination: 'Caminos rurales de Paraje Zino, Paraje Mutti y Paraje El Júpiter',
+        visualNote: 'Baliza ámbar en cabina + cuchilla baja en labor activa + indicador de avance vial sobre el chasis (0–100%).',
+        desc: 'Mantiene el abovedado, cunetas y entoscado de la red vial rural para garantizar salida de cosecha y transporte escolar.',
+        buildBoxes: (r) => {
+          const working = r > 0.2;
+          return [
+            ...WHEEL_BOXES([-0.32, 0.16, 0.34]),
+            [0, 0.20, -0.05, 0.16, 0.10, 0.68, '#eab308'],
+            [0, 0.32,  0.24, 0.28, 0.28, 0.34, '#facc15'],
+            [0, 0.49,  0.24, 0.08, 0.06, 0.08, working ? '#fef08a' : '#475569'],
+            ...TOP_STRIP_BOXES(r, 0.26, -0.14, 0.09, 0.36, '#fbbf24'),
+            [0, working ? 0.08 : 0.125, -0.06, 0.44, 0.10, 0.08, '#475569']
+          ];
+        }
+      },
+      {
+        id: 'fire_truck', cat: 'obra',
+        name: 'Autobomba / Brigada de Emergencias',
+        entity: 'Defensa Civil · Humo Isleño y Crecidas',
+        trigger: 'Aparece ante humo de islas (>25%) o alerta de crecida del Paraná',
+        corridor: 'Camino de la Costa (Ramallo ↔ Paso El Tonelero)',
+        origin: 'Cuartel de Bomberos y Defensa Civil (Ramallo Cabecera)',
+        cargo: 'Combate de incendios en islas/pastizales y asistencia ante crecidas del Paraná',
+        destination: 'Costa del Paraná (Ramallo ↔ Paso El Tonelero) y focos de emergencia',
+        visualNote: 'En base (≤20%) → balizas apagadas y tanque bajo; En operativo (>20%) → barral rojo/ámbar pulsante y nivel de agua cian.',
+        desc: 'Despliegue rápido de bomberos y Defensa Civil frente a incendios en pajonales de Entre Ríos o emergencias hídricas.',
+        buildBoxes: (r) => {
+          const on = r > 0.2;
+          return [
+            ...TRUCK_BASE('#dc2626'),
+            [0, 0.28, 0.18, 0.34, 0.34, 0.78, '#dc2626'],
+            ...TANK_GAUGE_BOXES(r, 0.28, 0.18, 0.175, 0.62, '#38bdf8'),
+            [0, 0.47, 0.16, 0.14, 0.04, 0.76, '#e2e8f0'],
+            [-0.07, 0.425, -0.44, 0.10, 0.055, 0.06, on ? '#f87171' : '#334155'],
+            [ 0.07, 0.425, -0.44, 0.10, 0.055, 0.06, on ? '#fef08a' : '#334155']
+          ];
+        }
+      }
+    ];
+
+    const CAT_LABELS = {
+      all: 'Todos',
+      ancla: 'Entidades Ancla',
+      sinergia: 'Sinergias',
+      slot: 'Slots 2040',
+      obra: 'Obras y Emergencias'
+    };
+
+    // Tiny zero-dependency isometric 3D box renderer for interactive card previews
+    function shadeHex(hex, factor) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+      const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+      const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function renderVehicle3D(canvas, boxes, yaw) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 300;
+      const h = canvas.clientHeight || 182;
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const pitch = 0.46;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const scale = Math.min(w, h) * 0.45;
+      const cx = w * 0.5, cy = h * 0.62;
+
+      const proj = (x, y, z) => {
+        const rx = x * cosY - z * sinY;
+        const rz = x * sinY + z * cosY;
+        const py = y * cosP - rz * sinP;
+        const pz = y * sinP + rz * cosP;
+        return { x: cx + rx * scale, y: cy - py * scale, z: pz };
+      };
+
+      // Subtle ground disc
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 12, scale * 0.85, scale * 0.34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fill();
+
+      const faces = [];
+      const FACE_IDX = [
+        { idx: [0, 1, 2, 3], shade: 0.72 },
+        { idx: [4, 5, 6, 7], shade: 0.82 },
+        { idx: [3, 2, 6, 7], shade: 1.08 },
+        { idx: [0, 1, 5, 4], shade: 0.55 },
+        { idx: [1, 2, 6, 5], shade: 0.90 },
+        { idx: [0, 3, 7, 4], shade: 0.68 }
+      ];
+
+      for (const [bx, by, bz, bw, bh, bd, col] of boxes) {
+        const hx = bw / 2, hy = bh / 2, hz = bd / 2;
+        const v = [
+          proj(bx - hx, by - hy, bz - hz),
+          proj(bx + hx, by - hy, bz - hz),
+          proj(bx + hx, by + hy, bz - hz),
+          proj(bx - hx, by + hy, bz - hz),
+          proj(bx - hx, by - hy, bz + hz),
+          proj(bx + hx, by - hy, bz + hz),
+          proj(bx + hx, by + hy, bz + hz),
+          proj(bx - hx, by + hy, bz + hz)
+        ];
+        for (const f of FACE_IDX) {
+          const pts = f.idx.map((i) => v[i]);
+          const depth = (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4;
+          faces.push({ pts, depth, color: shadeHex(col, f.shade) });
+        }
+      }
+
+      faces.sort((a, b) => a.depth - b.depth);
+      for (const f of faces) {
+        ctx.beginPath();
+        ctx.moveTo(f.pts[0].x, f.pts[0].y);
+        ctx.lineTo(f.pts[1].x, f.pts[1].y);
+        ctx.lineTo(f.pts[2].x, f.pts[2].y);
+        ctx.lineTo(f.pts[3].x, f.pts[3].y);
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    let activeCat = 'all';
+    let searchQuery = '';
+    let simLoadPct = 100;
+    const renderEntries = [];
+
+    function getLoadStateLabel(pct) {
+      if (pct <= 10) return { text: `${pct}% · Vacío`, cls: 'empty' };
+      if (pct < 85) return { text: `${pct}% · Parcial`, cls: 'partial' };
+      return { text: `${pct}% · Lleno`, cls: 'full' };
+    }
+
+    function updateLoadSimulation(pct) {
+      simLoadPct = Math.max(0, Math.min(100, Number(pct) || 0));
+      const ratio = simLoadPct / 100;
+      const slider = document.getElementById('loadSlider');
+      slider.value = String(simLoadPct);
+
+      const badge = document.getElementById('loadBadge');
+      const state = getLoadStateLabel(simLoadPct);
+      badge.textContent = state.text;
+      badge.className = `load-sim-badge ${state.cls}`;
+
+      document.querySelectorAll('.load-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.load) === simLoadPct);
+      });
+
+      for (const e of renderEntries) {
+        e.boxes = e.vehicle.buildBoxes(ratio);
+        e.chip.textContent = `Carga ${simLoadPct}%`;
+      }
+    }
+
+    function renderFilters() {
+      const container = document.getElementById('filters');
+      container.innerHTML = '';
+      for (const key of Object.keys(CAT_LABELS)) {
+        const count = key === 'all' ? VEHICLES.length : VEHICLES.filter((v) => v.cat === key).length;
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (activeCat === key ? ' active' : '');
+        btn.textContent = `${CAT_LABELS[key]} (${count})`;
+        btn.onclick = () => { activeCat = key; renderFilters(); renderCards(); };
+        container.appendChild(btn);
+      }
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      renderEntries.length = 0;
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = VEHICLES.filter((v) => {
+        if (activeCat !== 'all' && v.cat !== activeCat) return false;
+        if (!q) return true;
+        return (
+          v.name.toLowerCase().includes(q) ||
+          v.entity.toLowerCase().includes(q) ||
+          v.desc.toLowerCase().includes(q) ||
+          v.corridor.toLowerCase().includes(q) ||
+          v.origin.toLowerCase().includes(q) ||
+          v.cargo.toLowerCase().includes(q) ||
+          v.destination.toLowerCase().includes(q) ||
+          v.visualNote.toLowerCase().includes(q) ||
+          v.id.toLowerCase().includes(q)
+        );
+      });
+
+      const ratio = simLoadPct / 100;
+
+      for (const v of filtered) {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="stage">
+            <canvas></canvas>
+            <span class="cat-badge cat-${v.cat}">${CAT_LABELS[v.cat]}</span>
+            <span class="load-chip">Carga ${simLoadPct}%</span>
+            <span class="drag-hint">Arrastrá para rotar</span>
+          </div>
+          <div class="body">
+            <h2 class="title">${v.name}</h2>
+            <p class="desc">${v.desc}</p>
+            <div class="supply-chain">
+              <div class="sc-row"><span class="sc-label">Origen típico:</span><span>${v.origin}</span></div>
+              <div class="sc-row"><span class="sc-label">Carga / Misión:</span><span>${v.cargo}</span></div>
+              <div class="sc-row"><span class="sc-label">Destino típico:</span><span>${v.destination}</span></div>
+              <div class="sc-visual"><strong>Visual (vacío → lleno):</strong> ${v.visualNote}</div>
+            </div>
+            <div class="meta">
+              <div><strong>Entidad:</strong> ${v.entity}</div>
+              <div><strong>Activación:</strong> ${v.trigger}</div>
+              <div><strong>Corredor:</strong> ${v.corridor} · <span class="code">${v.id}</span></div>
+            </div>
+          </div>
+        `;
+        const stage = card.querySelector('.stage');
+        const canvas = card.querySelector('canvas');
+        const chip = card.querySelector('.load-chip');
+        const entry = {
+          vehicle: v,
+          canvas,
+          chip,
+          boxes: v.buildBoxes(ratio),
+          yaw: -0.65,
+          dragging: false,
+          lastX: 0
+        };
+        stage.addEventListener('pointerdown', (e) => {
+          entry.dragging = true;
+          entry.lastX = e.clientX;
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', (e) => {
+          if (!entry.dragging) return;
+          entry.yaw += (e.clientX - entry.lastX) * 0.015;
+          entry.lastX = e.clientX;
+        });
+        const stopDrag = () => { entry.dragging = false; };
+        stage.addEventListener('pointerup', stopDrag);
+        stage.addEventListener('pointercancel', stopDrag);
+        renderEntries.push(entry);
+        grid.appendChild(card);
+      }
+    }
+
+    function animate() {
+      for (const e of renderEntries) {
+        if (!e.dragging) e.yaw += 0.008;
+        renderVehicle3D(e.canvas, e.boxes, e.yaw);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    document.getElementById('loadSlider').addEventListener('input', (e) => {
+      updateLoadSimulation(e.target.value);
+    });
+
+    document.querySelectorAll('.load-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        updateLoadSimulation(btn.dataset.load);
+      });
+    });
+
+    renderFilters();
+    renderCards();
+    updateLoadSimulation(100);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

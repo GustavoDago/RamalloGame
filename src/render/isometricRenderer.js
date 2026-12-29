@@ -893,7 +893,7 @@ export class IsometricRenderer {
       el_tonelero: { dx: 44, dy: -22 },
       paraje_zino: { dx: -44, dy: 18 },
       paraje_mutti: { dx: -42, dy: 18 },
-      costa_brava: { dx: 46, dy: 16 },
+      el_jupiter: { dx: 46, dy: 16 },
       san_pedro: { dx: 48, dy: -6 },
       hidrovia_mundo: { dx: 10, dy: -10 }
     };

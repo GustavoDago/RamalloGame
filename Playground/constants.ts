@@ -323,11 +323,23 @@ export function getConfig<K extends ConfigKey>(
 
 export const PRESETS = {};
 
-/** Grid topology dimensions (84x84 expanded high-resolution Partido de Ramallo diorama). */
-export const GRID_SIZE = 84;
-export const TILE_WORLD_SIZE = 1.2;
+/** Grid topology dimensions (168x168 high-resolution Partido de Ramallo diorama, 2x per axis). */
+export const BASE_GRID_SIZE = 84;
+export const GRID_SCALE = 2;
+export const GRID_SIZE = BASE_GRID_SIZE * GRID_SCALE;
+export const TILE_WORLD_SIZE = 1.2 / GRID_SCALE;
 export const WORLD_SPAN = GRID_SIZE * TILE_WORLD_SIZE;
 export const HALF_WORLD = WORLD_SPAN / 2;
+
+/** Maps continuous base (84x84) coordinates to the exact same world position on the scaled grid. */
+export function baseToGrid(b: number): number {
+  return b * GRID_SCALE + (GRID_SCALE - 1) * 0.5;
+}
+
+/** Maps integer base (84x84) tile coordinates to integer tile coordinates on the scaled grid. */
+export function baseToGridInt(b: number): number {
+  return Math.round(b * GRID_SCALE);
+}
 
 export function gridToWorld(gx: number, gz: number): [number, number] {
   return [

@@ -1,15 +1,42 @@
 import {useFrame} from '@react-three/fiber';
-import React, {useEffect, useMemo, useRef} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import * as THREE from 'three';
 import {HALF_WORLD, THEME, gridToWorld} from '../constants';
+import {
+  LogisticsRuntime,
+  createLogisticsRuntime,
+  getLogisticsSnapshot,
+  getVehicleAgent,
+  getVehicleWorldPosition,
+  stepLogistics,
+} from '../logisticsEngine';
+import type {
+  LogisticsSnapshot,
+  LogisticsVehicleAgent,
+  VehicleKind,
+  VehiclePhase,
+} from '../logisticsTypes';
 import {ARROYO_HERMANAS_POINTS, ARROYO_RAMALLO_POINTS} from '../simulation';
 import {
   LayerMode,
   ModularAttachment,
   ModularLoopCategory,
   ModularModuleDef,
+  RamalloSimState,
   SynergyProject,
 } from '../types';
+import {VehicleLoadBar3D, VehicleModel3D} from './SpecializedVehicles3D';
+
+export type SimSpeed = 0 | 1 | 2 | 3;
+
+export type SelectedVehicleInfo = LogisticsVehicleAgent;
 
 // ============================================================================
 // SURROUNDING CONTINUOUS PAMPA TERRAIN (Eliminates ocean look on West/South)
@@ -351,618 +378,327 @@ export function HorizonHazeWall({color}: {color: string}) {
 }
 
 // ============================================================================
-// HIGH-DEFINITION ANIMATED VEHICLES IN TRANSIT (Ships, Barges, Trains, Buses, Trucks)
+// LIVE MULTI-MODAL LOGISTICS FLEET (All 24 Ramallo Vehicles + Real Supply Chains)
 // ============================================================================
 
-interface RouteDef {
+interface VehicleRosterItem {
   id: string;
-  kind:
-    | 'panamax'
-    | 'barge'
-    | 'train'
-    | 'bus'
-    | 'truck_grain'
-    | 'truck_reefer'
-    | 'truck_rn9';
-  points: [number, number][];
-  speed: number;
-  offset: number;
-  yOffset: number;
+  kind: VehicleKind;
 }
 
-const TRANSIT_ROUTES: RouteDef[] = [
-  // Panamax bulk carriers sailing cleanly through center of Paraná channel (84x84, clear of Port at 52,27)
-  {
-    id: 'ship_1',
-    kind: 'panamax',
-    points: [
-      [44.5, 8.0],
-      [62.5, 26.0],
-      [79.5, 43.0],
-    ],
-    speed: 0.028,
-    offset: 0.1,
-    yOffset: 0.14,
-  },
-  {
-    id: 'ship_2',
-    kind: 'panamax',
-    points: [
-      [77.5, 44.0],
-      [60.0, 26.5],
-      [42.5, 9.0],
-    ],
-    speed: 0.025,
-    offset: 0.58,
-    yOffset: 0.14,
-  },
-  // Cattle barge crossing between Ramallo north coast & Islas de las Lechiguanas (clear of grain port cranes)
-  {
-    id: 'barge_1',
-    kind: 'barge',
-    points: [
-      [51.5, 19.5],
-      [65.5, 16.5],
-      [51.5, 19.5],
-    ],
-    speed: 0.05,
-    offset: 0.2,
-    yOffset: 0.12,
-  },
-  // FC Mitre Train (paralelo a RN 9, 7 cuadros al NE: Savio -> Villa Ramallo -> El Paraíso)
-  {
-    id: 'train_mitre',
-    kind: 'train',
-    points: [
-      [19.9, 13.0],
-      [28.9, 21.8],
-      [42.4, 35.0],
-      [58.1, 50.4],
-      [64.9, 57.0],
-      [58.1, 50.4],
-      [42.4, 35.0],
-      [28.9, 21.8],
-      [19.9, 13.0],
-    ],
-    speed: 0.038,
-    offset: 0.05,
-    yOffset: 0.58,
-  },
-  // FC Belgrano Cargas Freight Train (de límite oeste a límite sur pasando por Estación Pérez Millán 37,66)
-  {
-    id: 'train_belgrano',
-    kind: 'train',
-    points: [
-      [3.6, 34.1],
-      [37, 66],
-      [46.9, 75.5],
-      [37, 66],
-      [3.6, 34.1],
-    ],
-    speed: 0.036,
-    offset: 0.4,
-    yOffset: 0.58,
-  },
-  // Line 342 Worker Bus crossing Arroyo Ramallo bridge from San Nicolás -> Steelworks
-  {
-    id: 'bus_342',
-    kind: 'bus',
-    points: [
-      [24, 10],
-      [33, 15],
-      [24, 10],
-    ],
-    speed: 0.1,
-    offset: 0.3,
-    yOffset: 0.6,
-  },
-  // Grain Trucks on RP 51 (Arrecifes -> Paraje Zino -> Ramallo Cabecera, separada de Villa Ramallo)
-  {
-    id: 'truck_rp51_1',
-    kind: 'truck_grain',
-    points: [
-      [21, 69],
-      [31, 50],
-      [56, 36],
-      [31, 50],
-      [21, 69],
-    ],
-    speed: 0.046,
-    offset: 0.15,
-    yOffset: 0.56,
-  },
-  // Refrigerated Truck from Frigorífico Pérez Millán -> Camino Secundario 087-08 -> Paraje Zino -> RP 51 -> Ramallo Cabecera
-  {
-    id: 'truck_reefer_1',
-    kind: 'truck_reefer',
-    points: [
-      [41.0, 67.4],
-      [38.2, 64.8],
-      [28.2, 55.3],
-      [31, 50],
-      [56, 36],
-      [31, 50],
-      [28.2, 55.3],
-      [38.2, 64.8],
-      [41.0, 67.4],
-    ],
-    speed: 0.05,
-    offset: 0.5,
-    yOffset: 0.56,
-  },
-  // Truck running the extended Secondary Road 087-08 from the SE border through Pérez Millán to RP 51
-  {
-    id: 'truck_087_se',
-    kind: 'truck_grain',
-    points: [
-      [56.5, 74.8],
-      [41.0, 67.4],
-      [38.2, 64.8],
-      [28.2, 55.3],
-      [38.2, 64.8],
-      [41.0, 67.4],
-      [56.5, 74.8],
-    ],
-    speed: 0.044,
-    offset: 0.12,
-    yOffset: 0.56,
-  },
-  // Rural grain truck taking the angular unpaved dirt section of RP 51 between Paraje Zino and Pérez Millán
-  {
-    id: 'truck_dirt_zino',
-    kind: 'truck_grain',
-    points: [
-      [31, 50],
-      [36, 50],
-      [36, 54],
-      [40, 54],
-      [40, 58],
-      [38, 58],
-      [38, 62],
-      [38, 58],
-      [40, 58],
-      [40, 54],
-      [36, 54],
-      [36, 50],
-      [31, 50],
-    ],
-    speed: 0.036,
-    offset: 0.25,
-    yOffset: 0.54,
-  },
-  // Rural grain truck along the dirt road hugging the right side of FC Mitre from edge to edge
-  {
-    id: 'truck_dirt_mitre',
-    kind: 'truck_grain',
-    points: [
-      [7.9, 0.0],
-      [20.55, 12.35],
-      [29.55, 21.15],
-      [43.05, 34.35],
-      [58.75, 49.75],
-      [65.55, 56.35],
-      [83.0, 73.4],
-      [65.55, 56.35],
-      [58.75, 49.75],
-      [43.05, 34.35],
-      [29.55, 21.15],
-      [20.55, 12.35],
-      [7.9, 0.0],
-    ],
-    speed: 0.026,
-    offset: 0.35,
-    yOffset: 0.54,
-  },
-  // Logistics Trucks on Autopista RN 9 (desplazada 3 cuadros al sur y extendida de borde a borde)
-  {
-    id: 'truck_rn9_1',
-    kind: 'truck_rn9',
-    points: [
-      [-0.5, 5.84],
-      [78.92, 83.5],
-    ],
-    speed: 0.036,
-    offset: 0.0,
-    yOffset: 0.56,
-  },
-  {
-    id: 'truck_rn9_2',
-    kind: 'truck_rn9',
-    points: [
-      [78.92, 83.5],
-      [-0.5, 5.84],
-    ],
-    speed: 0.034,
-    offset: 0.48,
-    yOffset: 0.56,
-  },
-  // Secondary paved access connectors linking Savio, Villa Ramallo & El Paraíso to RN 9
-  {
-    id: 'bus_savio_rn9',
-    kind: 'bus',
-    points: [
-      [24.13, 29.92],
-      [30.52, 23.38],
-      [24.13, 29.92],
-    ],
-    speed: 0.09,
-    offset: 0.15,
-    yOffset: 0.58,
-  },
-  {
-    id: 'truck_vr_rn9',
-    kind: 'truck_rn9',
-    points: [
-      [35.8, 41.34],
-      [42.4, 35.0],
-      [35.8, 41.34],
-    ],
-    speed: 0.085,
-    offset: 0.52,
-    yOffset: 0.56,
-  },
-  {
-    id: 'truck_paraiso_rn9',
-    kind: 'truck_grain',
-    points: [
-      [51.73, 56.91],
-      [58.1, 50.4],
-      [51.73, 56.91],
-    ],
-    speed: 0.082,
-    offset: 0.28,
-    yOffset: 0.56,
-  },
-];
-
-function samplePath(
-  worldPts: [number, number][],
-  u: number,
-  outPos: THREE.Vector3,
-): number {
-  const segs = worldPts.length - 1;
-  const scaled = (((u % 1) + 1) % 1) * segs;
-  const idx = Math.min(segs - 1, Math.floor(scaled));
-  const f = scaled - idx;
-  const [ax, az] = worldPts[idx];
-  const [bx, bz] = worldPts[idx + 1];
-  outPos.x = ax + (bx - ax) * f;
-  outPos.z = az + (bz - az) * f;
-  // Entities authored facing -Z -> heading via Math.atan2(-dx, -dz)
-  return Math.atan2(-(bx - ax), -(bz - az));
+function getVehicleHitSize(kind: VehicleKind): [number, number, number] {
+  if (kind === 'panamax') return [1.1, 1.1, 3.0];
+  if (kind === 'train' || kind === 'metro_tram') return [0.75, 0.8, 3.2];
+  if (kind === 'drone_port') return [0.95, 1.8, 0.95];
+  return [0.8, 0.85, 1.65];
 }
 
-const vehicleScratch = new THREE.Vector3();
+function getVehicleLoadBarHeight(kind: VehicleKind): number {
+  if (kind === 'panamax') return 1.48;
+  if (kind === 'drone_port') return 1.88;
+  if (kind === 'train' || kind === 'metro_tram' || kind === 'barge') {
+    return 0.98;
+  }
+  return 0.94;
+}
 
-function AnimatedVehicle({
-  route,
-  paranaLevel,
-  isPaused,
+const LogisticsVehicleMesh = React.memo(function LogisticsVehicleMesh({
+  vehicleId,
+  kind,
+  logisticsRuntimeRef,
+  isSelected,
+  onSelect,
 }: {
-  route: RouteDef;
-  paranaLevel: number;
-  isPaused: boolean;
+  vehicleId: string;
+  kind: VehicleKind;
+  logisticsRuntimeRef: React.MutableRefObject<LogisticsRuntime | null>;
+  isSelected: boolean;
+  onSelect: (vehicleId: string) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const progressRef = useRef(route.offset);
-  const worldPts = useMemo(
-    () => route.points.map(([gx, gz]) => gridToWorld(gx, gz)),
-    [route.points],
-  );
+  const hoveredRef = useRef(false);
 
-  useFrame((_, delta) => {
-    if (isPaused || !groupRef.current) return;
-    const dt = Math.min(delta, 0.1);
-    progressRef.current = (progressRef.current + route.speed * dt) % 1;
-    const heading = samplePath(worldPts, progressRef.current, vehicleScratch);
-    const isWater = route.kind === 'panamax' || route.kind === 'barge';
-    const waterY = -0.34 + (paranaLevel / 4.5) * 0.58 + 0.05;
-    groupRef.current.position.set(
-      vehicleScratch.x,
-      isWater ? waterY : route.yOffset,
-      vehicleScratch.z,
-    );
-    groupRef.current.rotation.y = heading;
+  const [visualState, setVisualState] = useState<{
+    loadRatio: number;
+    phase: VehiclePhase;
+  }>(() => {
+    const agent = logisticsRuntimeRef.current
+      ? getVehicleAgent(logisticsRuntimeRef.current, vehicleId)
+      : null;
+    return {
+      loadRatio: agent?.loadRatio ?? 1,
+      phase: agent?.phase ?? 'en_route_to_dropoff',
+    };
+  });
+  const lastVisualRef = useRef(visualState);
+
+  useEffect(() => {
+    return () => {
+      if (hoveredRef.current) {
+        document.body.style.cursor = 'auto';
+      }
+    };
+  }, []);
+
+  // Position immediately on mount so paused vehicles never spawn at (0,0,0)
+  useLayoutEffect(() => {
+    const runtime = logisticsRuntimeRef.current;
+    const grp = groupRef.current;
+    if (!runtime || !grp) return;
+    const pose = getVehicleWorldPosition(runtime, vehicleId);
+    if (pose) {
+      grp.position.set(pose.x, pose.y, pose.z);
+      grp.rotation.y = pose.heading;
+    }
+  }, [logisticsRuntimeRef, vehicleId]);
+
+  useFrame(() => {
+    const runtime = logisticsRuntimeRef.current;
+    const grp = groupRef.current;
+    if (!runtime || !grp) return;
+
+    const pose = getVehicleWorldPosition(runtime, vehicleId);
+    if (pose) {
+      grp.position.set(pose.x, pose.y, pose.z);
+      grp.rotation.y = pose.heading;
+    }
+
+    const agent = getVehicleAgent(runtime, vehicleId);
+    if (agent) {
+      const prev = lastVisualRef.current;
+      const nextLoad = agent.loadRatio;
+      const nextPhase = agent.phase;
+      const hitEndpoint =
+        (nextLoad <= 0.001 && prev.loadRatio > 0.001) ||
+        (nextLoad >= 0.999 && prev.loadRatio < 0.999);
+      if (
+        nextPhase !== prev.phase ||
+        hitEndpoint ||
+        Math.abs(nextLoad - prev.loadRatio) >= 0.04
+      ) {
+        const next = {loadRatio: nextLoad, phase: nextPhase};
+        lastVisualRef.current = next;
+        setVisualState(next);
+      }
+    }
   });
 
-  // All vehicles authored strictly facing -Z and resting cleanly on Y = 0
+  const hitSize = getVehicleHitSize(kind);
+  const largeRing =
+    kind === 'panamax' || kind === 'train' || kind === 'metro_tram';
+
   return (
-    <group ref={groupRef}>
-      {/* HIGH-DEFINITION PANAMAX BULK CARRIER */}
-      {route.kind === 'panamax' && (
-        <group>
-          {/* Red lower waterline hull */}
-          <mesh position={[0, 0.1, 0.05]} castShadow>
-            <boxGeometry args={[0.76, 0.2, 2.45]} />
-            <meshStandardMaterial color="#991b1b" roughness={0.6} />
-          </mesh>
-          {/* Dark slate upper hull freeboard */}
-          <mesh position={[0, 0.28, 0.05]} castShadow receiveShadow>
-            <boxGeometry args={[0.78, 0.18, 2.42]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.5} />
-          </mesh>
-          {/* Tapered Pointed Ship Bow at -Z */}
-          <mesh
-            position={[0, 0.2, -1.36]}
-            rotation={[Math.PI / 2, Math.PI / 4, 0]}
-            castShadow>
-            <coneGeometry args={[0.54, 0.52, 4]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.55} />
-          </mesh>
-          {/* Weather Deck + 4 Raised Grain Cargo Hold Hatches */}
-          <mesh position={[0, 0.38, -0.05]}>
-            <boxGeometry args={[0.68, 0.03, 2.1]} />
-            <meshStandardMaterial color="#64748b" roughness={0.75} />
-          </mesh>
-          {[-0.88, -0.44, 0.0, 0.44].map((hz, i) => (
-            <mesh key={i} position={[0, 0.44, hz]} castShadow>
-              <boxGeometry args={[0.52, 0.1, 0.34]} />
-              <meshStandardMaterial color="#ca8a04" roughness={0.62} />
-            </mesh>
-          ))}
-          {/* 3 Deck Cargo Cranes between hatches */}
-          {[-0.66, -0.22, 0.22].map((cz, i) => (
-            <group key={i} position={[0, 0.4, cz]}>
-              <mesh position={[0, 0.18, 0]} castShadow>
-                <cylinderGeometry args={[0.045, 0.055, 0.36, 8]} />
-                <meshStandardMaterial color="#facc15" />
-              </mesh>
-              <mesh position={[0, 0.32, -0.14]} rotation={[0.45, 0, 0]}>
-                <boxGeometry args={[0.04, 0.04, 0.34]} />
-                <meshStandardMaterial color="#eab308" />
-              </mesh>
-            </group>
-          ))}
-          {/* Multi-tier White Aft Bridge Superstructure at +Z */}
-          <mesh position={[0, 0.62, 0.94]} castShadow>
-            <boxGeometry args={[0.64, 0.48, 0.5]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.38} />
-          </mesh>
-          {/* Bridge Wings + Wraparound Dark Glass Windows */}
-          <mesh position={[0, 0.78, 0.86]} castShadow>
-            <boxGeometry args={[0.82, 0.14, 0.24]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.35} />
-          </mesh>
-          <mesh position={[0, 0.78, 0.73]}>
-            <boxGeometry args={[0.76, 0.07, 0.03]} />
-            <meshStandardMaterial color="#0f172a" metalness={0.7} />
-          </mesh>
-          {/* Funnel Smokestack + Radar Mast */}
-          <mesh position={[0, 0.96, 1.06]} castShadow>
-            <cylinderGeometry args={[0.08, 0.1, 0.26, 8]} />
-            <meshStandardMaterial color="#dc2626" roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 1.02, 0.86]}>
-            <cylinderGeometry args={[0.015, 0.02, 0.34, 6]} />
-            <meshStandardMaterial color="#cbd5e1" />
-          </mesh>
-          {/* Foam wake behind stern */}
-          <mesh position={[0, 0.02, 1.55]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.56, 0.75]} />
-            <meshBasicMaterial color="#e0f2fe" transparent opacity={0.45} />
-          </mesh>
-        </group>
+    <group
+      ref={groupRef}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(vehicleId);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        hoveredRef.current = true;
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        hoveredRef.current = false;
+        document.body.style.cursor = 'auto';
+      }}>
+      {/* Generous invisible click hitbox so moving or paused vehicles are effortless to select */}
+      <mesh position={[0, hitSize[1] * 0.5, 0]} visible={false}>
+        <boxGeometry args={hitSize} />
+        <meshBasicMaterial transparent opacity={0} />
+      </mesh>
+
+      {/* Glowing cyan selection ring when selected */}
+      {isSelected && (
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry
+            args={[largeRing ? 1.35 : 0.72, largeRing ? 1.62 : 0.94, 28]}
+          />
+          <meshBasicMaterial
+            color="#38bdf8"
+            transparent
+            opacity={0.92}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
       )}
 
-      {/* DETAILED CATTLE BARGE + PUSHER TUG */}
-      {route.kind === 'barge' && (
-        <group>
-          <mesh position={[0, 0.11, -0.08]} castShadow>
-            <boxGeometry args={[0.66, 0.22, 1.15]} />
-            <meshStandardMaterial color="#475569" roughness={0.7} />
-          </mesh>
-          {/* Slatted Livestock Pen Enclosure */}
-          <mesh position={[0, 0.3, -0.14]} castShadow>
-            <boxGeometry args={[0.56, 0.22, 0.86]} />
-            <meshStandardMaterial color="#a16207" roughness={0.82} />
-          </mesh>
-          {/* Pusher Tug Wheelhouse at Stern (+Z) */}
-          <mesh position={[0, 0.32, 0.44]} castShadow>
-            <boxGeometry args={[0.42, 0.34, 0.3]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 0.38, 0.285]}>
-            <boxGeometry args={[0.34, 0.1, 0.02]} />
-            <meshStandardMaterial color="#38bdf8" metalness={0.5} />
-          </mesh>
-        </group>
-      )}
+      {/* Load-aware 3D vehicle model across all 24 Ramallo vehicle classes */}
+      <VehicleModel3D
+        kind={kind}
+        loadRatio={visualState.loadRatio}
+        phase={visualState.phase}
+      />
 
-      {/* HIGH-DEFINITION LOCOMOTIVE + 3 RAIL CARS */}
-      {route.kind === 'train' && (
-        <group>
-          {/* Diesel Locomotive at -Z */}
-          <group position={[0, 0, -1.0]}>
-            <mesh position={[0, 0.08, 0]}>
-              <boxGeometry args={[0.34, 0.12, 0.74]} />
-              <meshStandardMaterial color="#1e293b" roughness={0.75} />
-            </mesh>
-            <mesh position={[0, 0.26, 0]} castShadow>
-              <boxGeometry args={[0.4, 0.3, 0.78]} />
-              <meshStandardMaterial color="#0284c7" roughness={0.4} />
-            </mesh>
-            {/* Yellow front safety nose stripe + Headlight + Windshield */}
-            <mesh position={[0, 0.18, -0.4]}>
-              <boxGeometry args={[0.41, 0.1, 0.03]} />
-              <meshStandardMaterial color="#facc15" />
-            </mesh>
-            <mesh position={[0, 0.31, -0.395]}>
-              <boxGeometry args={[0.32, 0.11, 0.02]} />
-              <meshStandardMaterial color="#bae6fd" metalness={0.6} />
-            </mesh>
-            <mesh position={[0, 0.22, -0.41]}>
-              <sphereGeometry args={[0.045, 8, 8]} />
-              <meshStandardMaterial
-                color="#fef08a"
-                emissive="#facc15"
-                emissiveIntensity={1.6}
-              />
-            </mesh>
-            {/* Roof exhaust fans */}
-            <mesh position={[0, 0.43, 0.12]}>
-              <boxGeometry args={[0.24, 0.05, 0.38]} />
-              <meshStandardMaterial color="#334155" />
-            </mesh>
-          </group>
-
-          {/* 3 Articulated Passenger / Grain Hopper Cars */}
-          {[-0.14, 0.68, 1.5].map((cz, i) => (
-            <group key={i} position={[0, 0, cz]}>
-              <mesh position={[0, 0.07, 0]}>
-                <boxGeometry args={[0.32, 0.1, 0.66]} />
-                <meshStandardMaterial color="#1e293b" />
-              </mesh>
-              <mesh position={[0, 0.24, 0]} castShadow>
-                <boxGeometry args={[0.38, 0.28, 0.72]} />
-                <meshStandardMaterial
-                  color={i % 2 === 0 ? '#f1f5f9' : '#e2e8f0'}
-                  roughness={0.48}
-                />
-              </mesh>
-              <mesh position={[0, 0.27, 0]}>
-                <boxGeometry args={[0.395, 0.1, 0.58]} />
-                <meshStandardMaterial color="#0284c7" roughness={0.3} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      )}
-
-      {/* DETAILED COMMUTER BUS (LINEA 342) */}
-      {route.kind === 'bus' && (
-        <group>
-          {/* Wheels */}
-          {[
-            [-0.15, -0.26],
-            [0.15, -0.26],
-            [-0.15, 0.26],
-            [0.15, 0.26],
-          ].map(([wx, wz], i) => (
-            <mesh
-              key={i}
-              position={[wx, 0.07, wz]}
-              rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.07, 0.07, 0.05, 10]} />
-              <meshStandardMaterial color="#0f172a" roughness={0.9} />
-            </mesh>
-          ))}
-          <mesh position={[0, 0.23, 0]} castShadow>
-            <boxGeometry args={[0.34, 0.32, 0.92]} />
-            <meshStandardMaterial color="#2563eb" roughness={0.4} />
-          </mesh>
-          {/* Side windows & windshield */}
-          <mesh position={[0, 0.28, -0.02]}>
-            <boxGeometry args={[0.35, 0.12, 0.78]} />
-            <meshStandardMaterial color="#bae6fd" metalness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.41, 0.05]}>
-            <boxGeometry args={[0.2, 0.05, 0.36]} />
-            <meshStandardMaterial color="#f8fafc" />
-          </mesh>
-        </group>
-      )}
-
-      {/* HIGH-DEFINITION ARTICULATED TRUCKS (Grain / Reefer / RN9 Logistics) */}
-      {(route.kind === 'truck_grain' ||
-        route.kind === 'truck_reefer' ||
-        route.kind === 'truck_rn9') && (
-        <group>
-          {/* Dark Chassis & 3 Axle Pairs */}
-          <mesh position={[0, 0.08, 0.02]}>
-            <boxGeometry args={[0.26, 0.06, 1.15]} />
-            <meshStandardMaterial color="#1e293b" />
-          </mesh>
-          {[-0.4, 0.02, 0.38].map((wz, wi) => (
-            <group key={wi}>
-              <mesh
-                position={[-0.15, 0.07, wz]}
-                rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.07, 0.07, 0.05, 10]} />
-                <meshStandardMaterial color="#0f172a" roughness={0.9} />
-              </mesh>
-              <mesh
-                position={[0.15, 0.07, wz]}
-                rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.07, 0.07, 0.05, 10]} />
-                <meshStandardMaterial color="#0f172a" roughness={0.9} />
-              </mesh>
-            </group>
-          ))}
-          {/* Tractor Cab at -Z with Windshield & Headlights */}
-          <mesh position={[0, 0.24, -0.44]} castShadow>
-            <boxGeometry args={[0.32, 0.3, 0.32]} />
-            <meshStandardMaterial
-              color={
-                route.kind === 'truck_grain'
-                  ? '#dc2626'
-                  : route.kind === 'truck_reefer'
-                    ? '#1d4ed8'
-                    : '#0f172a'
-              }
-              roughness={0.4}
-            />
-          </mesh>
-          <mesh position={[0, 0.29, -0.605]}>
-            <boxGeometry args={[0.27, 0.11, 0.02]} />
-            <meshStandardMaterial color="#bae6fd" metalness={0.55} />
-          </mesh>
-          <mesh position={[0, 0.14, -0.61]}>
-            <boxGeometry args={[0.3, 0.05, 0.03]} />
-            <meshStandardMaterial color="#e2e8f0" />
-          </mesh>
-          {/* Detailed Articulated Trailer at +Z */}
-          <mesh position={[0, 0.28, 0.22]} castShadow>
-            <boxGeometry args={[0.34, 0.36, 0.86]} />
-            <meshStandardMaterial
-              color={
-                route.kind === 'truck_reefer'
-                  ? '#ffffff'
-                  : route.kind === 'truck_grain'
-                    ? '#f59e0b'
-                    : '#0ea5e9'
-              }
-              roughness={0.45}
-            />
-          </mesh>
-          {/* Reefer Front Cooling Unit / Grain Canvas Top */}
-          {route.kind === 'truck_reefer' && (
-            <mesh position={[0, 0.36, -0.22]}>
-              <boxGeometry args={[0.24, 0.14, 0.07]} />
-              <meshStandardMaterial color="#1d4ed8" />
-            </mesh>
-          )}
-          {route.kind === 'truck_grain' && (
-            <mesh position={[0, 0.48, 0.22]}>
-              <boxGeometry args={[0.32, 0.05, 0.82]} />
-              <meshStandardMaterial color="#15803d" roughness={0.8} />
-            </mesh>
-          )}
-        </group>
-      )}
+      {/* Crisp pure-Three.js floating billboard load bar (only when loading/unloading/selected) */}
+      <VehicleLoadBar3D
+        loadRatio={visualState.loadRatio}
+        phase={visualState.phase}
+        isSelected={isSelected}
+        heightOffset={getVehicleLoadBarHeight(kind)}
+      />
     </group>
   );
-}
+});
 
 export function TransitFleet({
   visible,
   paranaLevel,
   isPaused,
+  simSpeed,
+  simState,
+  logisticsRuntimeRef,
+  selectedVehicleId,
+  onVehicleClick,
+  onLogisticsSnapshot,
 }: {
   visible: boolean;
   paranaLevel: number;
   isPaused: boolean;
+  simSpeed: SimSpeed;
+  simState: RamalloSimState;
+  logisticsRuntimeRef: React.MutableRefObject<LogisticsRuntime | null>;
+  selectedVehicleId: string | null;
+  onVehicleClick: (vehicle: LogisticsVehicleAgent) => void;
+  onLogisticsSnapshot?: (snapshot: LogisticsSnapshot) => void;
 }) {
-  if (!visible) return null;
+  // Lazily create runtime once so children immediately resolve initial world poses
+  if (!logisticsRuntimeRef.current) {
+    logisticsRuntimeRef.current = createLogisticsRuntime(simState);
+  }
+
+  const latestSimStateRef = useRef(simState);
+  latestSimStateRef.current = simState;
+  const paranaLevelRef = useRef(paranaLevel);
+  paranaLevelRef.current = paranaLevel;
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const simSpeedRef = useRef(simSpeed);
+  simSpeedRef.current = simSpeed;
+  const onVehicleClickRef = useRef(onVehicleClick);
+  onVehicleClickRef.current = onVehicleClick;
+  const onSnapshotRef = useRef(onLogisticsSnapshot);
+  onSnapshotRef.current = onLogisticsSnapshot;
+
+  const [roster, setRoster] = useState<VehicleRosterItem[]>(() => {
+    const rt = logisticsRuntimeRef.current!;
+    return rt.vehicles.map((v) => ({id: v.agent.id, kind: v.agent.kind}));
+  });
+  const rosterKeyRef = useRef<string>(roster.map((r) => r.id).join('|'));
+  const lastGraphRevRef = useRef<number>(
+    logisticsRuntimeRef.current.graphRevision,
+  );
+  const snapshotAccumRef = useRef<number>(0);
+  const prevPausedEffectiveRef = useRef<boolean>(isPaused || simSpeed === 0);
+
+  const syncRosterAndEmit = useCallback(
+    (runtime: LogisticsRuntime, forceEmit: boolean) => {
+      let nextKey = '';
+      for (let i = 0; i < runtime.vehicles.length; i++) {
+        if (i > 0) nextKey += '|';
+        nextKey += runtime.vehicles[i].agent.id;
+      }
+
+      const rosterChanged = nextKey !== rosterKeyRef.current;
+      if (rosterChanged) {
+        rosterKeyRef.current = nextKey;
+        setRoster(
+          runtime.vehicles.map((v) => ({id: v.agent.id, kind: v.agent.kind})),
+        );
+      }
+
+      const graphRevChanged = runtime.graphRevision !== lastGraphRevRef.current;
+      if (graphRevChanged) {
+        lastGraphRevRef.current = runtime.graphRevision;
+      }
+
+      if (forceEmit || rosterChanged || graphRevChanged) {
+        snapshotAccumRef.current = 0;
+        onSnapshotRef.current?.(getLogisticsSnapshot(runtime));
+      }
+    },
+    [],
+  );
+
+  // Emit initial logistics snapshot immediately on mount so UI panels populate even if paused
+  useEffect(() => {
+    const runtime = logisticsRuntimeRef.current;
+    if (!runtime) return;
+    onSnapshotRef.current?.(getLogisticsSnapshot(runtime));
+  }, [logisticsRuntimeRef]);
+
+  // Keep dynamic fleet, player-built infra, and water levels synced when paused or transitioning to pause
+  useEffect(() => {
+    const runtime = logisticsRuntimeRef.current;
+    if (!runtime) return;
+    const pausedNow = isPaused || simSpeed === 0;
+    const justPaused = pausedNow && !prevPausedEffectiveRef.current;
+    prevPausedEffectiveRef.current = pausedNow;
+
+    if (pausedNow) {
+      stepLogistics(runtime, simState, 0, 0, paranaLevel);
+      syncRosterAndEmit(runtime, justPaused);
+    }
+  }, [
+    simState,
+    paranaLevel,
+    isPaused,
+    simSpeed,
+    logisticsRuntimeRef,
+    syncRosterAndEmit,
+  ]);
+
+  // Single manager frame loop stepping the live logistics simulation even when traffic meshes are hidden
+  useFrame((_, delta) => {
+    let runtime = logisticsRuntimeRef.current;
+    if (!runtime) {
+      runtime = createLogisticsRuntime(latestSimStateRef.current);
+      logisticsRuntimeRef.current = runtime;
+    }
+
+    if (isPausedRef.current || simSpeedRef.current === 0) return;
+
+    const dt = Math.min(delta, 0.1);
+    stepLogistics(
+      runtime,
+      latestSimStateRef.current,
+      dt,
+      simSpeedRef.current,
+      paranaLevelRef.current,
+    );
+
+    snapshotAccumRef.current += dt;
+    const shouldEmit = snapshotAccumRef.current >= 0.35;
+    syncRosterAndEmit(runtime, shouldEmit);
+  });
+
+  const handleSelectVehicle = useCallback(
+    (vehicleId: string) => {
+      const runtime = logisticsRuntimeRef.current;
+      if (!runtime) return;
+      const agent = getVehicleAgent(runtime, vehicleId);
+      if (!agent) return;
+      snapshotAccumRef.current = 0;
+      onSnapshotRef.current?.(getLogisticsSnapshot(runtime));
+      onVehicleClickRef.current({...agent});
+    },
+    [logisticsRuntimeRef],
+  );
+
   return (
-    <group>
-      {TRANSIT_ROUTES.map((route) => (
-        <AnimatedVehicle
-          key={route.id}
-          route={route}
-          paranaLevel={paranaLevel}
-          isPaused={isPaused}
-        />
-      ))}
+    <group visible={visible}>
+      {visible &&
+        roster.map((item) => (
+          <LogisticsVehicleMesh
+            key={item.id}
+            vehicleId={item.id}
+            kind={item.kind}
+            logisticsRuntimeRef={logisticsRuntimeRef}
+            isSelected={selectedVehicleId === item.id}
+            onSelect={handleSelectVehicle}
+          />
+        ))}
     </group>
   );
 }
